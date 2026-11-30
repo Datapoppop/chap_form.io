@@ -294,7 +294,7 @@
           <!-- ซ่อนสถานะซิงค์ข้อมูลจากผู้สมัคร แสดงเฉพาะเมื่อเป็น ADMIN -->
           <button type="button" id="db-sync-badge" onclick="forceFreshCloudSync()"
             class="hidden px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white items-center gap-1.5 transition-all"
-            title="คลิกเพื่อล้างแคชและดึงข้อมูลล่าสุดจาก Firebase Realtime Database">
+            title="คลิกเพื่อล้างแคชและซิงค์ข้อมูลกับ Firebase / Google Drive & Sheets">
             <span id="db-sync-dot" class="w-2 h-2 rounded-full bg-amber-300"></span>
             <span id="db-sync-text">กำลังเชื่อมต่อ...</span>
           </button>
@@ -500,7 +500,7 @@
                 class="hidden w-24 h-24 rounded-xl object-cover border-2 border-emerald-500 shadow-sm shrink-0" />
               <div class="text-xs text-slate-600 space-y-1 flex-1">
                 <p id="reg-photo-status-text" class="font-semibold text-slate-700">สามารถถ่ายภาพสดผ่านกล้อง หรือเลือกรูปภาพจากอุปกรณ์ของท่าน</p>
-                <p class="text-slate-500">ระบบจะปรับขนาดและบีบอัดรูปภาพอัตโนมัติเพื่อความรวดเร็วและปลอดภัย</p>
+                <p class="text-slate-500">ระบบจะจัดเก็บในโฟลเดอร์ชื่องาน &gt; ตำแหน่งผู้สมัคร โดยตั้งชื่อไฟล์ตามชื่อและรหัสผู้ลงทะเบียนอัตโนมัติ</p>
                 <button type="button" id="btn-clear-photo" onclick="clearSelectedPhoto()" class="hidden text-rose-600 hover:underline font-semibold mt-1">
                   <i class="fa-solid fa-trash-can mr-1"></i> ลบรูปภาพนี้
                 </button>
@@ -623,7 +623,7 @@
             </div>
             <div>
               <h2 class="font-heading text-lg font-bold text-slate-900">แผงควบคุมผู้ดูแลระบบ (Admin Console)</h2>
-              <p class="text-xs text-slate-500">จัดการผู้ลงทะเบียน กำหนดฟิลด์ข้อมูล หน่วยงานที่รับผิดชอบ และออกรายงานสรุป PDF / Excel / Word</p>
+              <p class="text-xs text-slate-500">จัดการผู้ลงทะเบียน กำหนดฟิลด์ข้อมูล หน่วยงานที่รับผิดชอบ เชื่อมต่อ Google Drive &amp; Sheets และออกรายงานสรุป</p>
             </div>
           </div>
 
@@ -685,16 +685,29 @@
             <i class="fa-solid fa-clipboard-list"></i>
             <span>7. PDPA Audit Log</span>
           </button>
-
-          <button type="button" id="admin-tab-btn-google" data-admintab="google" onclick="switchAdminTab('google')"
-            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 flex items-center gap-2">
-            <i class="fa-brands fa-google-drive"></i>
-            <span>8. เชื่อมต่อ Google Drive & Sheets</span>
-          </button>
         </div>
 
         <!-- ADMIN TAB 1: REGISTRATIONS -->
         <div id="admin-tab-registrations" class="space-y-5 animate-fade">
+          <div class="bg-white theme-card border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-xs text-slate-600">
+              <p class="font-heading font-bold text-slate-800 text-sm">คลังจัดเก็บรูปภาพ เอกสาร และตารางข้อมูลออนไลน์ (Google Drive &amp; Sheets)</p>
+              <p class="mt-0.5">จัดเก็บแยกโฟลเดอร์ตาม <strong>ชื่องาน &gt; ตำแหน่งผู้สมัคร &gt; ชื่อและรหัสผู้ลงทะเบียน</strong> และซิงค์ข้อมูลอัตโนมัติ</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap shrink-0">
+              <a href="https://drive.google.com/drive/folders/15x4u42LV1mn40qvopwstQnK_hjemKT3M?usp=sharing" target="_blank" rel="noopener noreferrer"
+                class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold flex items-center gap-1.5">
+                <i class="fa-brands fa-google-drive text-amber-600"></i>
+                <span>เปิดโฟลเดอร์ Drive</span>
+              </a>
+              <a href="https://docs.google.com/spreadsheets/d/1-14X1ZNolOtB3UXvN2qTXsWD1d88FeVrP1j6igGNoOE/edit?usp=sharing" target="_blank" rel="noopener noreferrer"
+                class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-bold flex items-center gap-1.5">
+                <i class="fa-solid fa-table text-emerald-600"></i>
+                <span>เปิด Google Sheets</span>
+              </a>
+            </div>
+          </div>
+
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div class="bg-white theme-card border border-slate-200 p-4 shadow-sm">
               <p class="text-xs text-slate-500 font-semibold">ผู้ลงทะเบียนทั้งหมด</p>
@@ -746,7 +759,7 @@
                 <thead>
                   <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
                     <th class="py-3 px-4">ผู้สมัคร / รหัส</th>
-                    <th class="py-3 px-4">กิจกรรม & ตำแหน่ง</th>
+                    <th class="py-3 px-4">กิจกรรม &amp; ตำแหน่ง</th>
                     <th class="py-3 px-4">ข้อมูลติดต่อ (PDPA)</th>
                     <th class="py-3 px-4">เอกสารแนบ</th>
                     <th class="py-3 px-4">สถานะ</th>
@@ -766,7 +779,7 @@
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200">
                 <div>
                   <h3 id="event-form-heading" class="font-heading text-base sm:text-lg font-bold text-slate-900">
-                    สร้างกิจกรรมใหม่ & กำหนดฟิลด์ลงทะเบียน
+                    สร้างกิจกรรมใหม่ &amp; กำหนดฟิลด์ลงทะเบียน
                   </h3>
                   <p class="text-xs text-slate-500">ตั้งค่าช่วงวันจัดงาน วันปิดรับลงทะเบียน หน่วยงาน ตำแหน่ง และหัวข้อข้อมูล</p>
                 </div>
@@ -1115,7 +1128,7 @@
           </div>
         </div>
 
-        <!-- ADMIN TAB 4: PDPA ERASURE (ลบข้อมูลหายไปจากระบบ + Google Drive & Sheets) -->
+        <!-- ADMIN TAB 4: PDPA ERASURE (ลบข้อมูลหายไปจากระบบ + Drive + Sheets ถาวร) -->
         <div id="admin-tab-erasure" class="hidden space-y-6 animate-fade">
           <div class="bg-white theme-card border border-rose-200 p-5 sm:p-6 shadow-sm space-y-3">
             <div class="flex items-start gap-3">
@@ -1133,7 +1146,7 @@
             </div>
             <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center gap-2">
               <i class="fa-solid fa-triangle-exclamation text-rose-600 shrink-0"></i>
-              <span><strong>คำเตือน:</strong> การทำลายข้อมูลเป็นการลบรายการออกจากระบบ ฐานข้อมูล Google Drive และ Google Sheets ถาวร ไม่สามารถกู้คืนข้อมูลได้หลังจากกดยืนยัน</span>
+              <span><strong>คำเตือน:</strong> การทำลายข้อมูลเป็นการลบรายการออกจากระบบถาวร ไม่สามารถกู้คืนข้อมูลได้หลังจากกดยืนยัน</span>
             </div>
           </div>
 
@@ -1401,67 +1414,6 @@
           </div>
         </div>
 
-        <!-- ADMIN TAB 8: GOOGLE DRIVE & GOOGLE SHEETS INTEGRATION -->
-        <div id="admin-tab-google" class="hidden space-y-6 animate-fade">
-          <div class="bg-white theme-card border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
-              <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl theme-badge-primary flex items-center justify-center shrink-0">
-                  <i class="fa-brands fa-google-drive text-xl"></i>
-                </div>
-                <div>
-                  <h3 class="font-heading text-base sm:text-lg font-bold text-slate-900">เชื่อมต่อจัดเก็บไฟล์ใน Google Drive และบันทึก Google Sheets</h3>
-                  <p class="text-xs text-slate-500">สร้างโฟลเดอร์แยกตาม <strong>ชื่องาน ➔ ตำแหน่งผู้สมัคร</strong> และเปลี่ยนชื่อไฟล์รูปถ่าย/ใบอนุญาตเป็น <strong>ชื่อผู้ลงทะเบียน_รหัส</strong> อัตโนมัติ</p>
-                </div>
-              </div>
-              <a href="https://drive.google.com/drive/folders/15x4u42LV1mn40qvopwstQnK_hjemKT3M?usp=sharing" target="_blank" rel="noopener noreferrer"
-                class="px-4 py-2 rounded-xl theme-btn-secondary text-xs font-bold flex items-center gap-1.5 self-start sm:self-center shadow-sm">
-                <i class="fa-solid fa-folder-open"></i>
-                <span>เปิดโฟลเดอร์ Google Drive</span>
-              </a>
-            </div>
-
-            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1.5">
-              <p class="font-bold text-slate-900">โครงสร้างการจัดเก็บอัตโนมัติใน Google Drive:</p>
-              <p class="font-mono text-[11px] bg-white p-2.5 rounded-lg border border-slate-200 leading-relaxed">
-                📁 โฟลเดอร์หลัก (15x4u42LV1mn40qvopwstQnK_hjemKT3M)<br/>
-                &nbsp;&nbsp;├── 📊 ฐานข้อมูลลงทะเบียนกิจกรรม_ฝ่ายศาสนกิจ (Google Sheets แยกแท็บตามชื่องาน)<br/>
-                &nbsp;&nbsp;└── 📁 [ชื่องานตามที่ได้กำหนด]<br/>
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── 📁 [ตำแหน่งผู้สมัคร]<br/>
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── 🖼️ รูปถ่าย_[ชื่อผู้ลงทะเบียน]_[รหัสผู้ลงทะเบียน].jpg<br/>
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── 📄 ใบประกอบใบอนุญาต_[ชื่อผู้ลงทะเบียน]_[รหัสผู้ลงทะเบียน].pdf
-              </p>
-            </div>
-
-            <div class="space-y-2">
-              <label for="gas-webapp-url-input" class="block text-xs font-bold text-slate-700">
-                Google Apps Script Web App URL (สำหรับเชื่อมต่อเขียนไฟล์ลง Drive และ Google Sheets)
-              </label>
-              <div class="flex flex-col sm:flex-row gap-2">
-                <input type="url" id="gas-webapp-url-input"
-                  placeholder="https://script.google.com/macros/s/AKfycb.../exec"
-                  class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm theme-focus" />
-                <button type="button" onclick="saveGasWebAppUrl()"
-                  class="px-5 py-2.5 rounded-xl theme-btn-primary text-xs font-bold shrink-0 shadow-sm">
-                  <i class="fa-solid fa-floppy-disk mr-1"></i> บันทึก URL เชื่อมต่อ
-                </button>
-              </div>
-              <p class="text-[11px] text-slate-500">
-                เมื่อบันทึก URL แล้ว ระบบจะซิงค์ข้อมูลการลงทะเบียนใหม่ การแก้ไขข้อมูล/ไฟล์แนบ และการทำลายข้อมูลไปยัง Google Drive และ Google Sheets อัตโนมัติ (บันทึกค่าลง Firebase เพื่อใช้งานร่วมกันทุกเครื่อง)
-              </p>
-            </div>
-
-            <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-              <span id="gas-connection-status" class="text-xs font-semibold text-slate-600">สถานะ: รอระบุ Web App URL</span>
-              <button type="button" onclick="syncAllRegistrationsToGoogleDriveAndSheets()"
-                class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
-                <i class="fa-solid fa-cloud-arrow-up"></i>
-                <span>ซิงค์ข้อมูลทั้งหมดขึ้น Drive & Google Sheets ตอนนี้</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
       </div>
     </section>
   </main>
@@ -1479,7 +1431,6 @@
   </footer>
 
   <!-- MODALS -->
-  <!-- Pop-up ถามผู้ลงทะเบียนว่าให้ตั้งกำหนดปฏิทินไหม หลังเซฟรูปใบยืนยันอัตโนมัติ -->
   <div id="modal-ask-calendar" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden animate-fade">
       <div class="px-6 py-4 theme-header flex items-center justify-between">
@@ -1537,7 +1488,6 @@
     </div>
   </div>
 
-  <!-- Modal แก้ไขข้อมูลการลงทะเบียนของผู้สมัคร (ครบทุกฟิลด์ + รูปถ่าย + เอกสารแนบ) -->
   <div id="modal-edit-registration" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-fade">
       <div class="px-6 py-4 theme-header flex items-center justify-between">
@@ -1760,7 +1710,10 @@
     };
 
     const RTDB_ROOT_PATH = 'bcc_chaplain_registration_v3';
-    const DATA_VERSION = '2026-11-26-v15-gdrive-sheets-sync';
+    const DATA_VERSION = '2026-11-30-v18-two-way-drive-sheets';
+
+    // URL เว็บแอป Google Apps Script ที่ Deploy แล้ว
+    const GOOGLE_APPS_SCRIPT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwr1ktcr8QAUGgO7W7J4qImUZ8qdzq-qS8nD9cWk-xKnaixDOJvvWArBvaSWER6MpT9hw/exec';
 
     let chapFirebaseReady = false;
     let chapRtdb = null;
@@ -1791,7 +1744,7 @@
       REGISTRATIONS: 'bcc_chaplain_registrations_v3',
       AUDIT_LOGS: 'bcc_chaplain_audit_v3',
       THEME: 'bcc_chaplain_theme_v3',
-      GAS_URL: 'bcc_chaplain_gas_webapp_url_v1'
+      GWS_SYNC_QUEUE: 'bcc_chaplain_gws_queue_v1'
     };
 
     const DEFAULT_FIELD_REQS = {
@@ -1807,7 +1760,6 @@
       departments: [],
       registrations: [],
       auditLogs: [],
-      gasWebAppUrl: '',
       theme: {
         primary: '#0f4c3a',
         secondary: '#0e7490',
@@ -1844,7 +1796,6 @@
       setTimeout(() => recentlyDeletedIds.delete(id), 5000);
     }
 
-    // แปลงชื่อ Key ให้ปลอดภัยสำหรับ Firebase Realtime Database (ห้ามมี . $ # [ ] /)
     function sanitizeRtdbKey(keyStr) {
       const cleaned = String(keyStr || '')
         .replace(/[.$#\[\]\/]/g, '_')
@@ -1865,119 +1816,9 @@
       return '-';
     }
 
-    // =========================================================================
-    // GOOGLE DRIVE & GOOGLE SHEETS SYNC BRIDGE (VIA APPS SCRIPT WEB APP)
-    // =========================================================================
-    function updateGasStatusUI() {
-      const input = document.getElementById('gas-webapp-url-input');
-      const statusEl = document.getElementById('gas-connection-status');
-      if (input && APP_STATE.gasWebAppUrl) {
-        input.value = APP_STATE.gasWebAppUrl;
-      }
-      if (statusEl) {
-        if (APP_STATE.gasWebAppUrl) {
-          statusEl.innerHTML = `<span class="text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i> เชื่อมต่อ Web App URL แล้ว (พร้อมซิงค์ Drive & Google Sheets อัตโนมัติ)</span>`;
-        } else {
-          statusEl.innerHTML = `<span class="text-amber-700"><i class="fa-solid fa-circle-info mr-1"></i> ยังไม่ได้ระบุ Web App URL</span>`;
-        }
-      }
-    }
-
-    function saveGasWebAppUrl() {
-      const val = (document.getElementById('gas-webapp-url-input')?.value || '').trim();
-      APP_STATE.gasWebAppUrl = val;
-      try {
-        localStorage.setItem(STORAGE_KEYS.GAS_URL, val);
-      } catch (_) {}
-      if (chapFirebaseReady && chapRtdb) {
-        chapRtdb.ref(`${RTDB_ROOT_PATH}/gasWebAppUrl`).set(val).catch(() => {});
-      }
-      updateGasStatusUI();
-      logAudit('UPDATE_GOOGLE_DRIVE_URL', val ? 'บันทึก URL เชื่อมต่อ Google Drive & Sheets' : 'ล้าง URL เชื่อมต่อ Google Drive & Sheets');
-      showToast('บันทึกการตั้งค่า Google Drive & Sheets เรียบร้อยแล้ว', 'success');
-    }
-
-    async function pushRegistrationToGoogleDriveAndSheets(reg, ev, previousPositionName = '') {
-      if (!APP_STATE.gasWebAppUrl || !reg || !ev) return null;
-      try {
-        const customFieldLabels = Array.isArray(ev.customFields) ? ev.customFields.map(cf => cf.label) : [];
-        const body = JSON.stringify({
-          action: 'sync_registration',
-          eventTitle: ev.title,
-          positionName: reg.positionName,
-          previousPositionName: previousPositionName || '',
-          customFieldLabels,
-          registration: reg
-        });
-
-        const res = await fetch(APP_STATE.gasWebAppUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body
-        });
-        const data = await res.json().catch(() => null);
-        if (data && data.ok) {
-          if (data.photoDriveUrl) reg.photoDriveUrl = data.photoDriveUrl;
-          if (data.docsDriveUrl) reg.docsDriveUrl = data.docsDriveUrl;
-          if (data.sheetUrl) reg.sheetUrl = data.sheetUrl;
-          writeLocalCacheOnly();
-          if (chapFirebaseReady && chapRtdb) {
-            chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${reg.id}`).update({
-              photoDriveUrl: reg.photoDriveUrl || '',
-              docsDriveUrl: reg.docsDriveUrl || '',
-              sheetUrl: reg.sheetUrl || ''
-            }).catch(() => {});
-          }
-        }
-        return data;
-      } catch (err) {
-        console.warn('Google Drive/Sheets sync warning:', err);
-        return null;
-      }
-    }
-
-    async function deleteRegistrationFromGoogleDriveAndSheets(reg, ev) {
-      if (!APP_STATE.gasWebAppUrl || !reg) return;
-      try {
-        const body = JSON.stringify({
-          action: 'delete_registration',
-          eventTitle: ev ? ev.title : '',
-          positionName: reg.positionName || '',
-          refCode: reg.refCode || ''
-        });
-        await fetch(APP_STATE.gasWebAppUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body
-        });
-      } catch (err) {
-        console.warn('Google Drive/Sheets delete warning:', err);
-      }
-    }
-
-    async function syncAllRegistrationsToGoogleDriveAndSheets() {
-      if (!APP_STATE.gasWebAppUrl) {
-        showToast('กรุณากรอก Google Apps Script Web App URL และกดบันทึกก่อน', 'warning');
-        return;
-      }
-      if (APP_STATE.registrations.length === 0) {
-        showToast('ยังไม่มีข้อมูลผู้ลงทะเบียนในระบบ', 'info');
-        return;
-      }
-      showToast(`กำลังซิงค์ข้อมูล ${APP_STATE.registrations.length} รายการขึ้น Google Drive & Google Sheets...`, 'info');
-      let successCount = 0;
-      for (const reg of APP_STATE.registrations) {
-        const ev = APP_STATE.events.find(e => e.id === reg.eventId);
-        if (!ev) continue;
-        const result = await pushRegistrationToGoogleDriveAndSheets(reg, ev);
-        if (result && result.ok) successCount++;
-      }
-      showToast(`ซิงค์ขึ้น Google Drive & Sheets สำเร็จ ${successCount}/${APP_STATE.registrations.length} รายการ`, 'success');
-    }
-
     function clearLocalCacheKeys() {
       Object.values(STORAGE_KEYS).forEach(k => {
-        if (k === STORAGE_KEYS.GAS_URL) return;
+        if (k === STORAGE_KEYS.GWS_SYNC_QUEUE) return;
         try { localStorage.removeItem(k); } catch (_) {}
       });
     }
@@ -2178,6 +2019,159 @@
     }
 
     // =========================================================================
+    // GOOGLE DRIVE & GOOGLE SHEETS TWO-WAY SYNC (POST + JSONP)
+    // =========================================================================
+    function isGoogleAppsScriptConfigured() {
+      return typeof GOOGLE_APPS_SCRIPT_WEBAPP_URL === 'string' &&
+        GOOGLE_APPS_SCRIPT_WEBAPP_URL.startsWith('https://script.google.com/');
+    }
+
+    function loadGwsQueue() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(STORAGE_KEYS.GWS_SYNC_QUEUE) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveGwsQueue(queue) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.GWS_SYNC_QUEUE, JSON.stringify(queue));
+      } catch (e) {
+        console.warn('GWS queue save warning:', e);
+      }
+    }
+
+    function sendPayloadToAppsScript(payload) {
+      return new Promise((resolve, reject) => {
+        if (!isGoogleAppsScriptConfigured()) return reject(new Error('Missing Web App URL'));
+        fetch(GOOGLE_APPS_SCRIPT_WEBAPP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        })
+          .then(() => resolve({ ok: true }))
+          .catch(reject);
+      });
+    }
+
+    function fetchRegistrationsFromSheetJsonp(timeoutMs = 5000) {
+      return new Promise((resolve) => {
+        if (!isGoogleAppsScriptConfigured()) return resolve([]);
+        const cbName = 'bccSheetCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        let finished = false;
+
+        const cleanup = () => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(timer);
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+
+        const timer = setTimeout(() => {
+          cleanup();
+          resolve([]);
+        }, timeoutMs);
+
+        window[cbName] = (res) => {
+          cleanup();
+          if (res && res.ok && Array.isArray(res.registrations)) {
+            resolve(res.registrations);
+          } else {
+            resolve([]);
+          }
+        };
+
+        script.onerror = () => {
+          cleanup();
+          resolve([]);
+        };
+
+        const sep = GOOGLE_APPS_SCRIPT_WEBAPP_URL.indexOf('?') === -1 ? '?' : '&';
+        script.src = `${GOOGLE_APPS_SCRIPT_WEBAPP_URL}${sep}action=list&callback=${cbName}&_=${Date.now()}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function syncFromGoogleSheetToApp() {
+      const sheetRegs = await fetchRegistrationsFromSheetJsonp();
+      if (!Array.isArray(sheetRegs) || sheetRegs.length === 0) return;
+
+      const byRef = new Map();
+      APP_STATE.registrations.forEach(r => {
+        if (r && r.refCode) byRef.set(String(r.refCode).trim(), r);
+      });
+
+      sheetRegs.forEach(sr => {
+        if (!sr || !sr.refCode || recentlyDeletedIds.has(sr.id)) return;
+        const existing = byRef.get(String(sr.refCode).trim());
+        if (existing) {
+          existing.status = sr.status || existing.status;
+          existing.fullName = sr.fullName || existing.fullName;
+          existing.positionName = sr.positionName || existing.positionName;
+          existing.department = sr.department || existing.department;
+          existing.phone = sr.phone || existing.phone;
+          existing.email = sr.email || existing.email;
+          existing.editCount = Math.max(Number(existing.editCount) || 0, Number(sr.editCount) || 0);
+          existing.lastEditedAt = sr.lastEditedAt || existing.lastEditedAt;
+          if (sr.drivePhotoUrl) existing.drivePhotoUrl = sr.drivePhotoUrl;
+          if (!existing.photoDataUrl && sr.drivePhotoUrl) existing.photoDataUrl = sr.drivePhotoUrl;
+          if (Array.isArray(sr.documents) && sr.documents.length > 0 && (!existing.documents || existing.documents.length === 0)) {
+            existing.documents = sr.documents;
+          }
+        } else {
+          byRef.set(String(sr.refCode).trim(), sr);
+        }
+      });
+
+      APP_STATE.registrations = Array.from(byRef.values())
+        .filter(r => !recentlyDeletedIds.has(r.id))
+        .sort((a, b) => String(b.id || '').localeCompare(String(a.id || '')));
+
+      writeLocalCacheOnly();
+      refreshActiveViewsAfterDataUpdate();
+    }
+
+    let gwsFlushRunning = false;
+    function enqueueGoogleWorkspaceSync(taskPayload) {
+      if (!isGoogleAppsScriptConfigured()) return;
+      const queue = loadGwsQueue();
+      queue.push({
+        queueId: generateId('gws'),
+        createdAt: Date.now(),
+        payload: taskPayload
+      });
+      saveGwsQueue(queue);
+      flushGoogleWorkspaceQueue();
+    }
+
+    async function flushGoogleWorkspaceQueue() {
+      if (!isGoogleAppsScriptConfigured() || gwsFlushRunning) return;
+      const queue = loadGwsQueue();
+      if (queue.length === 0) return;
+
+      gwsFlushRunning = true;
+      try {
+        while (true) {
+          const currentQueue = loadGwsQueue();
+          if (currentQueue.length === 0) break;
+          const item = currentQueue[0];
+          await sendPayloadToAppsScript(item.payload);
+          currentQueue.shift();
+          saveGwsQueue(currentQueue);
+        }
+      } catch (err) {
+        console.warn('Google Drive/Sheets queue paused (will retry automatically):', err);
+      } finally {
+        gwsFlushRunning = false;
+      }
+    }
+
+    // =========================================================================
     // CALENDAR .ICS DOWNLOAD & POP-UP PROMPT
     // =========================================================================
     function downloadEventCalendarIcsForReg(reg, ev) {
@@ -2273,9 +2267,6 @@
         localStorage.setItem(STORAGE_KEYS.REGISTRATIONS, JSON.stringify(APP_STATE.registrations));
         localStorage.setItem(STORAGE_KEYS.AUDIT_LOGS, JSON.stringify(APP_STATE.auditLogs));
         localStorage.setItem(STORAGE_KEYS.THEME, JSON.stringify(APP_STATE.theme));
-        if (APP_STATE.gasWebAppUrl) {
-          localStorage.setItem(STORAGE_KEYS.GAS_URL, APP_STATE.gasWebAppUrl);
-        }
       } catch (e) {
         console.warn('Storage save warning:', e);
       }
@@ -2413,7 +2404,6 @@
           departments: arrayToMapById(APP_STATE.departments, 'dept'),
           events: arrayToMapById(APP_STATE.events, 'ev'),
           theme: APP_STATE.theme,
-          gasWebAppUrl: APP_STATE.gasWebAppUrl || '',
           dataVersion: DATA_VERSION,
           updatedAt: Date.now()
         }), 3500);
@@ -2474,10 +2464,6 @@
           APP_STATE.auditLogs = [];
         }
 
-        if (typeof raw.gasWebAppUrl === 'string' && raw.gasWebAppUrl.trim()) {
-          APP_STATE.gasWebAppUrl = raw.gasWebAppUrl.trim();
-        }
-
         if (raw.theme && typeof raw.theme === 'object') {
           APP_STATE.theme = { ...APP_STATE.theme, ...raw.theme };
         }
@@ -2535,15 +2521,25 @@
 
     async function forceFreshCloudSync() {
       clearLocalCacheKeys();
-      setSyncBadge('syncing', 'กำลังล้างแคช...');
+      setSyncBadge('syncing', 'กำลังซิงค์ทั้งหมด...');
       const status = await loadStateFromFirebase();
+      if (status === 'empty' && chapFirebaseReady) {
+        await syncStateToRtdb();
+      }
       startRealtimeFirebaseSync();
-      if (status === 'loaded') {
-        showToast('ล้างแคชและซิงค์ข้อมูลล่าสุดจาก Firebase เรียบร้อยแล้ว', 'success');
-      } else if (status === 'empty') {
-        showToast('ซิงค์เรียบร้อย (ปัจจุบันยังไม่มีข้อมูลบน Cloud)', 'info');
+      await flushGoogleWorkspaceQueue();
+      await syncFromGoogleSheetToApp();
+
+      const remainingQueue = loadGwsQueue().length;
+      if (status === 'loaded' || status === 'empty') {
+        showToast(
+          remainingQueue === 0
+            ? 'ซิงค์ Firebase และ Google Drive/Sheets เรียบร้อยแล้ว'
+            : `ซิงค์แล้ว แต่ค้างคิว Drive/Sheets ${remainingQueue} รายการ`,
+          remainingQueue === 0 ? 'success' : 'warning'
+        );
       } else {
-        showToast('ไม่สามารถดึงข้อมูลจาก Cloud ได้ กรุณาตรวจสอบอินเทอร์เน็ตหรือ Rules', 'error');
+        showToast('ซิงค์ Firebase ไม่สำเร็จ กรุณาตรวจสอบ Database Rules หรือการเชื่อมต่อ', 'error');
       }
     }
 
@@ -2613,10 +2609,8 @@
         const savedRegs = JSON.parse(localStorage.getItem(STORAGE_KEYS.REGISTRATIONS) || 'null');
         const savedLogs = JSON.parse(localStorage.getItem(STORAGE_KEYS.AUDIT_LOGS) || 'null');
         const savedTheme = JSON.parse(localStorage.getItem(STORAGE_KEYS.THEME) || 'null');
-        const savedGasUrl = localStorage.getItem(STORAGE_KEYS.GAS_URL) || '';
         const seed = getSeedData();
 
-        if (savedGasUrl) APP_STATE.gasWebAppUrl = savedGasUrl;
         if (savedTheme) APP_STATE.theme = { ...APP_STATE.theme, ...savedTheme };
         APP_STATE.departments = Array.isArray(savedDepts) ? savedDepts : seed.departments;
         APP_STATE.events = Array.isArray(savedEvents)
@@ -2683,7 +2677,6 @@
         populateErasureEventSelect();
         renderErasureSearchList();
         renderAuditLogs();
-        updateGasStatusUI();
       }
     }
 
@@ -2712,7 +2705,7 @@
     }
 
     function switchAdminTab(tabName) {
-      const tabs = ['registrations', 'events', 'reports', 'erasure', 'theme', 'departments', 'audit', 'google'];
+      const tabs = ['registrations', 'events', 'reports', 'erasure', 'theme', 'departments', 'audit'];
       tabs.forEach(t => {
         const panel = document.getElementById('admin-tab-' + t);
         const btn = document.getElementById('admin-tab-btn-' + t);
@@ -2733,7 +2726,6 @@
       if (tabName === 'theme') syncThemeInputsFromState();
       if (tabName === 'departments') renderAdminDepartmentsList();
       if (tabName === 'audit') renderAuditLogs();
-      if (tabName === 'google') updateGasStatusUI();
     }
 
     // =========================================================================
@@ -3235,20 +3227,11 @@
         setRegistrationSubmitBusy(true);
 
         const refCode = 'REG-' + Math.floor(100000 + Math.random() * 900000);
-        const applicantFilePrefix = `${fullName}_${refCode}`.replace(/[\\\/:*?"<>|]/g, '_');
-
-        // เปลี่ยนชื่อไฟล์เอกสารแนบเป็นชื่อผู้ลงทะเบียนและรหัสผู้ลงทะเบียน
-        const safeDocs = (APP_STATE.uploadedDocs || []).map((d, idx) => {
-          const origName = String(d.name || 'document.pdf');
-          const extMatch = origName.match(/(\.[a-z0-9]+)$/i);
-          const ext = extMatch ? extMatch[1] : (String(d.type).includes('pdf') ? '.pdf' : '.jpg');
-          const suffix = APP_STATE.uploadedDocs.length > 1 ? `_${idx + 1}` : '';
-          return {
-            name: `ใบประกอบใบอนุญาต_${applicantFilePrefix}${suffix}${ext}`,
-            type: String(d.type || 'application/octet-stream'),
-            dataUrl: String(d.dataUrl || '')
-          };
-        });
+        const safeDocs = (APP_STATE.uploadedDocs || []).map(d => ({
+          name: String(d.name || 'document'),
+          type: String(d.type || 'application/octet-stream'),
+          dataUrl: String(d.dataUrl || '')
+        }));
 
         const newReg = {
           id: generateId('reg'),
@@ -3261,7 +3244,6 @@
           phone: phone || '-',
           email: email || '-',
           customValues,
-          photoFileName: APP_STATE.photoDataUrl ? `รูปถ่าย_${applicantFilePrefix}.jpg` : '',
           photoDataUrl: String(APP_STATE.photoDataUrl || ''),
           documents: safeDocs,
           status: 'pending',
@@ -3274,8 +3256,11 @@
         APP_STATE.registrations.unshift(newReg);
         writeLocalCacheOnly();
 
-        // ซิงค์รูปถ่าย/ใบอนุญาตเข้าโฟลเดอร์ Google Drive (ชื่องาน -> ตำแหน่งผู้สมัคร) และบันทึกลง Google Sheets
-        pushRegistrationToGoogleDriveAndSheets(newReg, ev);
+        enqueueGoogleWorkspaceSync({
+          action: 'upsert',
+          eventTitle: ev.title,
+          registration: newReg
+        });
 
         if (chapFirebaseReady && chapRtdb) {
           setSyncBadge('syncing', 'กำลังซิงค์...');
@@ -3287,9 +3272,6 @@
             .catch((rtdbErr) => {
               console.error('RTDB write failed:', rtdbErr);
               setSyncBadge('error', 'ติดสิทธิ์ / ออฟไลน์');
-              if (APP_STATE.isAdminAuthenticated) {
-                showToast(`บันทึกในเครื่องแล้ว แต่ส่งขึ้น Firebase ไม่สำเร็จ: ${rtdbErr.code || rtdbErr.message || 'ตรวจสอบ Rules'}`, 'warning');
-              }
             });
         }
 
@@ -3297,7 +3279,6 @@
         setRegistrationSubmitBusy(false);
         showToast(`ส่งข้อมูลลงทะเบียนแล้ว (${refCode})`, 'success');
 
-        // เซฟรูปใบยืนยัน (.png) อัตโนมัติก่อน แล้วขึ้น Pop-up ถามว่าจะตั้งกำหนดปฏิทินไหม
         try {
           downloadRegistrationReceiptImage(newReg, ev);
         } catch (receiptErr) {
@@ -3642,7 +3623,6 @@
         return;
       }
 
-      const prevPosName = r.positionName;
       const posId = document.getElementById('edit-reg-position').value;
       const pos = (ev.positions || []).find(p => p.id === posId);
       const department = document.getElementById('edit-reg-department').value.trim();
@@ -3658,19 +3638,6 @@
 
       const nextEditCount = (Number(r.editCount) || 0) + 1;
       const nowStr = new Date().toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
-      const applicantFilePrefix = `${fullName}_${r.refCode}`.replace(/[\\\/:*?"<>|]/g, '_');
-
-      const renamedDocs = editRegTempDocs.map((d, idx) => {
-        const origName = String(d.name || 'document.pdf');
-        const extMatch = origName.match(/(\.[a-z0-9]+)$/i);
-        const ext = extMatch ? extMatch[1] : (String(d.type).includes('pdf') ? '.pdf' : '.jpg');
-        const suffix = editRegTempDocs.length > 1 ? `_${idx + 1}` : '';
-        return {
-          name: `ใบประกอบใบอนุญาต_${applicantFilePrefix}${suffix}${ext}`,
-          type: String(d.type || 'application/octet-stream'),
-          dataUrl: String(d.dataUrl || '')
-        };
-      });
 
       r.fullName = fullName;
       if (pos) {
@@ -3681,16 +3648,18 @@
       r.phone = phone || '-';
       r.email = email || '-';
       r.customValues = nextCustomValues;
-      r.photoFileName = editRegTempPhoto ? `รูปถ่าย_${applicantFilePrefix}.jpg` : '';
       r.photoDataUrl = editRegTempPhoto || '';
-      r.documents = renamedDocs;
+      r.documents = [...editRegTempDocs];
       r.editCount = nextEditCount;
       r.lastEditedAt = nowStr;
 
       writeLocalCacheOnly();
 
-      // อัปเดตไฟล์ใหม่ใน Google Drive (ลบไฟล์เก่าและบันทึกไฟล์ชื่อใหม่) และอัปเดตแถวใน Google Sheets
-      pushRegistrationToGoogleDriveAndSheets(r, ev, prevPosName);
+      enqueueGoogleWorkspaceSync({
+        action: 'upsert',
+        eventTitle: ev.title,
+        registration: r
+      });
 
       if (chapFirebaseReady && chapRtdb) {
         chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${r.id}`).update({
@@ -3701,7 +3670,6 @@
           phone: r.phone,
           email: r.email,
           customValues: r.customValues,
-          photoFileName: r.photoFileName,
           photoDataUrl: r.photoDataUrl,
           documents: r.documents,
           editCount: r.editCount,
@@ -4036,7 +4004,10 @@
             </div>
             ${d.dataUrl
               ? `<a href="${escapeHtml(d.dataUrl)}" download="${escapeHtml(d.name)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 shrink-0">เปิดดู / ดาวน์โหลด</a>`
-              : `<span class="text-[11px] text-slate-400">เอกสารตัวอย่าง</span>`
+              : (d.driveUrl
+                ? `<a href="${escapeHtml(d.driveUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-xs font-bold text-amber-900 shrink-0">เปิดใน Google Drive</a>`
+                : `<span class="text-[11px] text-slate-400">เอกสารตัวอย่าง</span>`
+              )
             }
           </div>`).join('')
         : '<p class="text-xs text-slate-500 italic">ไม่มีเอกสารแนบเพิ่มเติม</p>';
@@ -4054,7 +4025,7 @@
             <p><strong>แผนก / สังกัด:</strong> ${escapeHtml(r.department)}</p>
             <p><strong>เบอร์โทร:</strong> ${escapeHtml(maskPhone(r.phone))} | <strong>อีเมล:</strong> ${escapeHtml(maskEmail(r.email))}</p>
             ${r.editCount ? `<p class="text-xs text-amber-700 font-bold pt-0.5">แก้ไขข้อมูลครั้งที่ ${r.editCount} • ล่าสุดเมื่อ ${escapeHtml(r.lastEditedAt || '-')}</p>` : ''}
-            ${r.photoDriveUrl ? `<p class="text-xs pt-0.5"><a href="${escapeHtml(r.photoDriveUrl)}" target="_blank" rel="noopener noreferrer" class="underline theme-text-secondary font-bold"><i class="fa-brands fa-google-drive mr-1"></i> ดูรูปถ่ายใน Google Drive</a></p>` : ''}
+            ${r.drivePhotoUrl ? `<p class="pt-1"><a href="${escapeHtml(r.drivePhotoUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold theme-text-secondary underline"><i class="fa-brands fa-google-drive mr-1"></i>เปิดรูปถ่ายใน Google Drive</a></p>` : ''}
           </div>
         </div>
 
@@ -4107,7 +4078,13 @@
       r.status = 'approved';
       r.rejectReason = '';
       writeLocalCacheOnly();
-      if (ev) pushRegistrationToGoogleDriveAndSheets(r, ev);
+
+      enqueueGoogleWorkspaceSync({
+        action: 'upsert',
+        eventTitle: ev ? ev.title : 'กิจกรรม',
+        registration: r
+      });
+
       if (chapFirebaseReady && chapRtdb) {
         chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${r.id}`).update({ status: 'approved', rejectReason: '' }).catch(() => {});
       }
@@ -4240,7 +4217,13 @@
       r.status = 'rejected';
       r.rejectReason = reason;
       writeLocalCacheOnly();
-      if (ev) pushRegistrationToGoogleDriveAndSheets(r, ev);
+
+      enqueueGoogleWorkspaceSync({
+        action: 'upsert',
+        eventTitle: ev ? ev.title : 'กิจกรรม',
+        registration: r
+      });
+
       if (chapFirebaseReady && chapRtdb) {
         chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${r.id}`).update({ status: 'rejected', rejectReason: reason }).catch(() => {});
       }
@@ -4254,14 +4237,16 @@
       const idx = APP_STATE.registrations.findIndex(r => r.id === regId);
       if (idx === -1) return;
       const removed = APP_STATE.registrations.splice(idx, 1)[0];
-      const ev = APP_STATE.events.find(e => e.id === removed.eventId);
       markIdAsDeleted(removed.id);
       writeLocalCacheOnly();
       renderAdminRegistrationsTable();
       renderUserEventsGrid();
       closeModal('modal-review-reg');
 
-      deleteRegistrationFromGoogleDriveAndSheets(removed, ev);
+      enqueueGoogleWorkspaceSync({
+        action: 'delete',
+        refCode: removed.refCode
+      });
 
       if (chapFirebaseReady && chapRtdb) {
         try {
@@ -4272,7 +4257,7 @@
         }
       }
       logAudit('PDPA_RIGHT_TO_ERASURE', `ลบทำลายข้อมูลส่วนบุคคลของผู้สมัคร ${removed.refCode} (${removed.fullName}) ออกจากระบบ Drive และ Sheets ถาวร`);
-      showToast('ลบข้อมูลส่วนบุคคลออกจากระบบ Drive และ Sheets เรียบร้อยแล้ว', 'success');
+      showToast('ลบข้อมูลส่วนบุคคลออกจากระบบเรียบร้อยแล้ว', 'success');
     }
 
     // =========================================================================
@@ -5157,7 +5142,7 @@
     }
 
     // =========================================================================
-    // AUDIT LOGS, PDPA ERASURE (ลบหายออกจากระบบ + Drive + Sheets) & THEME
+    // AUDIT LOGS, PDPA ERASURE (ลบหายออกจากระบบ + Drive + Sheets ถาวร) & THEME
     // =========================================================================
     function renderAuditLogs() {
       const tbody = document.getElementById('admin-audit-tbody');
@@ -5267,12 +5252,10 @@
 
       const reason = document.getElementById('erasure-individual-reason')?.value.trim() || 'เจ้าของข้อมูลร้องขอให้ลบข้อมูล (PDPA)';
       const target = APP_STATE.registrations[idx];
-      const ev = APP_STATE.events.find(e => e.id === target.eventId);
       const origName = target.fullName;
       const origRef = target.refCode;
       const origId = target.id;
 
-      // ลบออกจากระบบและแคชทันที
       APP_STATE.registrations.splice(idx, 1);
       markIdAsDeleted(origId);
       writeLocalCacheOnly();
@@ -5281,7 +5264,10 @@
       renderAdminRegistrationsTable();
       renderUserEventsGrid();
 
-      deleteRegistrationFromGoogleDriveAndSheets(target, ev);
+      enqueueGoogleWorkspaceSync({
+        action: 'delete',
+        refCode: origRef
+      });
 
       if (chapFirebaseReady && chapRtdb) {
         try {
@@ -5292,7 +5278,7 @@
       }
 
       logAudit('PDPA_HARD_DELETE', `ทำลายและลบข้อมูลผู้ลงทะเบียนรหัส ${origRef} (${origName}) ออกจากระบบ Drive และ Sheets ถาวร เหตุผล: ${reason}`);
-      showToast(`ลบข้อมูลของ ${origRef} ออกจากระบบ Drive และ Sheets เรียบร้อยแล้ว`, 'success');
+      showToast(`ลบข้อมูลของ ${origRef} ออกจากระบบเรียบร้อยแล้ว`, 'success');
     }
 
     async function executeBulkEventErasure() {
@@ -5308,10 +5294,7 @@
       const targetRegs = APP_STATE.registrations.filter(r => r.eventId === evId);
       if (targetRegs.length === 0) { showToast('ไม่พบข้อมูลผู้ลงทะเบียนในกิจกรรมที่เลือก', 'info'); return; }
 
-      targetRegs.forEach(r => {
-        markIdAsDeleted(r.id);
-        deleteRegistrationFromGoogleDriveAndSheets(r, ev);
-      });
+      targetRegs.forEach(r => markIdAsDeleted(r.id));
       APP_STATE.registrations = APP_STATE.registrations.filter(r => r.eventId !== evId);
       writeLocalCacheOnly();
 
@@ -5320,6 +5303,11 @@
       renderErasureSearchList();
       renderAdminRegistrationsTable();
       renderUserEventsGrid();
+
+      enqueueGoogleWorkspaceSync({
+        action: 'deleteEvent',
+        eventId: evId
+      });
 
       if (chapFirebaseReady && chapRtdb) {
         for (const item of targetRegs) {
@@ -5420,6 +5408,11 @@
       }
     });
 
+    window.addEventListener('online', () => {
+      flushGoogleWorkspaceQueue();
+      syncFromGoogleSheetToApp();
+    });
+
     window.addEventListener('DOMContentLoaded', async () => {
       updateSyncBadgeVisibility();
       loadStateFromStorage();
@@ -5430,6 +5423,8 @@
         await syncStateToRtdb();
       }
       startRealtimeFirebaseSync();
+      await flushGoogleWorkspaceQueue();
+      await syncFromGoogleSheetToApp();
     });
   </script>
 </body>
