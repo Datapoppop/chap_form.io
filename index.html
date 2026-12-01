@@ -385,6 +385,7 @@
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm theme-focus">
                 <option value="">-- กรุณาเลือกตำแหน่ง --</option>
               </select>
+              <p id="selected-position-details-hint" class="hidden mt-1.5 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2"></p>
             </div>
           </div>
 
@@ -935,15 +936,15 @@
                   <div id="custom-fields-editor-list" class="space-y-2.5"></div>
                 </div>
 
-                <!-- POSITION & QUOTA EDITOR -->
+                <!-- POSITION, SUB-DETAILS & GROUP ORDER EDITOR -->
                 <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-                  <div class="flex items-center justify-between">
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
                     <div>
                       <h4 class="font-heading text-sm font-bold text-slate-800 flex items-center gap-1.5">
                         <i class="fa-solid fa-user-tag theme-text-secondary"></i>
                         <span>กำหนดตำแหน่งและจำนวนรับ (ตำแหน่ง)</span>
                       </h4>
-                      <p class="text-[11px] text-slate-500">ระบุชื่อตำแหน่ง จำนวนที่รับ และเงื่อนไขเอกสารเฉพาะตำแหน่ง</p>
+                      <p class="text-[11px] text-slate-500">ระบุชื่อตำแหน่ง จำนวนรับ รายละเอียดย่อย และเลื่อนลำดับกลุ่มตำแหน่งได้</p>
                     </div>
                     <button type="button" onclick="addEventPositionRow()"
                       class="px-3 py-1.5 rounded-lg theme-btn-secondary text-xs font-bold flex items-center gap-1">
@@ -952,7 +953,7 @@
                     </button>
                   </div>
 
-                  <div id="event-positions-editor-list" class="space-y-2"></div>
+                  <div id="event-positions-editor-list" class="space-y-2.5"></div>
                 </div>
 
                 <div class="flex items-center justify-end gap-2 pt-2">
@@ -1841,7 +1842,7 @@
     };
 
     const RTDB_ROOT_PATH = 'bcc_chaplain_registration_v3';
-    const DATA_VERSION = '2026-12-01-v17-regclose-live-photo-download-fix';
+    const DATA_VERSION = '2026-12-01-v18-position-details-and-reorder';
 
     const GOOGLE_INTEGRATION = {
       SPREADSHEET_ID: '1-14X1ZNolOtB3UXvN2qTXsWD1d88FeVrP1j6igGNoOE',
@@ -2610,7 +2611,10 @@
             regCloseDate: ev.regCloseDate !== undefined && ev.regCloseDate !== null ? String(ev.regCloseDate) : '',
             fieldReqs: { ...DEFAULT_FIELD_REQS, ...(ev.fieldReqs || {}) },
             customFields: Array.isArray(ev.customFields) ? ev.customFields : mapToArray(ev.customFields),
-            positions: Array.isArray(ev.positions) ? ev.positions : mapToArray(ev.positions)
+            positions: (Array.isArray(ev.positions) ? ev.positions : mapToArray(ev.positions)).map(p => ({
+              ...p,
+              details: p.details !== undefined && p.details !== null ? String(p.details) : ''
+            }))
           }));
         } else {
           APP_STATE.events = [];
@@ -2752,9 +2756,9 @@
               { id: 'cf_note', label: 'คำอธิบายเพิ่มเติม / ความสามารถพิเศษ', type: 'textarea', required: false, placeholder: 'ระบุรายละเอียดเพิ่มเติม...', options: '' }
             ],
             positions: [
-              { id: 'pos_doc', name: 'แพทย์อาสา', quota: 3, docPolicy: 'required' },
-              { id: 'pos_nurse', name: 'พยาบาลวิชาชีพ', quota: 6, docPolicy: 'required' },
-              { id: 'pos_vol', name: 'อาสาสมัครฝ่ายศาสนกิจ / ประสานงาน', quota: 10, docPolicy: 'exempt' }
+              { id: 'pos_doc', name: 'แพทย์อาสา', quota: 3, docPolicy: 'required', details: 'ตรวจคัดกรองและให้คำปรึกษาด้านสุขภาพทั่วไป' },
+              { id: 'pos_nurse', name: 'พยาบาลวิชาชีพ', quota: 6, docPolicy: 'required', details: 'คัดกรองสัญญาณชีพ ทำแผล และจ่ายยาตามคำสั่งแพทย์' },
+              { id: 'pos_vol', name: 'อาสาสมัครฝ่ายศาสนกิจ / ประสานงาน', quota: 10, docPolicy: 'exempt', details: 'เยี่ยมเยียนให้กำลังใจ อธิษฐาน และดูแลความเรียบร้อยหน้างาน' }
             ]
           }
         ]
@@ -2786,7 +2790,10 @@
               regCloseDate: ev.regCloseDate !== undefined && ev.regCloseDate !== null ? String(ev.regCloseDate) : '',
               fieldReqs: { ...DEFAULT_FIELD_REQS, ...(ev.fieldReqs || {}) },
               customFields: Array.isArray(ev.customFields) ? ev.customFields : [],
-              positions: Array.isArray(ev.positions) ? ev.positions : []
+              positions: (Array.isArray(ev.positions) ? ev.positions : []).map(p => ({
+                ...p,
+                details: p.details !== undefined && p.details !== null ? String(p.details) : ''
+              }))
             }))
           : seed.events;
         APP_STATE.registrations = Array.isArray(savedRegs) ? savedRegs : [];
@@ -2808,7 +2815,7 @@
           const dept = getDepartmentById(ev.departmentId);
           document.getElementById('selected-event-title').textContent = ev.title;
           document.getElementById('selected-event-meta').textContent =
-            `${formatDateRange(ev.startDate, ev.endDate)} • สถานที่: ${ev.location}`;
+            `${formatDateRange(ev.startDate, ev.endDate)} • สถานที่: ${ev.location}${ev.regCloseDate ? ' • ปิดรับสมัคร: ' + formatThaiDate(ev.regCloseDate) : ''}`;
           document.getElementById('selected-event-coordinator').textContent = dept
             ? `หน่วยงานรับผิดชอบ: ${dept.name} | ผู้ประสานงานหลัก: ${dept.coordinator || '-'} (${dept.contact || '-'})`
             : '';
@@ -2817,12 +2824,14 @@
               (ev.positions || []).map(p => {
                 const approved = getApprovedCountForPosition(ev.id, p.id);
                 const rem = Math.max(0, (Number(p.quota) || 0) - approved);
-                return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (ว่าง ${rem}/${p.quota} ตำแหน่ง)</option>`;
+                const detailTag = p.details ? ` — ${p.details}` : '';
+                return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (ว่าง ${rem}/${p.quota} ตำแหน่ง)${escapeHtml(detailTag)}</option>`;
               }).join('');
             if (prevPos && Array.from(posSelect.options).some(o => o.value === prevPos)) {
               posSelect.value = prevPos;
             }
           }
+          handlePositionChange();
           applyEventFieldRequirementsToForm(ev);
         } else {
           clearSelectedEvent();
@@ -2991,9 +3000,11 @@
         (ev.positions || []).map(p => {
           const approved = getApprovedCountForPosition(ev.id, p.id);
           const rem = Math.max(0, (Number(p.quota) || 0) - approved);
-          return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (ว่าง ${rem}/${p.quota} ตำแหน่ง)</option>`;
+          const detailTag = p.details ? ` — ${p.details}` : '';
+          return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (ว่าง ${rem}/${p.quota} ตำแหน่ง)${escapeHtml(detailTag)}</option>`;
         }).join('');
 
+      handlePositionChange();
       applyEventFieldRequirementsToForm(ev);
       renderUserCustomFields(ev);
       wrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -3043,9 +3054,20 @@
       if (!ev) return;
       const posId = document.getElementById('reg-position').value;
       const pos = (ev.positions || []).find(p => p.id === posId);
+      const detailsHint = document.getElementById('selected-position-details-hint');
       const exemptNotice = document.getElementById('position-doc-exempt-notice');
       const docsSection = document.getElementById('section-reg-docs');
       const docsBadge = document.getElementById('badge-req-docs');
+
+      if (detailsHint) {
+        if (pos && pos.details && String(pos.details).trim()) {
+          detailsHint.innerHTML = `<i class="fa-solid fa-circle-info theme-text-secondary mr-1"></i><strong>รายละเอียดตำแหน่ง:</strong> ${escapeHtml(pos.details)}`;
+          detailsHint.classList.remove('hidden');
+        } else {
+          detailsHint.textContent = '';
+          detailsHint.classList.add('hidden');
+        }
+      }
 
       const baseMode = ev.fieldReqs?.documents || 'required';
       if (!pos || pos.docPolicy === 'default') {
@@ -3297,6 +3319,7 @@
       clearSelectedPhoto();
       APP_STATE.uploadedDocs = [];
       renderUploadedDocsList();
+      handlePositionChange();
     }
 
     function setRegistrationSubmitBusy(busy) {
@@ -3408,6 +3431,7 @@
           eventId: String(ev.id),
           positionId: String(pos.id),
           positionName: String(pos.name),
+          positionDetails: String(pos.details || ''),
           fullName,
           department: department || '-',
           phone: phone || '-',
@@ -3887,6 +3911,7 @@
       if (pos) {
         r.positionId = pos.id;
         r.positionName = pos.name;
+        r.positionDetails = pos.details || '';
       }
       r.department = department || '-';
       r.phone = phone || '-';
@@ -3904,6 +3929,7 @@
           fullName: r.fullName,
           positionId: r.positionId,
           positionName: r.positionName,
+          positionDetails: r.positionDetails || '',
           department: r.department,
           phone: r.phone,
           email: r.email,
@@ -3985,6 +4011,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm text-slate-700 flex-1">
                 <p><strong>ผู้สมัคร:</strong> ${escapeHtml(r.fullName)}</p>
                 <p><strong>ตำแหน่ง:</strong> ${escapeHtml(r.positionName)}</p>
+                ${r.positionDetails ? `<p class="sm:col-span-2 text-xs text-slate-600"><strong>รายละเอียดตำแหน่ง:</strong> ${escapeHtml(r.positionDetails)}</p>` : ''}
                 <p><strong>แผนก / สังกัด:</strong> ${escapeHtml(r.department)}</p>
                 <p><strong>เอกสารแนบ:</strong> ${(r.documents || []).length} รายการ</p>
                 <p><strong>วันที่ยื่นสมัคร:</strong> ${escapeHtml(r.submittedAt)}</p>
@@ -4215,6 +4242,7 @@
             <td class="py-3 px-4">
               <p class="font-semibold text-slate-800 line-clamp-1">${escapeHtml(ev ? ev.title : '-')}</p>
               <p class="text-xs theme-text-primary font-bold">${escapeHtml(r.positionName)}</p>
+              ${r.positionDetails ? `<p class="text-[11px] text-slate-500 line-clamp-1">${escapeHtml(r.positionDetails)}</p>` : ''}
             </td>
             <td class="py-3 px-4 text-xs text-slate-600">
               <p><i class="fa-solid fa-phone w-4 text-slate-400"></i> ${escapeHtml(maskPhone(r.phone))}</p>
@@ -4288,6 +4316,7 @@
             <h4 class="font-heading font-bold text-base text-slate-900">${escapeHtml(r.fullName)}</h4>
             <p><strong>กิจกรรม:</strong> ${escapeHtml(ev ? ev.title : '-')}</p>
             <p><strong>ตำแหน่งที่สมัคร:</strong> <span class="theme-text-primary font-bold">${escapeHtml(r.positionName)}</span></p>
+            ${r.positionDetails ? `<p class="text-xs text-slate-600"><strong>รายละเอียดตำแหน่ง:</strong> ${escapeHtml(r.positionDetails)}</p>` : ''}
             <p><strong>แผนก / สังกัด:</strong> ${escapeHtml(r.department)}</p>
             <p><strong>เบอร์โทร:</strong> ${escapeHtml(maskPhone(r.phone))} | <strong>อีเมล:</strong> ${escapeHtml(maskEmail(r.email))}</p>
             <div class="pt-1.5 flex items-center gap-2 flex-wrap">
@@ -4531,13 +4560,13 @@
     }
 
     // =========================================================================
-    // ADMIN TAB 2: EVENTS, POSITIONS & CUSTOM FIELDS (IMMEDIATE RTDB SAVE)
+    // ADMIN TAB 2: EVENTS, POSITIONS (SUB-DETAILS + GROUP REORDER) & CUSTOM FIELDS
     // =========================================================================
     function initEventEditorDefaults() {
       populateEventDepartmentDropdown();
       if (!Array.isArray(APP_STATE.editorPositions) || APP_STATE.editorPositions.length === 0) {
         APP_STATE.editorPositions = [
-          { id: generateId('pos'), name: 'อาสาสมัครทั่วไป', quota: 10, docPolicy: 'default' }
+          { id: generateId('pos'), name: 'อาสาสมัครทั่วไป', quota: 10, docPolicy: 'default', details: '' }
         ];
       }
       renderEventPositionsEditor();
@@ -4711,17 +4740,20 @@
         const nameInput = row.querySelector('[data-pos-field="name"]');
         const quotaInput = row.querySelector('[data-pos-field="quota"]');
         const docSelect = row.querySelector('[data-pos-field="docPolicy"]');
+        const detailsInput = row.querySelector('[data-pos-field="details"]');
 
         const rawName = nameInput ? nameInput.value : (existing.name || '');
         const parsedQuota = quotaInput ? parseInt(quotaInput.value, 10) : Number(existing.quota);
         const quota = Number.isFinite(parsedQuota) && parsedQuota >= 1 ? parsedQuota : 1;
         const docPolicy = docSelect ? docSelect.value : (existing.docPolicy || 'default');
+        const details = detailsInput ? detailsInput.value : (existing.details || '');
 
         return {
           id: existing.id || generateId('pos'),
           name: String(rawName).trim(),
           quota,
-          docPolicy
+          docPolicy,
+          details: String(details).trim()
         };
       });
 
@@ -4735,7 +4767,8 @@
         id: generateId('pos'),
         name: '',
         quota: 5,
-        docPolicy: 'default'
+        docPolicy: 'default',
+        details: ''
       });
       renderEventPositionsEditor();
     };
@@ -4748,6 +4781,16 @@
       } else {
         APP_STATE.editorPositions[index][prop] = value;
       }
+    };
+
+    window.movePositionRow = function (index, direction) {
+      collectPositionsFromEditor();
+      const target = index + direction;
+      if (target < 0 || target >= APP_STATE.editorPositions.length) return;
+      const temp = APP_STATE.editorPositions[index];
+      APP_STATE.editorPositions[index] = APP_STATE.editorPositions[target];
+      APP_STATE.editorPositions[target] = temp;
+      renderEventPositionsEditor();
     };
 
     window.removeEventPositionRow = function (index) {
@@ -4766,38 +4809,65 @@
 
       if (!Array.isArray(APP_STATE.editorPositions) || APP_STATE.editorPositions.length === 0) {
         APP_STATE.editorPositions = [
-          { id: generateId('pos'), name: 'อาสาสมัครทั่วไป', quota: 10, docPolicy: 'default' }
+          { id: generateId('pos'), name: 'อาสาสมัครทั่วไป', quota: 10, docPolicy: 'default', details: '' }
         ];
       }
 
       container.innerHTML = APP_STATE.editorPositions.map((pos, idx) => `
-        <div data-pos-row="${idx}" class="p-3 rounded-xl bg-white border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
-          <div class="sm:col-span-5">
-            <input type="text" data-pos-field="name" value="${escapeHtml(pos.name || '')}"
-              oninput="updatePositionProp(${idx}, 'name', this.value)"
-              onchange="updatePositionProp(${idx}, 'name', this.value)"
-              placeholder="ชื่อตำแหน่ง เช่น พยาบาล, อาสาสมัคร"
+        <div data-pos-row="${idx}" class="p-3.5 rounded-xl bg-white border border-slate-200 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold theme-text-secondary">กลุ่มตำแหน่งลำดับที่ ${idx + 1}</span>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="movePositionRow(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}
+                class="px-2 py-1 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-30 text-xs font-bold" title="ย้ายลำดับกลุ่มขึ้น">
+                <i class="fa-solid fa-arrow-up"></i>
+              </button>
+              <button type="button" onclick="movePositionRow(${idx}, 1)" ${idx === APP_STATE.editorPositions.length - 1 ? 'disabled' : ''}
+                class="px-2 py-1 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-30 text-xs font-bold" title="ย้ายลำดับกลุ่มลง">
+                <i class="fa-solid fa-arrow-down"></i>
+              </button>
+              <button type="button" onclick="removeEventPositionRow(${idx})"
+                class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs ml-1" title="ลบตำแหน่งนี้">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+            <div class="sm:col-span-5">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">ชื่อตำแหน่ง *</label>
+              <input type="text" data-pos-field="name" value="${escapeHtml(pos.name || '')}"
+                oninput="updatePositionProp(${idx}, 'name', this.value)"
+                onchange="updatePositionProp(${idx}, 'name', this.value)"
+                placeholder="เช่น แพทย์อาสา, พยาบาล, อาสาสมัคร"
+                class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs theme-focus" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">จำนวนรับ (คน)</label>
+              <input type="number" data-pos-field="quota" min="1" value="${escapeHtml(String(pos.quota || 1))}"
+                oninput="updatePositionProp(${idx}, 'quota', this.value)"
+                onchange="updatePositionProp(${idx}, 'quota', this.value)"
+                title="จำนวนรับ (ตำแหน่ง)"
+                class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs text-center theme-focus" />
+            </div>
+            <div class="sm:col-span-4">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">เงื่อนไขเอกสาร</label>
+              <select data-pos-field="docPolicy" onchange="updatePositionProp(${idx}, 'docPolicy', this.value)"
+                class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white theme-focus">
+                <option value="default" ${pos.docPolicy === 'default' ? 'selected' : ''}>ตามค่ากิจกรรม</option>
+                <option value="required" ${pos.docPolicy === 'required' ? 'selected' : ''}>บังคับแนบ</option>
+                <option value="exempt" ${pos.docPolicy === 'exempt' ? 'selected' : ''}>ยกเว้นไม่ต้องยื่น</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">รายละเอียดย่อยของตำแหน่ง (หน้าที่ / คุณสมบัติ / หมายเหตุ)</label>
+            <input type="text" data-pos-field="details" value="${escapeHtml(pos.details || '')}"
+              oninput="updatePositionProp(${idx}, 'details', this.value)"
+              onchange="updatePositionProp(${idx}, 'details', this.value)"
+              placeholder="เช่น ปฏิบัติงานช่วงเช้า 08.00-12.00 น. หรือ ดูแลจุดลงทะเบียนและคัดกรอง"
               class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs theme-focus" />
-          </div>
-          <div class="sm:col-span-2">
-            <input type="number" data-pos-field="quota" min="1" value="${escapeHtml(String(pos.quota || 1))}"
-              oninput="updatePositionProp(${idx}, 'quota', this.value)"
-              onchange="updatePositionProp(${idx}, 'quota', this.value)"
-              title="จำนวนรับ (ตำแหน่ง)"
-              class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs text-center theme-focus" />
-          </div>
-          <div class="sm:col-span-4">
-            <select data-pos-field="docPolicy" onchange="updatePositionProp(${idx}, 'docPolicy', this.value)"
-              class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white theme-focus">
-              <option value="default" ${pos.docPolicy === 'default' ? 'selected' : ''}>เอกสาร: ตามค่ากิจกรรม</option>
-              <option value="required" ${pos.docPolicy === 'required' ? 'selected' : ''}>เอกสาร: บังคับแนบ</option>
-              <option value="exempt" ${pos.docPolicy === 'exempt' ? 'selected' : ''}>เอกสาร: ยกเว้นไม่ต้องยื่น</option>
-            </select>
-          </div>
-          <div class="sm:col-span-1 text-right">
-            <button type="button" onclick="removeEventPositionRow(${idx})" class="text-rose-500 hover:text-rose-700 p-1.5">
-              <i class="fa-solid fa-trash-can"></i>
-            </button>
           </div>
         </div>
       `).join('');
@@ -4831,7 +4901,8 @@
           id: p.id || generateId('pos'),
           name: String(p.name || '').trim(),
           quota: Math.max(1, parseInt(p.quota, 10) || 1),
-          docPolicy: p.docPolicy || 'default'
+          docPolicy: p.docPolicy || 'default',
+          details: String(p.details || '').trim()
         }))
         .filter(p => p.name.length > 0);
 
@@ -4920,7 +4991,10 @@
       APP_STATE.editorCustomFields = JSON.parse(JSON.stringify(ev.customFields || []));
       renderCustomFieldsEditor();
 
-      APP_STATE.editorPositions = JSON.parse(JSON.stringify(ev.positions || []));
+      APP_STATE.editorPositions = JSON.parse(JSON.stringify(ev.positions || [])).map(p => ({
+        ...p,
+        details: p.details || ''
+      }));
       renderEventPositionsEditor();
 
       document.getElementById('admin-event-form').scrollIntoView({ behavior: 'smooth' });
@@ -4937,7 +5011,7 @@
       renderCustomFieldsEditor();
 
       APP_STATE.editorPositions = [
-        { id: generateId('pos'), name: 'อาสาสมัครทั่วไป', quota: 10, docPolicy: 'default' }
+        { id: generateId('pos'), name: 'อาสาสมัครทั่วไป', quota: 10, docPolicy: 'default', details: '' }
       ];
       renderEventPositionsEditor();
       populateEventDepartmentDropdown();
@@ -4975,7 +5049,9 @@
       list.innerHTML = APP_STATE.events.map(ev => {
         const dept = getDepartmentById(ev.departmentId);
         const cfCount = (ev.customFields || []).length;
-        const posSummary = (ev.positions || []).map(p => `${p.name} (${p.quota})`).join(', ');
+        const posSummary = (ev.positions || []).map((p, idx) =>
+          `${idx + 1}. ${p.name} (${p.quota})${p.details ? ` [${p.details}]` : ''}`
+        ).join(' • ');
         const isOpen = isEventRegistrationOpen(ev);
         const closedByDate = ev.status === 'open' && ev.regCloseDate && getTodayIsoDate() >= String(ev.regCloseDate);
 
@@ -5017,9 +5093,9 @@
           { id: generateId('cf'), label: 'ประวัติการแพ้อาหาร / ยา', type: 'text', required: false, placeholder: 'ระบุหากมี หรือพิมพ์ ไม่มี', options: '' }
         ];
         APP_STATE.editorPositions = [
-          { id: generateId('pos'), name: 'แพทย์อาสา', quota: 3, docPolicy: 'required' },
-          { id: generateId('pos'), name: 'พยาบาลวิชาชีพ', quota: 6, docPolicy: 'required' },
-          { id: generateId('pos'), name: 'อาสาสมัครทั่วไป', quota: 10, docPolicy: 'exempt' }
+          { id: generateId('pos'), name: 'แพทย์อาสา', quota: 3, docPolicy: 'required', details: 'ตรวจวินิจฉัยและให้คำปรึกษาทางการแพทย์' },
+          { id: generateId('pos'), name: 'พยาบาลวิชาชีพ', quota: 6, docPolicy: 'required', details: 'คัดกรองอาการ ทำแผล และจ่ายยา' },
+          { id: generateId('pos'), name: 'อาสาสมัครทั่วไป', quota: 10, docPolicy: 'exempt', details: 'อำนวยความสะดวกและเยี่ยมเยียนชุมชน' }
         ];
       } else if (type === 'volunteer') {
         setFieldReq('department', 'optional');
@@ -5032,8 +5108,8 @@
           { id: generateId('cf'), label: 'คำอธิบายเพิ่มเติม / ความสามารถพิเศษ', type: 'textarea', required: false, placeholder: 'ระบุรายละเอียดเพิ่มเติม...', options: '' }
         ];
         APP_STATE.editorPositions = [
-          { id: generateId('pos'), name: 'ทีมเยี่ยมเยียนและให้กำลังใจ', quota: 15, docPolicy: 'default' },
-          { id: generateId('pos'), name: 'ทีมประสานงานและสถานที่', quota: 8, docPolicy: 'default' }
+          { id: generateId('pos'), name: 'ทีมเยี่ยมเยียนและให้กำลังใจ', quota: 15, docPolicy: 'default', details: 'เยี่ยมบ้านผู้ป่วยและผู้สูงอายุในพื้นที่' },
+          { id: generateId('pos'), name: 'ทีมประสานงานและสถานที่', quota: 8, docPolicy: 'default', details: 'จัดเตรียมสถานที่และต้อนรับผู้เข้าร่วม' }
         ];
       } else {
         setFieldReq('department', 'optional');
@@ -5045,7 +5121,7 @@
           { id: generateId('cf'), label: 'หัวข้อหรือช่วงเวลาที่สะดวกเข้าร่วม', type: 'text', required: false, placeholder: 'ระบุช่วงเวลา...', options: '' }
         ];
         APP_STATE.editorPositions = [
-          { id: generateId('pos'), name: 'ผู้เข้าร่วมกิจกรรม', quota: 50, docPolicy: 'default' }
+          { id: generateId('pos'), name: 'ผู้เข้าร่วมกิจกรรม', quota: 50, docPolicy: 'default', details: 'ลงทะเบียนเข้าร่วมรับฟังและแลกเปลี่ยนเรียนรู้' }
         ];
       }
       renderCustomFieldsEditor();
@@ -5068,7 +5144,7 @@
       document.getElementById('form-preview-body').innerHTML = `
         <div class="p-4 rounded-xl theme-badge-primary">
           <h4 class="font-heading font-bold text-base">${escapeHtml(title)}</h4>
-          <p class="text-xs mt-1">ตำแหน่งที่เปิดรับ: ${currentPos.map(p => `${escapeHtml(p.name)} (${p.quota})`).join(', ')}</p>
+          <p class="text-xs mt-1">ลำดับตำแหน่งที่เปิดรับ: ${currentPos.map((p, i) => `${i + 1}. ${escapeHtml(p.name)} (${p.quota})${p.details ? ` [${escapeHtml(p.details)}]` : ''}`).join(' • ')}</p>
         </div>
         <div class="space-y-2">
           <p class="font-bold text-slate-700">สถานะฟิลด์ข้อมูลมาตรฐาน:</p>
@@ -5292,7 +5368,10 @@
         const rem = Math.max(0, Number(p.quota) - appCount);
         return `
           <tr>
-            <td class="border border-slate-300 py-1.5 px-3">${escapeHtml(p.name)}</td>
+            <td class="border border-slate-300 py-1.5 px-3">
+              <div class="font-semibold">${escapeHtml(p.name)}</div>
+              ${p.details ? `<div class="text-[11px] text-slate-500">${escapeHtml(p.details)}</div>` : ''}
+            </td>
             <td class="border border-slate-300 py-1.5 px-3 text-center">${p.quota}</td>
             <td class="border border-slate-300 py-1.5 px-3 text-center font-bold text-emerald-700">${appCount}</td>
             <td class="border border-slate-300 py-1.5 px-3 text-center">${pendCount}</td>
