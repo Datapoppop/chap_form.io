@@ -294,7 +294,7 @@
           <!-- ซ่อนสถานะซิงค์ข้อมูลจากผู้สมัคร แสดงเฉพาะเมื่อเป็น ADMIN -->
           <button type="button" id="db-sync-badge" onclick="forceFreshCloudSync()"
             class="hidden px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white items-center gap-1.5 transition-all"
-            title="คลิกเพื่อล้างแคชและซิงค์ข้อมูลกับ Firebase / Google Drive & Sheets">
+            title="คลิกเพื่อล้างแคชและดึงข้อมูลล่าสุดจาก Firebase Realtime Database">
             <span id="db-sync-dot" class="w-2 h-2 rounded-full bg-amber-300"></span>
             <span id="db-sync-text">กำลังเชื่อมต่อ...</span>
           </button>
@@ -500,7 +500,7 @@
                 class="hidden w-24 h-24 rounded-xl object-cover border-2 border-emerald-500 shadow-sm shrink-0" />
               <div class="text-xs text-slate-600 space-y-1 flex-1">
                 <p id="reg-photo-status-text" class="font-semibold text-slate-700">สามารถถ่ายภาพสดผ่านกล้อง หรือเลือกรูปภาพจากอุปกรณ์ของท่าน</p>
-                <p class="text-slate-500">ระบบจะจัดเก็บในโฟลเดอร์ชื่องาน &gt; ตำแหน่งผู้สมัคร โดยตั้งชื่อไฟล์ตามชื่อและรหัสผู้ลงทะเบียนอัตโนมัติ</p>
+                <p class="text-slate-500">ระบบจะปรับขนาดและบีบอัดรูปภาพอัตโนมัติเพื่อความรวดเร็วและปลอดภัย</p>
                 <button type="button" id="btn-clear-photo" onclick="clearSelectedPhoto()" class="hidden text-rose-600 hover:underline font-semibold mt-1">
                   <i class="fa-solid fa-trash-can mr-1"></i> ลบรูปภาพนี้
                 </button>
@@ -623,7 +623,7 @@
             </div>
             <div>
               <h2 class="font-heading text-lg font-bold text-slate-900">แผงควบคุมผู้ดูแลระบบ (Admin Console)</h2>
-              <p class="text-xs text-slate-500">จัดการผู้ลงทะเบียน กำหนดฟิลด์ข้อมูล หน่วยงานที่รับผิดชอบ เชื่อมต่อ Google Drive &amp; Sheets และออกรายงานสรุป</p>
+              <p class="text-xs text-slate-500">จัดการผู้ลงทะเบียน กำหนดฟิลด์ข้อมูล หน่วยงานที่รับผิดชอบ และออกรายงานสรุป PDF / Excel / Word</p>
             </div>
           </div>
 
@@ -689,25 +689,6 @@
 
         <!-- ADMIN TAB 1: REGISTRATIONS -->
         <div id="admin-tab-registrations" class="space-y-5 animate-fade">
-          <div class="bg-white theme-card border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="text-xs text-slate-600">
-              <p class="font-heading font-bold text-slate-800 text-sm">คลังจัดเก็บรูปภาพ เอกสาร และตารางข้อมูลออนไลน์ (Google Drive &amp; Sheets)</p>
-              <p class="mt-0.5">จัดเก็บแยกโฟลเดอร์ตาม <strong>ชื่องาน &gt; ตำแหน่งผู้สมัคร &gt; ชื่อและรหัสผู้ลงทะเบียน</strong> และซิงค์ข้อมูลอัตโนมัติ</p>
-            </div>
-            <div class="flex items-center gap-2 flex-wrap shrink-0">
-              <a href="https://drive.google.com/drive/folders/15x4u42LV1mn40qvopwstQnK_hjemKT3M?usp=sharing" target="_blank" rel="noopener noreferrer"
-                class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold flex items-center gap-1.5">
-                <i class="fa-brands fa-google-drive text-amber-600"></i>
-                <span>เปิดโฟลเดอร์ Drive</span>
-              </a>
-              <a href="https://docs.google.com/spreadsheets/d/1-14X1ZNolOtB3UXvN2qTXsWD1d88FeVrP1j6igGNoOE/edit?usp=sharing" target="_blank" rel="noopener noreferrer"
-                class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 text-xs font-bold flex items-center gap-1.5">
-                <i class="fa-solid fa-table text-emerald-600"></i>
-                <span>เปิด Google Sheets</span>
-              </a>
-            </div>
-          </div>
-
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div class="bg-white theme-card border border-slate-200 p-4 shadow-sm">
               <p class="text-xs text-slate-500 font-semibold">ผู้ลงทะเบียนทั้งหมด</p>
@@ -759,7 +740,7 @@
                 <thead>
                   <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
                     <th class="py-3 px-4">ผู้สมัคร / รหัส</th>
-                    <th class="py-3 px-4">กิจกรรม &amp; ตำแหน่ง</th>
+                    <th class="py-3 px-4">กิจกรรม & ตำแหน่ง</th>
                     <th class="py-3 px-4">ข้อมูลติดต่อ (PDPA)</th>
                     <th class="py-3 px-4">เอกสารแนบ</th>
                     <th class="py-3 px-4">สถานะ</th>
@@ -779,7 +760,7 @@
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200">
                 <div>
                   <h3 id="event-form-heading" class="font-heading text-base sm:text-lg font-bold text-slate-900">
-                    สร้างกิจกรรมใหม่ &amp; กำหนดฟิลด์ลงทะเบียน
+                    สร้างกิจกรรมใหม่ & กำหนดฟิลด์ลงทะเบียน
                   </h3>
                   <p class="text-xs text-slate-500">ตั้งค่าช่วงวันจัดงาน วันปิดรับลงทะเบียน หน่วยงาน ตำแหน่ง และหัวข้อข้อมูล</p>
                 </div>
@@ -1128,7 +1109,7 @@
           </div>
         </div>
 
-        <!-- ADMIN TAB 4: PDPA ERASURE (ลบข้อมูลหายไปจากระบบ + Drive + Sheets ถาวร) -->
+        <!-- ADMIN TAB 4: PDPA ERASURE -->
         <div id="admin-tab-erasure" class="hidden space-y-6 animate-fade">
           <div class="bg-white theme-card border border-rose-200 p-5 sm:p-6 shadow-sm space-y-3">
             <div class="flex items-start gap-3">
@@ -1140,13 +1121,13 @@
                   ทำลายข้อมูลส่วนบุคคล (PDPA Right to Erasure - มาตรา 33)
                 </h3>
                 <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
-                  เมื่อกดทำลายข้อมูล ระบบจะลบข้อมูลส่วนบุคคล รูปถ่าย และไฟล์เอกสารแนบออกจากระบบ ฐานข้อมูล Google Drive และ Google Sheets ทันที พร้อมบันทึกประวัติลงใน PDPA Audit Log
+                  จัดการทำลายข้อมูลส่วนบุคคล รูปถ่าย และไฟล์เอกสารแนบของผู้ลงทะเบียนอย่างปลอดภัยเมื่อเสร็จสิ้นภารกิจ หรือเมื่อเจ้าของข้อมูลยื่นคำร้องขอใช้สิทธิให้ลบข้อมูลตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562
                 </p>
               </div>
             </div>
-            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center gap-2">
-              <i class="fa-solid fa-triangle-exclamation text-rose-600 shrink-0"></i>
-              <span><strong>คำเตือน:</strong> การทำลายข้อมูลเป็นการลบรายการออกจากระบบถาวร ไม่สามารถกู้คืนข้อมูลได้หลังจากกดยืนยัน</span>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-center gap-2">
+              <i class="fa-solid fa-triangle-exclamation text-amber-600 shrink-0"></i>
+              <span><strong>มาตรฐานความปลอดภัย PDPA:</strong> สามารถเลือกได้ทั้งแบบ <strong>ลบเฉพาะข้อมูลระบุตัวตน (Anonymize)</strong> เพื่อคงสถิติยอดรวมของกิจกรรม หรือ <strong>ลบรายการออกจากระบบถาวร (Hard Delete)</strong> โดยระบบจะบันทึกประวัติลงใน PDPA Audit Log ทุกครั้ง</span>
             </div>
           </div>
 
@@ -1155,15 +1136,24 @@
               <div>
                 <h4 class="font-heading text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
                   <span class="w-6 h-6 rounded-full bg-rose-100 text-rose-700 text-xs font-bold inline-flex items-center justify-center">1</span>
-                  <span>ทำลายข้อมูลรายบุคคล (ลบออกจากระบบทันที)</span>
+                  <span>ทำลายข้อมูลรายบุคคล (ตามคำร้องของเจ้าของข้อมูล)</span>
                 </h4>
-                <p class="text-xs text-slate-500 mt-1">ค้นหาด้วยรหัสอ้างอิง (REG-...) ชื่อ-นามสกุล หรือเบอร์โทรศัพท์ แล้วกดทำลายข้อมูล</p>
+                <p class="text-xs text-slate-500 mt-1">ค้นหาด้วยรหัสอ้างอิง (REG-...) ชื่อ-นามสกุล หรือเบอร์โทรศัพท์ เลือกรูปแบบการทำลายข้อมูลและกดยืนยัน</p>
               </div>
 
-              <div>
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">เหตุผลการทำลายข้อมูล</label>
-                <input type="text" id="erasure-individual-reason" value="เจ้าของข้อมูลยื่นคำร้องขอใช้สิทธิให้ลบข้อมูล (มาตรา 33)"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs theme-focus" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">รูปแบบการทำลายข้อมูล</label>
+                  <select id="erasure-individual-mode" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white theme-focus">
+                    <option value="anonymize">ลบข้อมูลระบุตัวตน (คงยอดสถิติไว้)</option>
+                    <option value="hard">ลบรายการออกจากระบบถาวร (Hard Delete)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">เหตุผลการทำลายข้อมูล</label>
+                  <input type="text" id="erasure-individual-reason" value="เจ้าของข้อมูลยื่นคำร้องขอใช้สิทธิให้ลบข้อมูล (มาตรา 33)"
+                    class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs theme-focus" />
+                </div>
               </div>
 
               <div class="flex gap-2">
@@ -1183,28 +1173,37 @@
               <div>
                 <h4 class="font-heading text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
                   <span class="w-6 h-6 rounded-full bg-rose-100 text-rose-700 text-xs font-bold inline-flex items-center justify-center">2</span>
-                  <span>ทำลายข้อมูลผู้ลงทะเบียนทั้งกิจกรรม (ลบออกจากระบบทันที)</span>
+                  <span>ทำลายข้อมูลแบบกลุ่มตามกิจกรรม (Data Retention Cleanup)</span>
                 </h4>
-                <p class="text-xs text-slate-500 mt-1">เลือกกิจกรรมที่ต้องการลบข้อมูลผู้สมัครทั้งหมดออกจากระบบพร้อมยืนยันรหัสผ่าน Admin</p>
+                <p class="text-xs text-slate-500 mt-1">เลือกกิจกรรมที่สิ้นสุดภารกิจแล้ว เพื่อทำลายข้อมูลส่วนบุคคลของผู้สมัครทั้งหมดในกิจกรรมนั้นพร้อมยืนยันรหัสผ่าน</p>
               </div>
 
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">เลือกกิจกรรม</label>
-                <select id="erasure-event-select" onchange="updateErasureEventPreview()"
-                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white theme-focus"></select>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">เลือกกิจกรรม</label>
+                  <select id="erasure-event-select" onchange="updateErasureEventPreview()"
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white theme-focus"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">รูปแบบการทำลายข้อมูล</label>
+                  <select id="erasure-bulk-mode" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white theme-focus">
+                    <option value="anonymize">ลบข้อมูลระบุตัวตน (คงสถิติยอดรวม)</option>
+                    <option value="hard">ลบรายการทั้งหมดถาวร (Hard Delete)</option>
+                  </select>
+                </div>
               </div>
 
               <div id="erasure-event-summary" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1"></div>
 
               <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">เหตุผลการทำลายข้อมูล <span class="text-rose-500">*</span></label>
+                <label class="block text-xs font-bold text-slate-700 mb-1">เหตุผลการทำลายข้อมูล (บันทึกลง Audit Log) <span class="text-rose-500">*</span></label>
                 <input type="text" id="erasure-reason-input"
-                  value="เสร็จสิ้นภารกิจและทำลายข้อมูลส่วนบุคคลตามนโยบาย PDPA"
+                  value="เสร็จสิ้นภารกิจและครบกำหนดระยะเวลาจัดเก็บข้อมูลส่วนบุคคลตามนโยบาย PDPA"
                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs theme-focus" />
               </div>
 
               <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">ยืนยันรหัสผ่านผู้ดูแลระบบ <span class="text-rose-500">*</span></label>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ยืนยันรหัสผ่านผู้ดูแลระบบก่อนทำลายข้อมูล <span class="text-rose-500">*</span></label>
                 <input type="password" id="erasure-admin-password" placeholder="กรอกรหัสผ่าน Admin เพื่อยืนยัน"
                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm theme-focus" />
               </div>
@@ -1212,7 +1211,7 @@
               <button type="button" onclick="executeBulkEventErasure()"
                 class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center justify-center gap-2">
                 <i class="fa-solid fa-trash-can"></i>
-                <span>ยืนยันลบข้อมูลผู้ลงทะเบียนทั้งกิจกรรมออกจากระบบ</span>
+                <span>ยืนยันทำลายข้อมูลผู้ลงทะเบียนทั้งกิจกรรม</span>
               </button>
             </div>
           </div>
@@ -1431,6 +1430,7 @@
   </footer>
 
   <!-- MODALS -->
+  <!-- Pop-up ถามผู้ลงทะเบียนว่าให้ตั้งกำหนดปฏิทินไหม หลังเซฟรูปใบยืนยันอัตโนมัติ -->
   <div id="modal-ask-calendar" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden animate-fade">
       <div class="px-6 py-4 theme-header flex items-center justify-between">
@@ -1488,6 +1488,7 @@
     </div>
   </div>
 
+  <!-- Modal แก้ไขข้อมูลการลงทะเบียนของผู้สมัคร (ต้องไม่เกิน 2 สัปดาห์ก่อนวันงาน) -->
   <div id="modal-edit-registration" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-fade">
       <div class="px-6 py-4 theme-header flex items-center justify-between">
@@ -1521,35 +1522,8 @@
         </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">อีเมลติดต่อ</label>
-          <input type="email" id="edit-reg-email" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 theme-focus" />
+          <input type="email" id="edit-reg-email" class="w-full px-3 py-2 rounded-xl border border-slate-300 theme-focus" />
         </div>
-
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="font-bold text-slate-700 text-xs sm:text-sm">รูปภาพประจำตัว</span>
-            <label class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer">
-              <i class="fa-solid fa-image mr-1"></i> เปลี่ยนรูปถ่าย
-              <input type="file" id="edit-reg-photo-input" accept="image/*" class="hidden" onchange="handleEditPhotoUpload(event)" />
-            </label>
-          </div>
-          <div class="flex items-center gap-3">
-            <img id="edit-reg-photo-preview" src="" alt="รูปประจำตัว" class="hidden w-16 h-16 rounded-xl object-cover border border-slate-300" />
-            <span id="edit-reg-photo-empty" class="text-xs text-slate-400">ไม่มีรูปภาพประจำตัว</span>
-            <button type="button" id="btn-edit-clear-photo" onclick="clearEditRegPhoto()" class="hidden text-xs font-bold text-rose-600 hover:underline">ลบรูป</button>
-          </div>
-        </div>
-
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="font-bold text-slate-700 text-xs sm:text-sm">เอกสารแนบ</span>
-            <label class="px-3 py-1.5 rounded-lg theme-btn-primary text-xs font-bold cursor-pointer">
-              <i class="fa-solid fa-paperclip mr-1"></i> เพิ่มไฟล์
-              <input type="file" id="edit-reg-docs-input" accept="image/*,.pdf" multiple class="hidden" onchange="handleEditDocsUpload(event)" />
-            </label>
-          </div>
-          <div id="edit-reg-docs-list" class="space-y-1.5"></div>
-        </div>
-
         <div id="edit-reg-custom-fields" class="space-y-2.5"></div>
         <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
           <button type="button" onclick="closeModal('modal-edit-registration')"
@@ -1710,10 +1684,7 @@
     };
 
     const RTDB_ROOT_PATH = 'bcc_chaplain_registration_v3';
-    const DATA_VERSION = '2026-11-30-v18-two-way-drive-sheets';
-
-    // URL เว็บแอป Google Apps Script ที่ Deploy แล้ว
-    const GOOGLE_APPS_SCRIPT_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwr1ktcr8QAUGgO7W7J4qImUZ8qdzq-qS8nD9cWk-xKnaixDOJvvWArBvaSWER6MpT9hw/exec';
+    const DATA_VERSION = '2026-12-01-v13-direct-rtdb-save';
 
     let chapFirebaseReady = false;
     let chapRtdb = null;
@@ -1743,8 +1714,7 @@
       DEPARTMENTS: 'bcc_chaplain_departments_v3',
       REGISTRATIONS: 'bcc_chaplain_registrations_v3',
       AUDIT_LOGS: 'bcc_chaplain_audit_v3',
-      THEME: 'bcc_chaplain_theme_v3',
-      GWS_SYNC_QUEUE: 'bcc_chaplain_gws_queue_v1'
+      THEME: 'bcc_chaplain_theme_v3'
     };
 
     const DEFAULT_FIELD_REQS = {
@@ -1787,13 +1757,11 @@
     };
 
     const recentlyDeletedIds = new Set();
-    let editRegTempPhoto = '';
-    let editRegTempDocs = [];
 
     function markIdAsDeleted(id) {
       if (!id) return;
       recentlyDeletedIds.add(id);
-      setTimeout(() => recentlyDeletedIds.delete(id), 5000);
+      setTimeout(() => recentlyDeletedIds.delete(id), 4000);
     }
 
     function sanitizeRtdbKey(keyStr) {
@@ -1818,7 +1786,6 @@
 
     function clearLocalCacheKeys() {
       Object.values(STORAGE_KEYS).forEach(k => {
-        if (k === STORAGE_KEYS.GWS_SYNC_QUEUE) return;
         try { localStorage.removeItem(k); } catch (_) {}
       });
     }
@@ -1891,34 +1858,23 @@
     function isEventRegistrationOpen(ev) {
       if (!ev || ev.status !== 'open') return false;
       if (ev.regCloseDate) {
-        if (getTodayIsoDate() >= String(ev.regCloseDate)) {
+        const todayIso = getTodayIsoDate();
+        if (todayIso >= String(ev.regCloseDate)) {
           return false;
         }
       }
       return true;
     }
 
-    function getEditLockReason(ev) {
-      if (!ev) return 'ไม่พบข้อมูลกิจกรรม';
-      if (ev.status !== 'open') return 'กิจกรรมนี้ปิดรับลงทะเบียนแล้ว';
-      if (ev.regCloseDate && getTodayIsoDate() >= String(ev.regCloseDate)) {
-        return `หมดเขตรับสมัครและปิดแก้ไขข้อมูลแล้ว (วันที่ ${formatThaiDate(ev.regCloseDate)})`;
-      }
-      if (!ev.startDate) return 'ไม่พบวันเริ่มจัดงาน';
+    function canUserEditRegistration(ev) {
+      if (!ev || !ev.startDate) return false;
       const startParts = String(ev.startDate).split('-').map(n => parseInt(n, 10));
-      if (startParts.length !== 3 || startParts.some(Number.isNaN)) return 'รูปแบบวันเริ่มจัดงานไม่ถูกต้อง';
+      if (startParts.length !== 3 || startParts.some(Number.isNaN)) return false;
       const eventStart = new Date(startParts[0], startParts[1] - 1, startParts[2], 0, 0, 0, 0);
       const now = new Date();
       const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
       const diffDays = (eventStart.getTime() - todayStart.getTime()) / (1000 * 60 * 60 * 24);
-      if (diffDays <= 14) {
-        return 'ปิดการแก้ไขข้อมูลแล้ว (ต้องแก้ไขล่วงหน้าเกิน 2 สัปดาห์ก่อนวันงาน)';
-      }
-      return '';
-    }
-
-    function canUserEditRegistration(ev) {
-      return getEditLockReason(ev) === '';
+      return diffDays > 14;
     }
 
     function maskPhone(phone) {
@@ -2016,159 +1972,6 @@
       ctx.arcTo(x, y + h, x, y, radius);
       ctx.arcTo(x, y, x + w, y, radius);
       ctx.closePath();
-    }
-
-    // =========================================================================
-    // GOOGLE DRIVE & GOOGLE SHEETS TWO-WAY SYNC (POST + JSONP)
-    // =========================================================================
-    function isGoogleAppsScriptConfigured() {
-      return typeof GOOGLE_APPS_SCRIPT_WEBAPP_URL === 'string' &&
-        GOOGLE_APPS_SCRIPT_WEBAPP_URL.startsWith('https://script.google.com/');
-    }
-
-    function loadGwsQueue() {
-      try {
-        const arr = JSON.parse(localStorage.getItem(STORAGE_KEYS.GWS_SYNC_QUEUE) || '[]');
-        return Array.isArray(arr) ? arr : [];
-      } catch (_) {
-        return [];
-      }
-    }
-
-    function saveGwsQueue(queue) {
-      try {
-        localStorage.setItem(STORAGE_KEYS.GWS_SYNC_QUEUE, JSON.stringify(queue));
-      } catch (e) {
-        console.warn('GWS queue save warning:', e);
-      }
-    }
-
-    function sendPayloadToAppsScript(payload) {
-      return new Promise((resolve, reject) => {
-        if (!isGoogleAppsScriptConfigured()) return reject(new Error('Missing Web App URL'));
-        fetch(GOOGLE_APPS_SCRIPT_WEBAPP_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        })
-          .then(() => resolve({ ok: true }))
-          .catch(reject);
-      });
-    }
-
-    function fetchRegistrationsFromSheetJsonp(timeoutMs = 5000) {
-      return new Promise((resolve) => {
-        if (!isGoogleAppsScriptConfigured()) return resolve([]);
-        const cbName = 'bccSheetCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-        const script = document.createElement('script');
-        let finished = false;
-
-        const cleanup = () => {
-          if (finished) return;
-          finished = true;
-          clearTimeout(timer);
-          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
-          if (script.parentNode) script.parentNode.removeChild(script);
-        };
-
-        const timer = setTimeout(() => {
-          cleanup();
-          resolve([]);
-        }, timeoutMs);
-
-        window[cbName] = (res) => {
-          cleanup();
-          if (res && res.ok && Array.isArray(res.registrations)) {
-            resolve(res.registrations);
-          } else {
-            resolve([]);
-          }
-        };
-
-        script.onerror = () => {
-          cleanup();
-          resolve([]);
-        };
-
-        const sep = GOOGLE_APPS_SCRIPT_WEBAPP_URL.indexOf('?') === -1 ? '?' : '&';
-        script.src = `${GOOGLE_APPS_SCRIPT_WEBAPP_URL}${sep}action=list&callback=${cbName}&_=${Date.now()}`;
-        document.body.appendChild(script);
-      });
-    }
-
-    async function syncFromGoogleSheetToApp() {
-      const sheetRegs = await fetchRegistrationsFromSheetJsonp();
-      if (!Array.isArray(sheetRegs) || sheetRegs.length === 0) return;
-
-      const byRef = new Map();
-      APP_STATE.registrations.forEach(r => {
-        if (r && r.refCode) byRef.set(String(r.refCode).trim(), r);
-      });
-
-      sheetRegs.forEach(sr => {
-        if (!sr || !sr.refCode || recentlyDeletedIds.has(sr.id)) return;
-        const existing = byRef.get(String(sr.refCode).trim());
-        if (existing) {
-          existing.status = sr.status || existing.status;
-          existing.fullName = sr.fullName || existing.fullName;
-          existing.positionName = sr.positionName || existing.positionName;
-          existing.department = sr.department || existing.department;
-          existing.phone = sr.phone || existing.phone;
-          existing.email = sr.email || existing.email;
-          existing.editCount = Math.max(Number(existing.editCount) || 0, Number(sr.editCount) || 0);
-          existing.lastEditedAt = sr.lastEditedAt || existing.lastEditedAt;
-          if (sr.drivePhotoUrl) existing.drivePhotoUrl = sr.drivePhotoUrl;
-          if (!existing.photoDataUrl && sr.drivePhotoUrl) existing.photoDataUrl = sr.drivePhotoUrl;
-          if (Array.isArray(sr.documents) && sr.documents.length > 0 && (!existing.documents || existing.documents.length === 0)) {
-            existing.documents = sr.documents;
-          }
-        } else {
-          byRef.set(String(sr.refCode).trim(), sr);
-        }
-      });
-
-      APP_STATE.registrations = Array.from(byRef.values())
-        .filter(r => !recentlyDeletedIds.has(r.id))
-        .sort((a, b) => String(b.id || '').localeCompare(String(a.id || '')));
-
-      writeLocalCacheOnly();
-      refreshActiveViewsAfterDataUpdate();
-    }
-
-    let gwsFlushRunning = false;
-    function enqueueGoogleWorkspaceSync(taskPayload) {
-      if (!isGoogleAppsScriptConfigured()) return;
-      const queue = loadGwsQueue();
-      queue.push({
-        queueId: generateId('gws'),
-        createdAt: Date.now(),
-        payload: taskPayload
-      });
-      saveGwsQueue(queue);
-      flushGoogleWorkspaceQueue();
-    }
-
-    async function flushGoogleWorkspaceQueue() {
-      if (!isGoogleAppsScriptConfigured() || gwsFlushRunning) return;
-      const queue = loadGwsQueue();
-      if (queue.length === 0) return;
-
-      gwsFlushRunning = true;
-      try {
-        while (true) {
-          const currentQueue = loadGwsQueue();
-          if (currentQueue.length === 0) break;
-          const item = currentQueue[0];
-          await sendPayloadToAppsScript(item.payload);
-          currentQueue.shift();
-          saveGwsQueue(currentQueue);
-        }
-      } catch (err) {
-        console.warn('Google Drive/Sheets queue paused (will retry automatically):', err);
-      } finally {
-        gwsFlushRunning = false;
-      }
     }
 
     // =========================================================================
@@ -2425,8 +2228,7 @@
       APP_STATE.isApplyingRemoteSnapshot = true;
       try {
         if (raw.departments) {
-          const depts = (Array.isArray(raw.departments) ? raw.departments : mapToArray(raw.departments))
-            .filter(d => !recentlyDeletedIds.has(d.id));
+          const depts = Array.isArray(raw.departments) ? raw.departments : mapToArray(raw.departments);
           APP_STATE.departments = depts;
         } else {
           APP_STATE.departments = [];
@@ -2521,25 +2323,15 @@
 
     async function forceFreshCloudSync() {
       clearLocalCacheKeys();
-      setSyncBadge('syncing', 'กำลังซิงค์ทั้งหมด...');
+      setSyncBadge('syncing', 'กำลังล้างแคช...');
       const status = await loadStateFromFirebase();
-      if (status === 'empty' && chapFirebaseReady) {
-        await syncStateToRtdb();
-      }
       startRealtimeFirebaseSync();
-      await flushGoogleWorkspaceQueue();
-      await syncFromGoogleSheetToApp();
-
-      const remainingQueue = loadGwsQueue().length;
-      if (status === 'loaded' || status === 'empty') {
-        showToast(
-          remainingQueue === 0
-            ? 'ซิงค์ Firebase และ Google Drive/Sheets เรียบร้อยแล้ว'
-            : `ซิงค์แล้ว แต่ค้างคิว Drive/Sheets ${remainingQueue} รายการ`,
-          remainingQueue === 0 ? 'success' : 'warning'
-        );
+      if (status === 'loaded') {
+        showToast('ล้างแคชและซิงค์ข้อมูลล่าสุดจาก Firebase เรียบร้อยแล้ว', 'success');
+      } else if (status === 'empty') {
+        showToast('ซิงค์เรียบร้อย (ปัจจุบันยังไม่มีข้อมูลบน Cloud)', 'info');
       } else {
-        showToast('ซิงค์ Firebase ไม่สำเร็จ กรุณาตรวจสอบ Database Rules หรือการเชื่อมต่อ', 'error');
+        showToast('ไม่สามารถดึงข้อมูลจาก Cloud ได้ กรุณาตรวจสอบอินเทอร์เน็ตหรือ Rules', 'error');
       }
     }
 
@@ -3153,8 +2945,6 @@
         }
         if (!isEventRegistrationOpen(ev)) {
           showToast('กิจกรรมนี้ปิดรับลงทะเบียนแล้ว', 'error');
-          renderUserEventsGrid();
-          clearSelectedEvent();
           return;
         }
 
@@ -3248,19 +3038,11 @@
           documents: safeDocs,
           status: 'pending',
           rejectReason: '',
-          editCount: 0,
-          lastEditedAt: '',
           submittedAt: new Date().toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' })
         };
 
         APP_STATE.registrations.unshift(newReg);
         writeLocalCacheOnly();
-
-        enqueueGoogleWorkspaceSync({
-          action: 'upsert',
-          eventTitle: ev.title,
-          registration: newReg
-        });
 
         if (chapFirebaseReady && chapRtdb) {
           setSyncBadge('syncing', 'กำลังซิงค์...');
@@ -3272,6 +3054,9 @@
             .catch((rtdbErr) => {
               console.error('RTDB write failed:', rtdbErr);
               setSyncBadge('error', 'ติดสิทธิ์ / ออฟไลน์');
+              if (APP_STATE.isAdminAuthenticated) {
+                showToast(`บันทึกในเครื่องแล้ว แต่ส่งขึ้น Firebase ไม่สำเร็จ: ${rtdbErr.code || rtdbErr.message || 'ตรวจสอบ Rules'}`, 'warning');
+              }
             });
         }
 
@@ -3436,7 +3221,7 @@
     }
 
     // =========================================================================
-    // STATUS CHECK & USER FULL EDIT (WITHIN > 2 WEEKS & BEFORE REG CLOSE)
+    // STATUS CHECK & USER EDIT (WITHIN > 2 WEEKS BEFORE EVENT START)
     // =========================================================================
     function handleStatusSearch(event) {
       event.preventDefault();
@@ -3448,113 +3233,19 @@
       renderStatusSearchResults(query);
     }
 
-    function renderEditRegDocsList() {
-      const el = document.getElementById('edit-reg-docs-list');
-      if (!el) return;
-      if (!editRegTempDocs.length) {
-        el.innerHTML = `<p class="text-xs text-slate-400">ไม่มีเอกสารแนบ</p>`;
-        return;
-      }
-      el.innerHTML = editRegTempDocs.map((d, i) => `
-        <div class="px-3 py-2 rounded-lg bg-white border border-slate-200 flex items-center justify-between gap-2 text-xs">
-          <span class="font-semibold text-slate-700 truncate">${escapeHtml(d.name)}</span>
-          <button type="button" onclick="removeEditRegDoc(${i})" class="text-rose-600 hover:text-rose-800"><i class="fa-solid fa-trash-can"></i></button>
-        </div>
-      `).join('');
-    }
-
-    function removeEditRegDoc(idx) {
-      editRegTempDocs.splice(idx, 1);
-      renderEditRegDocsList();
-    }
-
-    function clearEditRegPhoto() {
-      editRegTempPhoto = '';
-      syncEditRegPhotoUI();
-    }
-
-    function syncEditRegPhotoUI() {
-      const img = document.getElementById('edit-reg-photo-preview');
-      const empty = document.getElementById('edit-reg-photo-empty');
-      const clearBtn = document.getElementById('btn-edit-clear-photo');
-      if (!img || !empty || !clearBtn) return;
-      if (editRegTempPhoto) {
-        img.src = editRegTempPhoto;
-        img.classList.remove('hidden');
-        empty.classList.add('hidden');
-        clearBtn.classList.remove('hidden');
-      } else {
-        img.src = '';
-        img.classList.add('hidden');
-        empty.classList.remove('hidden');
-        clearBtn.classList.add('hidden');
-      }
-    }
-
-    function handleEditPhotoUpload(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          editRegTempPhoto = compressImageToDataUrl(img, img.width, img.height, 480, 0.6);
-          syncEditRegPhotoUI();
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-      event.target.value = '';
-    }
-
-    function handleEditDocsUpload(event) {
-      const files = Array.from(event.target.files || []);
-      files.forEach(file => {
-        if (file.size > 4 * 1024 * 1024) {
-          showToast(`ไฟล์ ${file.name} มีขนาดใหญ่เกิน 4MB`, 'warning');
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          if (file.type && file.type.startsWith('image/')) {
-            const img = new Image();
-            img.onload = () => {
-              editRegTempDocs.push({
-                name: file.name,
-                type: 'image/jpeg',
-                dataUrl: compressImageToDataUrl(img, img.width, img.height, 800, 0.65)
-              });
-              renderEditRegDocsList();
-            };
-            img.src = e.target.result;
-          } else {
-            editRegTempDocs.push({
-              name: file.name,
-              type: file.type || 'application/octet-stream',
-              dataUrl: e.target.result
-            });
-            renderEditRegDocsList();
-          }
-        };
-        reader.readAsDataURL(file);
-      });
-      event.target.value = '';
-    }
-
     function openUserEditRegistrationModal(regId) {
       const r = APP_STATE.registrations.find(item => item.id === regId);
       if (!r) return;
       const ev = APP_STATE.events.find(e => e.id === r.eventId);
-      const lockReason = getEditLockReason(ev);
-      if (lockReason) {
-        showToast(lockReason, 'warning');
+      if (!ev) {
+        showToast('ไม่พบข้อมูลกิจกรรมที่เกี่ยวข้อง', 'error');
         return;
       }
 
-      editRegTempPhoto = r.photoDataUrl || '';
-      editRegTempDocs = Array.isArray(r.documents) ? JSON.parse(JSON.stringify(r.documents)) : [];
-      syncEditRegPhotoUI();
-      renderEditRegDocsList();
+      if (!canUserEditRegistration(ev)) {
+        showToast('ไม่สามารถแก้ไขข้อมูลได้ เนื่องจากเหลือเวลาน้อยกว่าหรือเท่ากับ 2 สัปดาห์ก่อนวันงาน', 'warning');
+        return;
+      }
 
       document.getElementById('edit-reg-id').value = r.id;
       document.getElementById('edit-reg-subtitle').textContent = `รหัสอ้างอิง: ${r.refCode} • วันเริ่มงาน: ${formatThaiDate(ev.startDate)}`;
@@ -3610,9 +3301,8 @@
       const r = APP_STATE.registrations.find(item => item.id === regId);
       if (!r) return;
       const ev = APP_STATE.events.find(e => e.id === r.eventId);
-      const lockReason = getEditLockReason(ev);
-      if (lockReason) {
-        showToast(lockReason, 'error');
+      if (!ev || !canUserEditRegistration(ev)) {
+        showToast('เกินกำหนดแก้ไขข้อมูลล่วงหน้า (ต้องไม่เกิน 2 สัปดาห์ก่อนวันงาน)', 'error');
         closeModal('modal-edit-registration');
         return;
       }
@@ -3636,9 +3326,6 @@
         nextCustomValues[sanitizeRtdbKey(lbl)] = val || '-';
       });
 
-      const nextEditCount = (Number(r.editCount) || 0) + 1;
-      const nowStr = new Date().toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
-
       r.fullName = fullName;
       if (pos) {
         r.positionId = pos.id;
@@ -3648,19 +3335,8 @@
       r.phone = phone || '-';
       r.email = email || '-';
       r.customValues = nextCustomValues;
-      r.photoDataUrl = editRegTempPhoto || '';
-      r.documents = [...editRegTempDocs];
-      r.editCount = nextEditCount;
-      r.lastEditedAt = nowStr;
 
       writeLocalCacheOnly();
-
-      enqueueGoogleWorkspaceSync({
-        action: 'upsert',
-        eventTitle: ev.title,
-        registration: r
-      });
-
       if (chapFirebaseReady && chapRtdb) {
         chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${r.id}`).update({
           fullName: r.fullName,
@@ -3669,22 +3345,15 @@
           department: r.department,
           phone: r.phone,
           email: r.email,
-          customValues: r.customValues,
-          photoDataUrl: r.photoDataUrl,
-          documents: r.documents,
-          editCount: r.editCount,
-          lastEditedAt: r.lastEditedAt
-        }).then(() => {
-          setTimeout(() => uploadRegistrationAssetsInBackground(r), 200);
+          customValues: r.customValues
         }).catch((err) => console.warn('Update reg edit error:', err));
       }
 
-      logAudit('USER_EDIT_REGISTRATION', `ผู้สมัครแก้ไขข้อมูลรหัส ${r.refCode} (ครั้งที่ ${nextEditCount} เมื่อ ${nowStr})`);
+      logAudit('USER_EDIT_REGISTRATION', `ผู้สมัครแก้ไขข้อมูลรหัส ${r.refCode} (${r.fullName})`);
       closeModal('modal-edit-registration');
       const q = document.getElementById('status-search-input')?.value.trim() || r.refCode;
       renderStatusSearchResults(q);
-      if (APP_STATE.isAdminAuthenticated) renderAdminRegistrationsTable();
-      showToast(`บันทึกการแก้ไขข้อมูล (ครั้งที่ ${nextEditCount}) เรียบร้อยแล้ว`, 'success');
+      showToast('บันทึกการแก้ไขข้อมูลเรียบร้อยแล้ว', 'success');
     }
 
     function renderStatusSearchResults(query) {
@@ -3707,8 +3376,7 @@
       container.innerHTML = matches.map(r => {
         const ev = APP_STATE.events.find(e => e.id === r.eventId);
         const dept = ev ? getDepartmentById(ev.departmentId) : null;
-        const lockReason = ev ? getEditLockReason(ev) : 'ไม่พบข้อมูลกิจกรรม';
-        const allowEdit = lockReason === '';
+        const allowEdit = ev ? canUserEditRegistration(ev) : false;
         const statusBadge = r.status === 'approved'
           ? '<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">อนุมัติแล้ว (Accepted)</span>'
           : r.status === 'rejected'
@@ -3749,8 +3417,8 @@
               </div>` : ''}
 
             <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
-              <span class="text-[11px] ${allowEdit ? 'text-emerald-700 font-semibold' : 'text-rose-600 font-medium'}">
-                ${allowEdit ? 'แก้ไขข้อมูลได้ (ล่วงหน้าเกิน 2 สัปดาห์ก่อนวันงาน)' : escapeHtml(lockReason)}
+              <span class="text-[11px] ${allowEdit ? 'text-emerald-700 font-semibold' : 'text-slate-400'}">
+                ${allowEdit ? 'แก้ไขข้อมูลได้ (ล่วงหน้าเกิน 2 สัปดาห์ก่อนวันงาน)' : 'ปิดการแก้ไขข้อมูลแล้ว (ภายใน 2 สัปดาห์ก่อนวันงาน)'}
               </span>
               <div class="flex items-center gap-2 flex-wrap">
                 ${allowEdit ? `
@@ -3951,7 +3619,6 @@
                 <div>
                   <p class="font-bold text-slate-900">${escapeHtml(r.fullName)}</p>
                   <p class="text-[11px] text-slate-500">${escapeHtml(r.refCode)} • ${escapeHtml(r.department)}</p>
-                  ${r.editCount ? `<p class="text-[11px] text-amber-700 font-semibold">แก้ไขครั้งที่ ${r.editCount} • เมื่อ ${escapeHtml(r.lastEditedAt || '-')}</p>` : ''}
                 </div>
               </div>
             </td>
@@ -4004,10 +3671,7 @@
             </div>
             ${d.dataUrl
               ? `<a href="${escapeHtml(d.dataUrl)}" download="${escapeHtml(d.name)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 shrink-0">เปิดดู / ดาวน์โหลด</a>`
-              : (d.driveUrl
-                ? `<a href="${escapeHtml(d.driveUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-xs font-bold text-amber-900 shrink-0">เปิดใน Google Drive</a>`
-                : `<span class="text-[11px] text-slate-400">เอกสารตัวอย่าง</span>`
-              )
+              : `<span class="text-[11px] text-slate-400">เอกสารตัวอย่าง</span>`
             }
           </div>`).join('')
         : '<p class="text-xs text-slate-500 italic">ไม่มีเอกสารแนบเพิ่มเติม</p>';
@@ -4024,8 +3688,6 @@
             <p><strong>ตำแหน่งที่สมัคร:</strong> <span class="theme-text-primary font-bold">${escapeHtml(r.positionName)}</span></p>
             <p><strong>แผนก / สังกัด:</strong> ${escapeHtml(r.department)}</p>
             <p><strong>เบอร์โทร:</strong> ${escapeHtml(maskPhone(r.phone))} | <strong>อีเมล:</strong> ${escapeHtml(maskEmail(r.email))}</p>
-            ${r.editCount ? `<p class="text-xs text-amber-700 font-bold pt-0.5">แก้ไขข้อมูลครั้งที่ ${r.editCount} • ล่าสุดเมื่อ ${escapeHtml(r.lastEditedAt || '-')}</p>` : ''}
-            ${r.drivePhotoUrl ? `<p class="pt-1"><a href="${escapeHtml(r.drivePhotoUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold theme-text-secondary underline"><i class="fa-brands fa-google-drive mr-1"></i>เปิดรูปถ่ายใน Google Drive</a></p>` : ''}
           </div>
         </div>
 
@@ -4078,13 +3740,6 @@
       r.status = 'approved';
       r.rejectReason = '';
       writeLocalCacheOnly();
-
-      enqueueGoogleWorkspaceSync({
-        action: 'upsert',
-        eventTitle: ev ? ev.title : 'กิจกรรม',
-        registration: r
-      });
-
       if (chapFirebaseReady && chapRtdb) {
         chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${r.id}`).update({ status: 'approved', rejectReason: '' }).catch(() => {});
       }
@@ -4213,17 +3868,9 @@
       }
       const r = APP_STATE.registrations.find(item => item.id === regId);
       if (!r) return;
-      const ev = APP_STATE.events.find(e => e.id === r.eventId);
       r.status = 'rejected';
       r.rejectReason = reason;
       writeLocalCacheOnly();
-
-      enqueueGoogleWorkspaceSync({
-        action: 'upsert',
-        eventTitle: ev ? ev.title : 'กิจกรรม',
-        registration: r
-      });
-
       if (chapFirebaseReady && chapRtdb) {
         chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${r.id}`).update({ status: 'rejected', rejectReason: reason }).catch(() => {});
       }
@@ -4243,11 +3890,6 @@
       renderUserEventsGrid();
       closeModal('modal-review-reg');
 
-      enqueueGoogleWorkspaceSync({
-        action: 'delete',
-        refCode: removed.refCode
-      });
-
       if (chapFirebaseReady && chapRtdb) {
         try {
           await chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${removed.id}`).remove();
@@ -4256,7 +3898,7 @@
           showToast('ลบในเครื่องแล้ว แต่ลบบน Firebase ไม่สำเร็จ กรุณาตรวจ Rules', 'warning');
         }
       }
-      logAudit('PDPA_RIGHT_TO_ERASURE', `ลบทำลายข้อมูลส่วนบุคคลของผู้สมัคร ${removed.refCode} (${removed.fullName}) ออกจากระบบ Drive และ Sheets ถาวร`);
+      logAudit('PDPA_RIGHT_TO_ERASURE', `ลบทำลายข้อมูลส่วนบุคคลของผู้สมัคร ${removed.refCode} (${removed.fullName})`);
       showToast('ลบข้อมูลส่วนบุคคลออกจากระบบเรียบร้อยแล้ว', 'success');
     }
 
@@ -4537,15 +4179,29 @@
       if (editId) {
         const idx = APP_STATE.events.findIndex(e => e.id === editId);
         if (idx !== -1) APP_STATE.events[idx] = payload;
+      } else {
+        APP_STATE.events.unshift(payload);
+      }
+
+      writeLocalCacheOnly();
+      if (chapFirebaseReady && chapRtdb) {
+        setSyncBadge('syncing', 'กำลังซิงค์...');
+        chapRtdb.ref(`${RTDB_ROOT_PATH}/events/${payload.id}`).set(payload)
+          .then(() => setSyncBadge('online', 'ซิงค์เรียลไทม์แล้ว'))
+          .catch((err) => {
+            console.error('RTDB save event error:', err);
+            setSyncBadge('error', 'ติดสิทธิ์ / ออฟไลน์');
+          });
+      }
+
+      if (editId) {
         logAudit('UPDATE_EVENT', `แก้ไขกิจกรรม "${title}" (ปิดรับสมัคร: ${regCloseDate ? formatThaiDate(regCloseDate) : 'ตามสถานะ'})`);
         showToast('อัปเดตข้อมูลกิจกรรมเรียบร้อยแล้ว', 'success');
       } else {
-        APP_STATE.events.unshift(payload);
         logAudit('CREATE_EVENT', `สร้างกิจกรรมใหม่ "${title}"`);
         showToast('สร้างกิจกรรมใหม่เรียบร้อยแล้ว', 'success');
       }
 
-      saveStateToStorage();
       resetEventEditorForm();
       renderAdminEventsList();
       renderUserEventsGrid();
@@ -4619,8 +4275,8 @@
           showToast('ลบในเครื่องแล้ว แต่ลบกิจกรรมบน Firebase ไม่สำเร็จ กรุณาตรวจ Rules', 'warning');
         }
       }
-      logAudit('DELETE_EVENT', `ลบกิจกรรม "${removed.title}" ออกจากระบบถาวร`);
-      showToast('ลบกิจกรรมออกจากระบบเรียบร้อยแล้ว', 'info');
+      logAudit('DELETE_EVENT', `ลบกิจกรรม "${removed.title}"`);
+      showToast('ลบกิจกรรมเรียบร้อยแล้ว', 'info');
     }
 
     function renderAdminEventsList() {
@@ -4676,7 +4332,7 @@
         APP_STATE.editorPositions = [
           { id: generateId('pos'), name: 'แพทย์อาสา', quota: 3, docPolicy: 'required' },
           { id: generateId('pos'), name: 'พยาบาลวิชาชีพ', quota: 6, docPolicy: 'required' },
-          { id: generateId('pos'), name: 'อาสาสมัครฝ่ายศาสนกิจ / ประสานงาน', quota: 10, docPolicy: 'exempt' }
+          { id: generateId('pos'), name: 'อาสาสมัครทั่วไป', quota: 10, docPolicy: 'exempt' }
         ];
       } else if (type === 'volunteer') {
         setFieldReq('department', 'optional');
@@ -4761,20 +4417,22 @@
         return;
       }
 
+      const deptObj = { id: editId || generateId('dept'), name, coordinator, contact, active };
       if (editId) {
         const idx = APP_STATE.departments.findIndex(d => d.id === editId);
-        if (idx !== -1) {
-          APP_STATE.departments[idx] = { id: editId, name, coordinator, contact, active };
-          logAudit('UPDATE_DEPARTMENT', `แก้ไขข้อมูลหน่วยงาน "${name}" (ผู้ประสานงาน: ${coordinator})`);
-          showToast('บันทึกการแก้ไขหน่วยงานเรียบร้อยแล้ว', 'success');
-        }
+        if (idx !== -1) APP_STATE.departments[idx] = deptObj;
       } else {
-        APP_STATE.departments.push({ id: generateId('dept'), name, coordinator, contact, active });
-        logAudit('CREATE_DEPARTMENT', `เพิ่มหน่วยงานใหม่ "${name}"`);
-        showToast('เพิ่มหน่วยงานที่รับผิดชอบเรียบร้อยแล้ว', 'success');
+        APP_STATE.departments.push(deptObj);
       }
 
-      saveStateToStorage();
+      writeLocalCacheOnly();
+      if (chapFirebaseReady && chapRtdb) {
+        chapRtdb.ref(`${RTDB_ROOT_PATH}/departments/${deptObj.id}`).set(deptObj).catch(() => {});
+      }
+
+      logAudit(editId ? 'UPDATE_DEPARTMENT' : 'CREATE_DEPARTMENT', `${editId ? 'แก้ไขข้อมูลหน่วยงาน' : 'เพิ่มหน่วยงานใหม่'} "${name}" (ผู้ประสานงาน: ${coordinator})`);
+      showToast(editId ? 'บันทึกการแก้ไขหน่วยงานเรียบร้อยแล้ว' : 'เพิ่มหน่วยงานที่รับผิดชอบเรียบร้อยแล้ว', 'success');
+
       resetDepartmentForm();
       renderAdminDepartmentsList();
       populateEventDepartmentDropdown();
@@ -4798,7 +4456,10 @@
       const dept = APP_STATE.departments.find(d => d.id === deptId);
       if (!dept) return;
       dept.active = dept.active === false ? true : false;
-      saveStateToStorage();
+      writeLocalCacheOnly();
+      if (chapFirebaseReady && chapRtdb) {
+        chapRtdb.ref(`${RTDB_ROOT_PATH}/departments/${dept.id}/active`).set(dept.active).catch(() => {});
+      }
       logAudit('TOGGLE_DEPARTMENT_STATUS', `เปลี่ยนสถานะหน่วยงาน "${dept.name}" เป็น ${dept.active ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}`);
       renderAdminDepartmentsList();
       populateEventDepartmentDropdown();
@@ -4822,8 +4483,8 @@
       if (chapFirebaseReady && chapRtdb) {
         try { await chapRtdb.ref(`${RTDB_ROOT_PATH}/departments/${removed.id}`).remove(); } catch (_) {}
       }
-      logAudit('DELETE_DEPARTMENT', `ลบหน่วยงาน "${removed.name}" ออกจากระบบถาวร`);
-      showToast('ลบหน่วยงานออกจากระบบเรียบร้อยแล้ว', 'info');
+      logAudit('DELETE_DEPARTMENT', `ลบหน่วยงาน "${removed.name}"`);
+      showToast('ลบหน่วยงานเรียบร้อยแล้ว', 'info');
     }
     window.deleteDepartmentById = deleteDepartmentById;
 
@@ -5142,7 +4803,7 @@
     }
 
     // =========================================================================
-    // AUDIT LOGS, PDPA ERASURE (ลบหายออกจากระบบ + Drive + Sheets ถาวร) & THEME
+    // AUDIT LOGS, PDPA ERASURE & THEME CUSTOMIZER
     // =========================================================================
     function renderAuditLogs() {
       const tbody = document.getElementById('admin-audit-tbody');
@@ -5204,7 +4865,7 @@
         <p><strong>กิจกรรม:</strong> ${escapeHtml(ev.title)}</p>
         <p><strong>ช่วงจัดงาน:</strong> ${escapeHtml(formatDateRange(ev.startDate, ev.endDate))}</p>
         <p class="text-rose-700 font-bold pt-1">
-          ข้อมูลที่จะถูกลบออกจากระบบถาวร: ผู้ลงทะเบียน ${regs.length} ราย, รูปถ่าย ${photoCount} รูป, เอกสารแนบ ${docCount} ไฟล์
+          จำนวนข้อมูลที่จะถูกทำลาย: ผู้ลงทะเบียน ${regs.length} ราย, รูปถ่าย ${photoCount} รูป, เอกสารแนบ ${docCount} ไฟล์
         </p>
       `;
     }
@@ -5222,18 +4883,20 @@
       });
 
       if (matches.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">ไม่พบข้อมูลผู้ลงทะเบียนในระบบ</p>`;
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">ไม่พบข้อมูลผู้ลงทะเบียนที่ตรงกับคำค้นหา</p>`;
         return;
       }
 
       container.innerHTML = matches.map(r => {
         const ev = APP_STATE.events.find(e => e.id === r.eventId);
+        const isAnonymized = r.isAnonymized === true;
         return `
-          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3">
+          <div class="p-3 rounded-xl border ${isAnonymized ? 'border-slate-200 bg-slate-100/70' : 'border-slate-200 bg-slate-50/70'} flex items-center justify-between gap-3">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(r.fullName)}</p>
                 <span class="text-[11px] font-bold theme-text-primary">(${escapeHtml(r.refCode)})</span>
+                ${isAnonymized ? '<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold">ทำลายข้อมูลระบุตัวตนแล้ว</span>' : ''}
               </div>
               <p class="text-[11px] text-slate-600 truncate">${escapeHtml(ev ? ev.title : '-')} • ${escapeHtml(r.positionName)}</p>
               <p class="text-[11px] text-slate-500">โทร: ${escapeHtml(maskPhone(r.phone))} • เอกสาร ${(r.documents || []).length} ไฟล์</p>
@@ -5246,43 +4909,55 @@
       }).join('');
     }
 
+    function anonymizeRegistrationRecord(reg) {
+      reg.fullName = `[ลบข้อมูลส่วนบุคคลตาม PDPA - ${reg.refCode}]`;
+      reg.department = '-';
+      reg.phone = '-';
+      reg.email = '-';
+      reg.photoDataUrl = '';
+      reg.documents = [];
+      reg.customValues = {};
+      reg.isAnonymized = true;
+    }
+
     async function executeIndividualErasure(regId) {
       const idx = APP_STATE.registrations.findIndex(r => r.id === regId);
       if (idx === -1) return;
 
+      const mode = document.getElementById('erasure-individual-mode')?.value || 'anonymize';
       const reason = document.getElementById('erasure-individual-reason')?.value.trim() || 'เจ้าของข้อมูลร้องขอให้ลบข้อมูล (PDPA)';
       const target = APP_STATE.registrations[idx];
       const origName = target.fullName;
       const origRef = target.refCode;
       const origId = target.id;
 
-      APP_STATE.registrations.splice(idx, 1);
-      markIdAsDeleted(origId);
-      writeLocalCacheOnly();
+      if (mode === 'hard') {
+        APP_STATE.registrations.splice(idx, 1);
+        markIdAsDeleted(origId);
+        writeLocalCacheOnly();
+        if (chapFirebaseReady && chapRtdb) {
+          try { await chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${origId}`).remove(); } catch (_) {}
+        }
+        logAudit('PDPA_HARD_DELETE', `ลบรายการผู้ลงทะเบียนถาวร รหัส ${origRef} (${origName}) เหตุผล: ${reason}`);
+      } else {
+        anonymizeRegistrationRecord(target);
+        writeLocalCacheOnly();
+        if (chapFirebaseReady && chapRtdb) {
+          chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${origId}`).set(target).catch(() => {});
+        }
+        logAudit('PDPA_ANONYMIZE_DATA', `ทำลายข้อมูลระบุตัวตน (Anonymize) รหัส ${origRef} (${origName}) คงสถิติยอดรวมไว้ เหตุผล: ${reason}`);
+      }
+
       renderErasureSearchList();
       updateErasureEventPreview();
       renderAdminRegistrationsTable();
       renderUserEventsGrid();
-
-      enqueueGoogleWorkspaceSync({
-        action: 'delete',
-        refCode: origRef
-      });
-
-      if (chapFirebaseReady && chapRtdb) {
-        try {
-          await chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${origId}`).remove();
-        } catch (err) {
-          console.error('RTDB individual erasure error:', err);
-        }
-      }
-
-      logAudit('PDPA_HARD_DELETE', `ทำลายและลบข้อมูลผู้ลงทะเบียนรหัส ${origRef} (${origName}) ออกจากระบบ Drive และ Sheets ถาวร เหตุผล: ${reason}`);
-      showToast(`ลบข้อมูลของ ${origRef} ออกจากระบบเรียบร้อยแล้ว`, 'success');
+      showToast(`ดำเนินการทำลายข้อมูลของ ${origRef} เรียบร้อยแล้ว`, 'success');
     }
 
     async function executeBulkEventErasure() {
       const evId = document.getElementById('erasure-event-select')?.value;
+      const mode = document.getElementById('erasure-bulk-mode')?.value || 'anonymize';
       const reason = document.getElementById('erasure-reason-input')?.value.trim();
       const adminPass = document.getElementById('erasure-admin-password')?.value.trim();
 
@@ -5294,29 +4969,33 @@
       const targetRegs = APP_STATE.registrations.filter(r => r.eventId === evId);
       if (targetRegs.length === 0) { showToast('ไม่พบข้อมูลผู้ลงทะเบียนในกิจกรรมที่เลือก', 'info'); return; }
 
-      targetRegs.forEach(r => markIdAsDeleted(r.id));
-      APP_STATE.registrations = APP_STATE.registrations.filter(r => r.eventId !== evId);
-      writeLocalCacheOnly();
+      if (mode === 'hard') {
+        targetRegs.forEach(r => markIdAsDeleted(r.id));
+        APP_STATE.registrations = APP_STATE.registrations.filter(r => r.eventId !== evId);
+        writeLocalCacheOnly();
+        if (chapFirebaseReady && chapRtdb) {
+          for (const item of targetRegs) {
+            try { await chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${item.id}`).remove(); } catch (_) {}
+          }
+        }
+        logAudit('PDPA_BULK_HARD_DELETE', `ลบข้อมูลผู้ลงทะเบียนทั้งกิจกรรม "${ev ? ev.title : evId}" ถาวร จำนวน ${targetRegs.length} รายการ (เหตุผล: ${reason})`);
+      } else {
+        targetRegs.forEach(r => {
+          anonymizeRegistrationRecord(r);
+          if (chapFirebaseReady && chapRtdb) {
+            chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${r.id}`).set(r).catch(() => {});
+          }
+        });
+        writeLocalCacheOnly();
+        logAudit('PDPA_BULK_ANONYMIZE', `ทำลายข้อมูลระบุตัวตนทั้งกิจกรรม "${ev ? ev.title : evId}" จำนวน ${targetRegs.length} รายการ โดยคงสถิติยอดรวมไว้ (เหตุผล: ${reason})`);
+      }
 
       document.getElementById('erasure-admin-password').value = '';
       populateErasureEventSelect();
       renderErasureSearchList();
       renderAdminRegistrationsTable();
       renderUserEventsGrid();
-
-      enqueueGoogleWorkspaceSync({
-        action: 'deleteEvent',
-        eventId: evId
-      });
-
-      if (chapFirebaseReady && chapRtdb) {
-        for (const item of targetRegs) {
-          try { await chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${item.id}`).remove(); } catch (_) {}
-        }
-      }
-
-      logAudit('PDPA_BULK_HARD_DELETE', `ทำลายและลบข้อมูลผู้ลงทะเบียนทั้งกิจกรรม "${ev ? ev.title : evId}" ออกจากระบบ Drive และ Sheets ถาวร จำนวน ${targetRegs.length} รายการ (เหตุผล: ${reason})`);
-      showToast(`ลบข้อมูลผู้ลงทะเบียนทั้งกิจกรรมจำนวน ${targetRegs.length} รายการออกจากระบบเรียบร้อยแล้ว`, 'success');
+      showToast(`ทำลายข้อมูลผู้ลงทะเบียนทั้งกิจกรรมจำนวน ${targetRegs.length} รายการเรียบร้อยแล้ว`, 'success');
     }
 
     function applyThemeVariables(themeObj) {
@@ -5369,7 +5048,10 @@
         tagline: document.getElementById('theme-input-tagline').value.trim() || APP_STATE.theme.tagline
       };
       applyThemeVariables(APP_STATE.theme);
-      saveStateToStorage();
+      writeLocalCacheOnly();
+      if (chapFirebaseReady && chapRtdb) {
+        chapRtdb.ref(`${RTDB_ROOT_PATH}/theme`).set(APP_STATE.theme).catch(() => {});
+      }
       logAudit('THEME_UPDATED', `บันทึกการปรับแต่งโทนสีระบบใหม่ (${APP_STATE.theme.primary})`);
       showToast('บันทึกโทนสีและธีมของระบบเรียบร้อยแล้ว', 'success');
     }
@@ -5385,7 +5067,10 @@
       };
       syncThemeInputsFromState();
       applyThemeVariables(APP_STATE.theme);
-      saveStateToStorage();
+      writeLocalCacheOnly();
+      if (chapFirebaseReady && chapRtdb) {
+        chapRtdb.ref(`${RTDB_ROOT_PATH}/theme`).set(APP_STATE.theme).catch(() => {});
+      }
       showToast('คืนค่าโทนสีเริ่มต้นเรียบร้อยแล้ว', 'info');
     }
 
@@ -5408,11 +5093,6 @@
       }
     });
 
-    window.addEventListener('online', () => {
-      flushGoogleWorkspaceQueue();
-      syncFromGoogleSheetToApp();
-    });
-
     window.addEventListener('DOMContentLoaded', async () => {
       updateSyncBadgeVisibility();
       loadStateFromStorage();
@@ -5423,8 +5103,6 @@
         await syncStateToRtdb();
       }
       startRealtimeFirebaseSync();
-      await flushGoogleWorkspaceQueue();
-      await syncFromGoogleSheetToApp();
     });
   </script>
 </body>
