@@ -749,7 +749,7 @@
                     <th class="py-3 px-4">ข้อมูลติดต่อ (PDPA)</th>
                     <th class="py-3 px-4">เอกสารแนบ</th>
                     <th class="py-3 px-4">สถานะ</th>
-                    <th class="py-3 px-4 text-right">จัดการ / ตรวจสอบ</th>
+                    <th class="py-3 px-4 text-right">จัดการ / โหลดรูป / ตรวจสอบ</th>
                   </tr>
                 </thead>
                 <tbody id="admin-registrations-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
@@ -1841,7 +1841,7 @@
     };
 
     const RTDB_ROOT_PATH = 'bcc_chaplain_registration_v3';
-    const DATA_VERSION = '2026-12-01-v16-regclose-immediate-sync-photo-btn';
+    const DATA_VERSION = '2026-12-01-v17-regclose-live-photo-download-fix';
 
     const GOOGLE_INTEGRATION = {
       SPREADSHEET_ID: '1-14X1ZNolOtB3UXvN2qTXsWD1d88FeVrP1j6igGNoOE',
@@ -2607,6 +2607,7 @@
             .filter(ev => !recentlyDeletedIds.has(ev.id));
           APP_STATE.events = evs.map(ev => ({
             ...ev,
+            regCloseDate: ev.regCloseDate !== undefined && ev.regCloseDate !== null ? String(ev.regCloseDate) : '',
             fieldReqs: { ...DEFAULT_FIELD_REQS, ...(ev.fieldReqs || {}) },
             customFields: Array.isArray(ev.customFields) ? ev.customFields : mapToArray(ev.customFields),
             positions: Array.isArray(ev.positions) ? ev.positions : mapToArray(ev.positions)
@@ -2782,6 +2783,7 @@
         APP_STATE.events = Array.isArray(savedEvents)
           ? savedEvents.map(ev => ({
               ...ev,
+              regCloseDate: ev.regCloseDate !== undefined && ev.regCloseDate !== null ? String(ev.regCloseDate) : '',
               fieldReqs: { ...DEFAULT_FIELD_REQS, ...(ev.fieldReqs || {}) },
               customFields: Array.isArray(ev.customFields) ? ev.customFields : [],
               positions: Array.isArray(ev.positions) ? ev.positions : []
@@ -2950,7 +2952,7 @@
               <div class="space-y-1 text-xs text-slate-600">
                 <p><i class="fa-regular fa-calendar-days w-4 theme-text-primary"></i> ${escapeHtml(formatDateRange(ev.startDate, ev.endDate))}</p>
                 <p><i class="fa-solid fa-location-dot w-4 theme-text-secondary"></i> ${escapeHtml(ev.location)}</p>
-                ${ev.regCloseDate ? `<p class="text-amber-700 font-medium"><i class="fa-regular fa-clock w-4"></i> ปิดรับสมัคร: ${escapeHtml(formatThaiDate(ev.regCloseDate))}</p>` : ''}
+                ${ev.regCloseDate ? `<p class="text-amber-700 font-semibold"><i class="fa-regular fa-clock w-4"></i> ปิดรับลงทะเบียน: ${escapeHtml(formatThaiDate(ev.regCloseDate))}</p>` : ''}
                 ${dept && dept.coordinator ? `<p><i class="fa-solid fa-user-tie w-4 text-amber-600"></i> ผู้ประสานงาน: ${escapeHtml(dept.coordinator)}</p>` : ''}
               </div>
             </div>
@@ -2979,7 +2981,7 @@
       const dept = getDepartmentById(ev.departmentId);
       document.getElementById('selected-event-title').textContent = ev.title;
       document.getElementById('selected-event-meta').textContent =
-        `${formatDateRange(ev.startDate, ev.endDate)} • สถานที่: ${ev.location}`;
+        `${formatDateRange(ev.startDate, ev.endDate)} • สถานที่: ${ev.location}${ev.regCloseDate ? ' • ปิดรับสมัคร: ' + formatThaiDate(ev.regCloseDate) : ''}`;
       document.getElementById('selected-event-coordinator').textContent = dept
         ? `หน่วยงานรับผิดชอบ: ${dept.name} | ผู้ประสานงานหลัก: ${dept.coordinator || '-'} (${dept.contact || '-'})`
         : '';
@@ -3528,7 +3530,7 @@
       drawRoundedRect(ctx, W - 290, 274, 190, 44, 22);
       ctx.fill();
       ctx.fillStyle = reg.status === 'approved' ? '#166534' : '#92400e';
-      ctx.font = 'bold 18px Prompt, sans-serif';
+      ctx.font = 'bold 18px Prompt, Sarabun, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(statusText, W - 195, 302);
       ctx.textAlign = 'left';
@@ -4226,13 +4228,11 @@
             <td class="py-3 px-4">${statusHtml}</td>
             <td class="py-3 px-4 text-right">
               <div class="inline-flex items-center gap-1.5 flex-wrap justify-end">
-                ${photoSrc ? `
-                  <button type="button" onclick="downloadApplicantPhotoById('${escapeHtml(r.id)}')"
-                    class="px-2.5 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-bold inline-flex items-center gap-1" title="ดาวน์โหลดรูปภาพผู้สมัคร">
-                    <i class="fa-solid fa-download"></i>
-                    <span>โหลดรูป</span>
-                  </button>
-                ` : ''}
+                <button type="button" onclick="downloadApplicantPhotoById('${escapeHtml(r.id)}')"
+                  class="px-2.5 py-1.5 rounded-xl ${photoSrc ? 'bg-sky-100 hover:bg-sky-200 text-sky-900' : 'bg-slate-100 text-slate-400'} text-xs font-bold inline-flex items-center gap-1" title="ดาวน์โหลดรูปภาพผู้สมัคร">
+                  <i class="fa-solid fa-download"></i>
+                  <span>โหลดรูป</span>
+                </button>
                 <button type="button" onclick="openUserEditRegistrationModal('${escapeHtml(r.id)}', true)"
                   class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold" title="แก้ไขข้อมูล รูปภาพ และใบอนุญาต">
                   <i class="fa-solid fa-pen-to-square"></i>
@@ -4291,13 +4291,11 @@
             <p><strong>แผนก / สังกัด:</strong> ${escapeHtml(r.department)}</p>
             <p><strong>เบอร์โทร:</strong> ${escapeHtml(maskPhone(r.phone))} | <strong>อีเมล:</strong> ${escapeHtml(maskEmail(r.email))}</p>
             <div class="pt-1.5 flex items-center gap-2 flex-wrap">
-              ${photoSrc ? `
-                <button type="button" onclick="downloadApplicantPhotoById('${escapeHtml(r.id)}')"
-                  class="px-3 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold inline-flex items-center gap-1.5">
-                  <i class="fa-solid fa-download"></i>
-                  <span>ดาวน์โหลดรูปถ่ายผู้สมัคร</span>
-                </button>
-              ` : ''}
+              <button type="button" onclick="downloadApplicantPhotoById('${escapeHtml(r.id)}')"
+                class="px-3 py-1 rounded-lg ${photoSrc ? 'bg-sky-600 hover:bg-sky-700 text-white' : 'bg-slate-200 text-slate-500'} text-xs font-bold inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-download"></i>
+                <span>โหลดรูปถ่ายผู้สมัคร</span>
+              </button>
               ${r.photoDriveUrl ? `<a href="${escapeHtml(r.photoDriveUrl)}" target="_blank" rel="noopener noreferrer" class="text-sky-700 underline text-xs font-bold"><i class="fa-brands fa-google-drive mr-1"></i>เปิดไฟล์รูปถ่ายใน Google Drive</a>` : ''}
             </div>
           </div>
@@ -4911,7 +4909,7 @@
       document.getElementById('ev-location').value = ev.location;
       document.getElementById('ev-start-date').value = ev.startDate;
       document.getElementById('ev-end-date').value = ev.endDate;
-      document.getElementById('ev-reg-close-date').value = ev.regCloseDate || '';
+      document.getElementById('ev-reg-close-date').value = ev.regCloseDate ? String(ev.regCloseDate).slice(0, 10) : '';
       document.getElementById('ev-status').value = ev.status;
       document.getElementById('ev-description').value = ev.description || '';
       document.getElementById('ev-doc-instructions').value = ev.docInstructions || '';
@@ -4990,7 +4988,7 @@
               </span>
             </div>
             <p class="text-xs text-slate-600">${escapeHtml(formatDateRange(ev.startDate, ev.endDate))}</p>
-            ${ev.regCloseDate ? `<p class="text-[11px] text-amber-700 font-medium">วันปิดรับลงทะเบียน: ${escapeHtml(formatThaiDate(ev.regCloseDate))}</p>` : ''}
+            <p class="text-xs text-amber-700 font-semibold">วันปิดรับลงทะเบียน: ${escapeHtml(ev.regCloseDate ? formatThaiDate(ev.regCloseDate) : 'ไม่ได้กำหนดวันปิดรับ')}</p>
             ${posSummary ? `<p class="text-[11px] text-slate-700"><strong>ตำแหน่ง:</strong> ${escapeHtml(posSummary)}</p>` : ''}
             <p class="text-[11px] text-slate-500">หน่วยงาน: ${escapeHtml(dept ? dept.name : '-')} • ฟิลด์เพิ่มเติม: ${cfCount} หัวข้อ</p>
             <div class="pt-2 flex items-center justify-end gap-2">
