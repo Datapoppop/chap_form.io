@@ -307,7 +307,7 @@
           <button type="button" id="nav-btn-status" onclick="switchView('status')"
             class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-white/10 text-white/90 hover:bg-white/25">
             <i class="fa-solid fa-magnifying-glass"></i>
-            <span>ตรวจสอบสถานะ</span>
+            <span>ตรวจสอบสถานะ / แก้ไขข้อมูล</span>
           </button>
 
           <button type="button" id="nav-btn-admin" onclick="switchView('admin')"
@@ -335,7 +335,7 @@
             ระบบลงทะเบียนกิจกรรม ฝ่ายศาสนกิจโรงพยาบาลกรุงเทพคริสเตียน
           </h2>
           <p class="text-sm sm:text-base opacity-90 leading-relaxed">
-            เลือกกิจกรรมและตำแหน่งที่ต้องการเข้าร่วมด้านล่าง กรอกข้อมูลให้ครบถ้วนและส่งคำขอลงทะเบียน เจ้าหน้าที่ฝ่ายศาสนกิจจะดำเนินการตรวจสอบและแจ้งผลให้ท่านทราบ
+            เลือกกิจกรรมและตำแหน่งที่ต้องการเข้าร่วมด้านล่าง กรอกข้อมูลให้ครบถ้วนและส่งคำขอลงทะเบียน ระบบจะบันทึกไฟล์รูปภาพและเอกสารตามชื่อ-นามสกุลของท่านโดยอัตโนมัติ
           </p>
         </div>
         <div class="absolute -right-12 -bottom-12 w-64 h-64 rounded-full opacity-20 blur-3xl pointer-events-none"
@@ -499,7 +499,7 @@
                 class="hidden w-24 h-24 rounded-xl object-cover border-2 border-emerald-500 shadow-sm shrink-0" />
               <div class="text-xs text-slate-600 space-y-1 flex-1">
                 <p id="reg-photo-status-text" class="font-semibold text-slate-700">สามารถถ่ายภาพสดผ่านกล้อง หรือเลือกรูปภาพจากอุปกรณ์ของท่าน</p>
-                <p class="text-slate-500">ระบบจะปรับขนาดและบีบอัดรูปภาพอัตโนมัติเพื่อความรวดเร็วและปลอดภัย</p>
+                <p class="text-slate-500">ระบบจะตั้งชื่อไฟล์รูปภาพตาม ชื่อ-นามสกุล ของท่านโดยอัตโนมัติเมื่อบันทึก</p>
                 <button type="button" id="btn-clear-photo" onclick="clearSelectedPhoto()" class="hidden text-rose-600 hover:underline font-semibold mt-1">
                   <i class="fa-solid fa-trash-can mr-1"></i> ลบรูปภาพนี้
                 </button>
@@ -560,7 +560,7 @@
       </div>
     </section>
 
-    <!-- VIEW 2: REGISTRATION STATUS CHECK VIEW -->
+    <!-- VIEW 2: REGISTRATION STATUS CHECK & FULL EDIT VIEW -->
     <section id="view-status" class="hidden space-y-6 animate-fade">
       <div class="bg-white theme-card border border-slate-200 p-6 shadow-sm max-w-3xl mx-auto">
         <div class="flex items-center gap-3 mb-4">
@@ -568,8 +568,8 @@
             <i class="fa-solid fa-magnifying-glass text-lg"></i>
           </div>
           <div>
-            <h2 class="font-heading text-lg font-bold text-slate-900">ตรวจสอบสถานะการลงทะเบียน</h2>
-            <p class="text-xs text-slate-500">ค้นหาด้วยรหัสอ้างอิงการสมัคร (เช่น REG-XXXXXX) หรือเบอร์โทรศัพท์ที่ลงทะเบียน</p>
+            <h2 class="font-heading text-lg font-bold text-slate-900">ตรวจสอบสถานะและแก้ไขข้อมูลการลงทะเบียน</h2>
+            <p class="text-xs text-slate-500">ค้นหาด้วยรหัสอ้างอิงการสมัคร (เช่น REG-XXXXXX) หรือเบอร์โทรศัพท์ เพื่อตรวจสอบสถานะหรือแก้ไขข้อมูล รูปภาพ และใบอนุญาต</p>
           </div>
         </div>
 
@@ -622,11 +622,17 @@
             </div>
             <div>
               <h2 class="font-heading text-lg font-bold text-slate-900">แผงควบคุมผู้ดูแลระบบ (Admin Console)</h2>
-              <p class="text-xs text-slate-500">จัดการผู้ลงทะเบียน กำหนดฟิลด์ข้อมูล ตำแหน่ง หน่วยงาน และออกรายงานสรุป PDF / Excel / Word</p>
+              <p class="text-xs text-slate-500">จัดการผู้ลงทะเบียน เชื่อมต่อ Google Sheet / Drive และออกรายงานสรุป PDF / Excel / Word</p>
             </div>
           </div>
 
           <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="openSheetDriveSyncModal()"
+              class="px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center gap-1.5 transition-all">
+              <i class="fa-solid fa-table"></i>
+              <span>ซิงค์ Google Sheet & Drive</span>
+            </button>
+
             <button type="button" id="btn-toggle-masking" onclick="togglePdpaMasking()"
               class="px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-all bg-amber-50 border-amber-300 text-amber-800">
               <i id="icon-masking" class="fa-solid fa-eye-slash"></i>
@@ -1487,28 +1493,34 @@
     </div>
   </div>
 
+  <!-- FULL REGISTRATION EDIT MODAL (USER & ADMIN - ALL FIELDS, PHOTO, AND LICENSE DOCS) -->
   <div id="modal-edit-registration" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-fade">
-      <div class="px-6 py-4 theme-header flex items-center justify-between">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-fade">
+      <div class="px-6 py-4 theme-header flex items-center justify-between shrink-0">
         <div>
-          <h3 class="font-heading font-bold text-base sm:text-lg">แก้ไขข้อมูลการลงทะเบียน</h3>
+          <h3 class="font-heading font-bold text-base sm:text-lg">แก้ไขข้อมูลการลงทะเบียนทั้งหมด</h3>
           <p id="edit-reg-subtitle" class="text-xs opacity-90"></p>
         </div>
-        <button type="button" onclick="closeModal('modal-edit-registration')" class="text-white/80 hover:text-white text-lg">
+        <button type="button" onclick="closeEditRegistrationModal()" class="text-white/80 hover:text-white text-lg">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
       <form id="user-edit-reg-form" onsubmit="saveUserRegistrationEdit(event)" class="p-6 overflow-y-auto space-y-4 text-xs sm:text-sm">
         <input type="hidden" id="edit-reg-id" />
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">ชื่อ - นามสกุล <span class="text-rose-500">*</span></label>
-          <input type="text" id="edit-reg-fullname" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 theme-focus" />
-        </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">ตำแหน่งที่สมัคร <span class="text-rose-500">*</span></label>
-          <select id="edit-reg-position" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white theme-focus"></select>
-        </div>
+        <input type="hidden" id="edit-reg-is-admin" value="false" />
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ชื่อ - นามสกุล <span class="text-rose-500">*</span></label>
+            <input type="text" id="edit-reg-fullname" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 theme-focus" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">ตำแหน่งที่สมัคร <span class="text-rose-500">*</span></label>
+            <select id="edit-reg-position" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white theme-focus"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block font-bold text-slate-700 mb-1">แผนก / สังกัด</label>
             <input type="text" id="edit-reg-department" class="w-full px-3 py-2 rounded-xl border border-slate-300 theme-focus" />
@@ -1517,19 +1529,158 @@
             <label class="block font-bold text-slate-700 mb-1">เบอร์โทรศัพท์ติดต่อ</label>
             <input type="tel" id="edit-reg-phone" class="w-full px-3 py-2 rounded-xl border border-slate-300 theme-focus" />
           </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">อีเมลติดต่อ</label>
+            <input type="email" id="edit-reg-email" class="w-full px-3 py-2 rounded-xl border border-slate-300 theme-focus" />
+          </div>
         </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">อีเมลติดต่อ</label>
-          <input type="email" id="edit-reg-email" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 theme-focus" />
+
+        <div id="edit-reg-custom-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <!-- EDIT PHOTO SECTION -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <label class="font-bold text-slate-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-camera theme-text-primary"></i>
+              <span>รูปภาพประจำตัวผู้ลงทะเบียน</span>
+            </label>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openEditLiveCamera()"
+                class="px-3 py-1.5 rounded-lg theme-btn-secondary text-xs font-semibold flex items-center gap-1.5">
+                <i class="fa-solid fa-camera"></i>
+                <span>ถ่ายภาพใหม่</span>
+              </button>
+              <label class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+                <i class="fa-solid fa-image"></i>
+                <span>อัปโหลดรูปใหม่</span>
+                <input type="file" id="edit-reg-photo-input" accept="image/*" class="hidden" onchange="handleEditPhotoFileUpload(event)" />
+              </label>
+            </div>
+          </div>
+
+          <div id="edit-live-camera-panel" class="hidden bg-slate-900 rounded-xl p-3 text-white space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-emerald-300 font-semibold">กล้องถ่ายภาพสด</span>
+              <button type="button" onclick="stopEditLiveCamera()" class="px-2 py-0.5 rounded bg-rose-600 text-xs">ปิดกล้อง</button>
+            </div>
+            <div class="max-w-xs mx-auto rounded-lg overflow-hidden bg-black aspect-[4/3]">
+              <video id="edit-camera-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+            </div>
+            <div class="flex justify-center">
+              <button type="button" onclick="captureEditLivePhoto()" class="px-4 py-1.5 rounded-full bg-emerald-500 text-white text-xs font-bold">
+                <i class="fa-solid fa-circle-dot mr-1"></i> กดถ่ายภาพ
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <div id="edit-photo-placeholder" class="w-20 h-20 rounded-xl bg-white border border-slate-200 flex flex-col items-center justify-center text-slate-400 shrink-0">
+              <i class="fa-solid fa-user-tie text-xl mb-1"></i>
+              <span class="text-[10px]">ไม่มีรูปภาพ</span>
+            </div>
+            <img id="edit-photo-preview" src="" alt="รูปประจำตัว"
+              class="hidden w-20 h-20 rounded-xl object-cover border-2 border-emerald-500 shrink-0" />
+            <div class="text-xs text-slate-600 space-y-1 flex-1">
+              <p id="edit-photo-status" class="font-semibold text-slate-700">สามารถเปลี่ยนรูปถ่ายใหม่หรือลบรูปเดิมได้</p>
+              <p class="text-[11px] text-slate-500">ระบบจะบันทึกไฟล์ใน Google Drive ตามชื่อ-นามสกุลที่แก้ไข</p>
+              <button type="button" id="btn-edit-clear-photo" onclick="clearEditSelectedPhoto()" class="hidden text-rose-600 hover:underline font-bold">
+                <i class="fa-solid fa-trash-can mr-1"></i> ลบรูปภาพนี้
+              </button>
+            </div>
+          </div>
         </div>
-        <div id="edit-reg-custom-fields" class="space-y-2.5"></div>
+
+        <!-- EDIT LICENSE & DOCUMENTS SECTION -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <label class="font-bold text-slate-800 flex items-center gap-1.5">
+                <i class="fa-solid fa-file-shield theme-text-primary"></i>
+                <span>เอกสารสำคัญ / ใบอนุญาตประกอบวิชาชีพ</span>
+              </label>
+              <p class="text-[11px] text-slate-500">ลบไฟล์เดิมที่ไม่ถูกต้อง หรือเพิ่มไฟล์ใบอนุญาต/เอกสารใหม่ได้ทั้งหมด</p>
+            </div>
+            <label class="px-3 py-1.5 rounded-lg theme-btn-primary text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+              <i class="fa-solid fa-paperclip"></i>
+              <span>เพิ่ม / แทนที่เอกสาร</span>
+              <input type="file" id="edit-reg-docs-input" accept="image/*,.pdf" multiple class="hidden" onchange="handleEditDocumentsUpload(event)" />
+            </label>
+          </div>
+
+          <div id="edit-reg-docs-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
         <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
-          <button type="button" onclick="closeModal('modal-edit-registration')"
+          <button type="button" onclick="closeEditRegistrationModal()"
             class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 font-bold text-xs hover:bg-slate-50">ยกเลิก</button>
-          <button type="submit"
-            class="px-5 py-2 rounded-xl theme-btn-primary text-xs font-bold shadow-sm">บันทึกการแก้ไข</button>
+          <button type="submit" id="btn-save-edit-reg"
+            class="px-5 py-2.5 rounded-xl theme-btn-primary text-xs font-bold shadow-sm flex items-center gap-1.5">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>บันทึกการแก้ไขทั้งหมด & ซิงค์ Drive/Sheet</span>
+          </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- GOOGLE SHEET & DRIVE SYNC SETTINGS MODAL -->
+  <div id="modal-sheet-drive-sync" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-fade">
+      <div class="px-6 py-4 theme-header flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-heading font-bold text-base sm:text-lg flex items-center gap-2">
+            <i class="fa-solid fa-cloud-arrow-up" style="color: var(--theme-accent);"></i>
+            <span>เชื่อมต่อ Google Sheets & Google Drive อัตโนมัติ</span>
+          </h3>
+          <p class="text-xs opacity-90">บันทึกข้อมูลลงตาราง และตั้งชื่อไฟล์รูปภาพ/ใบอนุญาตตาม ชื่อ-นามสกุล ผู้สมัคร</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-sheet-drive-sync')" class="text-white/80 hover:text-white text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4 text-xs sm:text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <a href="https://docs.google.com/spreadsheets/d/1-14X1ZNolOtB3UXvN2qTXsWD1d88FeVrP1j6igGNoOE/edit?usp=sharing" target="_blank" rel="noopener noreferrer"
+            class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition-colors flex items-center gap-3">
+            <i class="fa-solid fa-file-excel text-2xl text-emerald-700"></i>
+            <div class="min-w-0">
+              <p class="font-bold text-emerald-900 truncate">เปิด Google Sheet ฐานข้อมูล</p>
+              <p class="text-[11px] text-emerald-700 truncate">ฐานข้อมูลระบบลงทะเบียน ฝ่ายศาสนกิจฯ</p>
+            </div>
+          </a>
+          <a href="https://drive.google.com/drive/folders/15x4u42LV1mn40qvopwstQnK_hjemKT3M?usp=sharing" target="_blank" rel="noopener noreferrer"
+            class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 hover:bg-sky-100 transition-colors flex items-center gap-3">
+            <i class="fa-brands fa-google-drive text-2xl text-sky-700"></i>
+            <div class="min-w-0">
+              <p class="font-bold text-sky-900 truncate">เปิดโฟลเดอร์ Google Drive</p>
+              <p class="text-[11px] text-sky-700 truncate">หน่วยบริการชุมชนและสังคม</p>
+            </div>
+          </a>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block font-bold text-slate-800">Google Apps Script Web App URL (สำหรับซิงค์อัตโนมัติ):</label>
+          <input type="url" id="gas-webhook-url-input" placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono theme-focus" />
+          <p class="text-[11px] text-slate-500">
+            ระบบจะส่งข้อมูลการลงทะเบียนใหม่ การแก้ไขข้อมูล/รูปภาพ/ใบอนุญาต และสถานะอนุมัติไปยัง Google Sheet และอัปโหลดไฟล์เข้าโฟลเดอร์ Drive โดยตั้งชื่อเป็น <strong>ชื่อ-นามสกุล_รูปถ่าย_รหัส.jpg</strong> และ <strong>ชื่อ-นามสกุล_เอกสาร_รหัส.pdf</strong>
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="syncAllRegistrationsToGoogleSheetNow()"
+            class="px-4 py-2 rounded-xl theme-btn-secondary text-xs font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-rotate"></i>
+            <span>ซิงค์ข้อมูลทั้งหมดในระบบขึ้น Sheet/Drive ตอนนี้</span>
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeModal('modal-sheet-drive-sync')"
+              class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 text-xs font-bold">ปิด</button>
+            <button type="button" onclick="saveGasWebhookUrl()"
+              class="px-5 py-2 rounded-xl theme-btn-primary text-xs font-bold">บันทึก URL การเชื่อมต่อ</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1664,7 +1815,7 @@
 
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <!-- Firebase SDK (Realtime Database + Storage + Analytics) -->
+  <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
@@ -1682,7 +1833,16 @@
     };
 
     const RTDB_ROOT_PATH = 'bcc_chaplain_registration_v3';
-    const DATA_VERSION = '2026-12-01-v13-unified-positions-fix';
+    const DATA_VERSION = '2026-12-01-v14-full-edit-drive-sheet-sync';
+
+    // Target Google Sheet & Google Drive Folder Configuration
+    const GOOGLE_INTEGRATION = {
+      SPREADSHEET_ID: '1-14X1ZNolOtB3UXvN2qTXsWD1d88FeVrP1j6igGNoOE',
+      SPREADSHEET_URL: 'https://docs.google.com/spreadsheets/d/1-14X1ZNolOtB3UXvN2qTXsWD1d88FeVrP1j6igGNoOE/edit?usp=sharing',
+      DRIVE_FOLDER_ID: '15x4u42LV1mn40qvopwstQnK_hjemKT3M',
+      DRIVE_FOLDER_URL: 'https://drive.google.com/drive/folders/15x4u42LV1mn40qvopwstQnK_hjemKT3M?usp=sharing',
+      DEFAULT_GAS_WEBHOOK_URL: ''
+    };
 
     let chapFirebaseReady = false;
     let chapRtdb = null;
@@ -1712,7 +1872,8 @@
       DEPARTMENTS: 'bcc_chaplain_departments_v3',
       REGISTRATIONS: 'bcc_chaplain_registrations_v3',
       AUDIT_LOGS: 'bcc_chaplain_audit_v3',
-      THEME: 'bcc_chaplain_theme_v3'
+      THEME: 'bcc_chaplain_theme_v3',
+      GAS_WEBHOOK: 'bcc_chaplain_gas_webhook_v3'
     };
 
     const DEFAULT_FIELD_REQS = {
@@ -1728,6 +1889,7 @@
       departments: [],
       registrations: [],
       auditLogs: [],
+      gasWebhookUrl: '',
       theme: {
         primary: '#0f4c3a',
         secondary: '#0e7490',
@@ -1739,6 +1901,9 @@
       selectedEventId: null,
       photoDataUrl: '',
       uploadedDocs: [],
+      editPhotoDataUrl: '',
+      editUploadedDocs: [],
+      editCameraStream: null,
       isSubmittingRegistration: false,
       isAdminAuthenticated: false,
       pdpaMaskingEnabled: true,
@@ -1768,6 +1933,30 @@
         .replace(/\s+/g, ' ')
         .trim();
       return cleaned || 'field';
+    }
+
+    function sanitizeDriveFileName(nameStr) {
+      return String(nameStr || 'ไม่ระบุชื่อ')
+        .replace(/[\\/:*?"<>|#%{}~&]/g, '_')
+        .replace(/\s+/g, '_')
+        .replace(/_+/g, '_')
+        .replace(/^_|_$/g, '')
+        .slice(0, 80) || 'ไม่ระบุชื่อ';
+    }
+
+    function buildApplicantDriveFileNames(fullName, refCode, docsList) {
+      const safeName = sanitizeDriveFileName(fullName);
+      const safeRef = sanitizeDriveFileName(refCode || 'REG');
+      const photoFileName = `${safeName}_รูปถ่าย_${safeRef}.jpg`;
+      const docs = Array.isArray(docsList) ? docsList : [];
+      const docFileNames = docs.map((d, idx) => {
+        const isPdf = String(d.type || '').toLowerCase().includes('pdf') || String(d.name || '').toLowerCase().endsWith('.pdf');
+        const ext = isPdf ? 'pdf' : 'jpg';
+        return docs.length === 1
+          ? `${safeName}_เอกสาร_${safeRef}.${ext}`
+          : `${safeName}_เอกสาร_${idx + 1}_${safeRef}.${ext}`;
+      });
+      return { photoFileName, docFileNames };
     }
 
     function getCustomFieldValue(customValuesObj, label) {
@@ -1973,6 +2162,104 @@
     }
 
     // =========================================================================
+    // GOOGLE SHEET & DRIVE SYNC BRIDGE (WITH NAME-BASED FILE NAMING)
+    // =========================================================================
+    function getActiveGasWebhookUrl() {
+      return (APP_STATE.gasWebhookUrl || GOOGLE_INTEGRATION.DEFAULT_GAS_WEBHOOK_URL || '').trim();
+    }
+
+    function openSheetDriveSyncModal() {
+      const input = document.getElementById('gas-webhook-url-input');
+      if (input) input.value = getActiveGasWebhookUrl();
+      document.getElementById('modal-sheet-drive-sync').classList.remove('hidden');
+    }
+
+    function saveGasWebhookUrl() {
+      const url = (document.getElementById('gas-webhook-url-input')?.value || '').trim();
+      APP_STATE.gasWebhookUrl = url;
+      writeLocalCacheOnly();
+      if (chapFirebaseReady && chapRtdb) {
+        chapRtdb.ref(`${RTDB_ROOT_PATH}/settings/gasWebhookUrl`).set(url).catch(() => {});
+      }
+      closeModal('modal-sheet-drive-sync');
+      showToast('บันทึก URL เชื่อมต่อ Google Sheet & Drive เรียบร้อยแล้ว', 'success');
+    }
+
+    async function syncRegistrationToGoogleSheetAndDrive(reg, action = 'UPSERT_REGISTRATION') {
+      const webhookUrl = getActiveGasWebhookUrl();
+      if (!webhookUrl) return;
+
+      const ev = APP_STATE.events.find(e => e.id === reg.eventId);
+      const { photoFileName, docFileNames } = buildApplicantDriveFileNames(
+        reg.fullName,
+        reg.refCode,
+        reg.documents || []
+      );
+
+      const docsWithNames = (reg.documents || []).map((d, idx) => ({
+        ...d,
+        targetDriveFileName: docFileNames[idx] || d.name
+      }));
+
+      const payload = {
+        action,
+        spreadsheetId: GOOGLE_INTEGRATION.SPREADSHEET_ID,
+        driveFolderId: GOOGLE_INTEGRATION.DRIVE_FOLDER_ID,
+        eventTitle: ev ? ev.title : '-',
+        photoTargetFileName: photoFileName,
+        registration: {
+          ...reg,
+          documents: docsWithNames
+        }
+      };
+
+      try {
+        const res = await fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => null);
+        if (data && data.ok && action === 'UPSERT_REGISTRATION') {
+          let updatedLinks = false;
+          if (data.photoDriveUrl) {
+            reg.photoDriveUrl = data.photoDriveUrl;
+            updatedLinks = true;
+          }
+          if (Array.isArray(data.docDriveUrls) && data.docDriveUrls.length > 0) {
+            reg.docDriveUrls = data.docDriveUrls;
+            updatedLinks = true;
+          }
+          if (updatedLinks && chapFirebaseReady && chapRtdb) {
+            chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${reg.id}`).update({
+              photoDriveUrl: reg.photoDriveUrl || '',
+              docDriveUrls: reg.docDriveUrls || []
+            }).catch(() => {});
+          }
+        }
+      } catch (err) {
+        console.warn('Google Sheet & Drive sync warning:', err);
+      }
+    }
+
+    async function syncAllRegistrationsToGoogleSheetNow() {
+      const webhookUrl = getActiveGasWebhookUrl();
+      if (!webhookUrl) {
+        showToast('กรุณากรอก Google Apps Script Web App URL ก่อนกดซิงค์', 'warning');
+        return;
+      }
+      if (APP_STATE.registrations.length === 0) {
+        showToast('ยังไม่มีข้อมูลผู้ลงทะเบียนในระบบ', 'info');
+        return;
+      }
+      showToast(`กำลังซิงค์ข้อมูล ${APP_STATE.registrations.length} รายการไปยัง Google Sheet และ Drive...`, 'info');
+      for (const reg of APP_STATE.registrations) {
+        await syncRegistrationToGoogleSheetAndDrive(reg, 'UPSERT_REGISTRATION');
+      }
+      showToast('ซิงค์ข้อมูลทั้งหมดไปยัง Google Sheet และ Drive เรียบร้อยแล้ว', 'success');
+    }
+
+    // =========================================================================
     // CALENDAR .ICS DOWNLOAD & POP-UP PROMPT
     // =========================================================================
     function downloadEventCalendarIcsForReg(reg, ev) {
@@ -2058,7 +2345,7 @@
     }
 
     // =========================================================================
-    // FIREBASE REALTIME DATABASE + ERROR-SAFE SYNC
+    // FIREBASE REALTIME DATABASE + STORAGE SYNC (NAMED BY APPLICANT FULL NAME)
     // =========================================================================
     function writeLocalCacheOnly() {
       try {
@@ -2068,26 +2355,13 @@
         localStorage.setItem(STORAGE_KEYS.REGISTRATIONS, JSON.stringify(APP_STATE.registrations));
         localStorage.setItem(STORAGE_KEYS.AUDIT_LOGS, JSON.stringify(APP_STATE.auditLogs));
         localStorage.setItem(STORAGE_KEYS.THEME, JSON.stringify(APP_STATE.theme));
+        localStorage.setItem(STORAGE_KEYS.GAS_WEBHOOK, APP_STATE.gasWebhookUrl || '');
       } catch (e) {
         console.warn('Storage save warning:', e);
       }
     }
 
-    async function safeHashString(str) {
-      if (window.crypto && window.crypto.subtle) {
-        try {
-          const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-          return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
-        } catch (_) {}
-      }
-      let hash = 5381;
-      for (let i = 0; i < str.length; i++) {
-        hash = ((hash << 5) + hash) ^ str.charCodeAt(i);
-      }
-      return 'fb_' + (hash >>> 0).toString(16) + '_' + str.length;
-    }
-
-    function withTimeout(promise, ms = 2500) {
+    function withTimeout(promise, ms = 3000) {
       return Promise.race([
         promise,
         new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
@@ -2098,48 +2372,42 @@
       if (!chapStorage || !chapRtdb || !reg || !reg.id) return;
       let changed = false;
       const updated = { ...reg };
+      const { photoFileName, docFileNames } = buildApplicantDriveFileNames(
+        updated.fullName,
+        updated.refCode,
+        updated.documents || []
+      );
 
       try {
         if (typeof updated.photoDataUrl === 'string' && /^data:image\//i.test(updated.photoDataUrl)) {
           const parsed = dataUrlToBlob(updated.photoDataUrl);
-          if (parsed && parsed.blob.size <= 1.5 * 1024 * 1024) {
-            const hash = await safeHashString(updated.photoDataUrl);
-            const ext = (parsed.mime.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
-            const ref = chapStorage.ref(`chap-form-assets/${hash}.${ext}`);
-            try {
-              updated.photoDataUrl = await withTimeout(ref.getDownloadURL(), 2000);
-            } catch (_) {
-              await withTimeout(ref.put(parsed.blob, { contentType: parsed.mime }), 3000);
-              updated.photoDataUrl = await withTimeout(ref.getDownloadURL(), 2000);
-            }
+          if (parsed && parsed.blob.size <= 2 * 1024 * 1024) {
+            const ref = chapStorage.ref(`chap-form-assets/${photoFileName}`);
+            await withTimeout(ref.put(parsed.blob, { contentType: parsed.mime }), 4000);
+            updated.photoDataUrl = await withTimeout(ref.getDownloadURL(), 2500);
             changed = true;
           }
         }
 
         if (Array.isArray(updated.documents) && updated.documents.length > 0) {
           const nextDocs = [];
-          for (const d of updated.documents) {
+          for (let i = 0; i < updated.documents.length; i++) {
+            const d = updated.documents[i];
+            const targetFileName = docFileNames[i] || sanitizeDriveFileName(d?.name || `doc_${i + 1}`);
             if (d && typeof d.dataUrl === 'string' && /^data:(image\/|application\/pdf)/i.test(d.dataUrl)) {
               const parsed = dataUrlToBlob(d.dataUrl);
-              if (parsed && parsed.blob.size <= 1.5 * 1024 * 1024) {
-                const hash = await safeHashString(d.dataUrl);
-                const ext = parsed.mime === 'application/pdf' ? 'pdf' : (parsed.mime.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
-                const ref = chapStorage.ref(`chap-form-assets/${hash}.${ext}`);
-                try {
-                  const url = await withTimeout(ref.getDownloadURL(), 2000);
-                  nextDocs.push({ ...d, dataUrl: url });
-                } catch (_) {
-                  await withTimeout(ref.put(parsed.blob, { contentType: parsed.mime }), 3000);
-                  const url = await withTimeout(ref.getDownloadURL(), 2000);
-                  nextDocs.push({ ...d, dataUrl: url });
-                }
+              if (parsed && parsed.blob.size <= 3 * 1024 * 1024) {
+                const ref = chapStorage.ref(`chap-form-assets/${targetFileName}`);
+                await withTimeout(ref.put(parsed.blob, { contentType: parsed.mime }), 4000);
+                const url = await withTimeout(ref.getDownloadURL(), 2500);
+                nextDocs.push({ ...d, name: targetFileName, dataUrl: url });
                 changed = true;
               } else {
-                nextDocs.push({ name: d.name, type: d.type, dataUrl: '' });
+                nextDocs.push({ name: targetFileName, type: d.type, dataUrl: '' });
                 changed = true;
               }
             } else {
-              nextDocs.push(d);
+              nextDocs.push({ ...d, name: targetFileName });
             }
           }
           updated.documents = nextDocs;
@@ -2266,6 +2534,10 @@
 
         if (raw.theme && typeof raw.theme === 'object') {
           APP_STATE.theme = { ...APP_STATE.theme, ...raw.theme };
+        }
+
+        if (raw.settings && typeof raw.settings.gasWebhookUrl === 'string' && raw.settings.gasWebhookUrl.trim()) {
+          APP_STATE.gasWebhookUrl = raw.settings.gasWebhookUrl.trim();
         }
 
         writeLocalCacheOnly();
@@ -2399,8 +2671,10 @@
         const savedRegs = JSON.parse(localStorage.getItem(STORAGE_KEYS.REGISTRATIONS) || 'null');
         const savedLogs = JSON.parse(localStorage.getItem(STORAGE_KEYS.AUDIT_LOGS) || 'null');
         const savedTheme = JSON.parse(localStorage.getItem(STORAGE_KEYS.THEME) || 'null');
+        const savedWebhook = localStorage.getItem(STORAGE_KEYS.GAS_WEBHOOK) || '';
         const seed = getSeedData();
 
+        if (savedWebhook) APP_STATE.gasWebhookUrl = savedWebhook;
         if (savedTheme) APP_STATE.theme = { ...APP_STATE.theme, ...savedTheme };
         APP_STATE.departments = Array.isArray(savedDepts) ? savedDepts : seed.departments;
         APP_STATE.events = Array.isArray(savedEvents)
@@ -3015,12 +3289,15 @@
         setRegistrationSubmitBusy(true);
 
         const refCode = 'REG-' + Math.floor(100000 + Math.random() * 900000);
-        const safeDocs = (APP_STATE.uploadedDocs || []).map(d => ({
-          name: String(d.name || 'document'),
+        const { docFileNames } = buildApplicantDriveFileNames(fullName, refCode, APP_STATE.uploadedDocs);
+
+        const safeDocs = (APP_STATE.uploadedDocs || []).map((d, idx) => ({
+          name: docFileNames[idx] || String(d.name || 'document'),
           type: String(d.type || 'application/octet-stream'),
           dataUrl: String(d.dataUrl || '')
         }));
 
+        const nowFormatted = new Date().toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
         const newReg = {
           id: generateId('reg'),
           refCode,
@@ -3036,7 +3313,9 @@
           documents: safeDocs,
           status: 'pending',
           rejectReason: '',
-          submittedAt: new Date().toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' })
+          editCount: 0,
+          updatedAt: nowFormatted,
+          submittedAt: nowFormatted
         };
 
         APP_STATE.registrations.unshift(newReg);
@@ -3052,11 +3331,10 @@
             .catch((rtdbErr) => {
               console.error('RTDB write failed:', rtdbErr);
               setSyncBadge('error', 'ติดสิทธิ์ / ออฟไลน์');
-              if (APP_STATE.isAdminAuthenticated) {
-                showToast(`บันทึกในเครื่องแล้ว แต่ส่งขึ้น Firebase ไม่สำเร็จ: ${rtdbErr.code || rtdbErr.message || 'ตรวจสอบ Rules'}`, 'warning');
-              }
             });
         }
+
+        syncRegistrationToGoogleSheetAndDrive(newReg, 'UPSERT_REGISTRATION');
 
         resetRegistrationForm();
         setRegistrationSubmitBusy(false);
@@ -3206,7 +3484,7 @@
 
       canvas.toBlob(function (blob) {
         if (!blob) return;
-        triggerFileDownload(blob, `ใบยืนยันลงทะเบียน_${reg.refCode}.png`);
+        triggerFileDownload(blob, `ใบยืนยันลงทะเบียน_${sanitizeDriveFileName(reg.fullName)}_${reg.refCode}.png`);
       }, 'image/png');
     }
 
@@ -3219,7 +3497,7 @@
     }
 
     // =========================================================================
-    // STATUS CHECK & USER EDIT
+    // FULL REGISTRATION EDIT (ALL FIELDS + PHOTO + LICENSE DOCUMENTS)
     // =========================================================================
     function handleStatusSearch(event) {
       event.preventDefault();
@@ -3231,7 +3509,7 @@
       renderStatusSearchResults(query);
     }
 
-    function openUserEditRegistrationModal(regId) {
+    function openUserEditRegistrationModal(regId, isAdminMode = false) {
       const r = APP_STATE.registrations.find(item => item.id === regId);
       if (!r) return;
       const ev = APP_STATE.events.find(e => e.id === r.eventId);
@@ -3240,13 +3518,15 @@
         return;
       }
 
-      if (!canUserEditRegistration(ev)) {
+      if (!isAdminMode && !canUserEditRegistration(ev)) {
         showToast('ไม่สามารถแก้ไขข้อมูลได้ เนื่องจากเหลือเวลาน้อยกว่าหรือเท่ากับ 2 สัปดาห์ก่อนวันงาน', 'warning');
         return;
       }
 
       document.getElementById('edit-reg-id').value = r.id;
-      document.getElementById('edit-reg-subtitle').textContent = `รหัสอ้างอิง: ${r.refCode} • วันเริ่มงาน: ${formatThaiDate(ev.startDate)}`;
+      document.getElementById('edit-reg-is-admin').value = isAdminMode ? 'true' : 'false';
+      document.getElementById('edit-reg-subtitle').textContent =
+        `รหัสอ้างอิง: ${r.refCode} • ${isAdminMode ? 'โหมดผู้ดูแลระบบ (แก้ไขได้ทุกส่วน)' : 'วันเริ่มงาน: ' + formatThaiDate(ev.startDate)}`;
       document.getElementById('edit-reg-fullname').value = r.fullName || '';
       document.getElementById('edit-reg-department').value = r.department === '-' ? '' : (r.department || '');
       document.getElementById('edit-reg-phone').value = r.phone === '-' ? '' : (r.phone || '');
@@ -3263,7 +3543,7 @@
         const cleanVal = curVal === '-' ? '' : curVal;
         if (cf.type === 'textarea') {
           return `
-            <div>
+            <div class="sm:col-span-2">
               <label class="block font-bold text-slate-700 mb-1">${escapeHtml(cf.label)}</label>
               <textarea data-edit-cf-label="${escapeHtml(cf.label)}" rows="2"
                 class="w-full px-3 py-2 rounded-xl border border-slate-300 theme-focus">${escapeHtml(cleanVal)}</textarea>
@@ -3290,18 +3570,186 @@
           </div>`;
       }).join('');
 
+      // Load existing photo into Edit Modal
+      APP_STATE.editPhotoDataUrl = r.photoDataUrl || '';
+      if (APP_STATE.editPhotoDataUrl) {
+        setEditPhotoPreview(APP_STATE.editPhotoDataUrl, 'รูปภาพปัจจุบัน (คลิกถ่ายภาพใหม่หรืออัปโหลดเพื่อเปลี่ยน)');
+      } else {
+        clearEditSelectedPhoto();
+      }
+
+      // Load existing documents into Edit Modal
+      APP_STATE.editUploadedDocs = JSON.parse(JSON.stringify(r.documents || []));
+      renderEditUploadedDocsList();
+
       document.getElementById('modal-edit-registration').classList.remove('hidden');
+    }
+
+    function closeEditRegistrationModal() {
+      stopEditLiveCamera();
+      closeModal('modal-edit-registration');
+    }
+
+    async function openEditLiveCamera() {
+      const panel = document.getElementById('edit-live-camera-panel');
+      const video = document.getElementById('edit-camera-video');
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+        showToast('เบราว์เซอร์นี้ไม่รองรับการเปิดกล้องโดยตรง กรุณาใช้อัปโหลดรูปใหม่', 'warning');
+        return;
+      }
+      try {
+        stopEditLiveCamera();
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: APP_STATE.cameraFacingMode, width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false
+        });
+        APP_STATE.editCameraStream = stream;
+        video.srcObject = stream;
+        panel.classList.remove('hidden');
+      } catch (err) {
+        stopEditLiveCamera();
+        showToast('ไม่สามารถเปิดกล้องได้ กรุณาใช้อัปโหลดรูปใหม่', 'warning');
+      }
+    }
+
+    function stopEditLiveCamera() {
+      if (APP_STATE.editCameraStream) {
+        try { APP_STATE.editCameraStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+        APP_STATE.editCameraStream = null;
+      }
+      const video = document.getElementById('edit-camera-video');
+      if (video) video.srcObject = null;
+      const panel = document.getElementById('edit-live-camera-panel');
+      if (panel) panel.classList.add('hidden');
+    }
+
+    function captureEditLivePhoto() {
+      const video = document.getElementById('edit-camera-video');
+      if (!video || !video.videoWidth) {
+        showToast('กล้องยังไม่พร้อมถ่ายภาพ', 'warning');
+        return;
+      }
+      const compressed = compressImageToDataUrl(video, video.videoWidth, video.videoHeight, 480, 0.6);
+      setEditPhotoPreview(compressed, 'ถ่ายภาพใหม่เรียบร้อยแล้ว');
+      stopEditLiveCamera();
+    }
+
+    function handleEditPhotoFileUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const compressed = compressImageToDataUrl(img, img.width, img.height, 480, 0.6);
+          setEditPhotoPreview(compressed, `เลือกรูปใหม่: ${file.name}`);
+        };
+        img.onerror = function () {
+          showToast('ไม่สามารถอ่านไฟล์รูปภาพได้', 'error');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function setEditPhotoPreview(dataUrl, statusText) {
+      APP_STATE.editPhotoDataUrl = dataUrl;
+      document.getElementById('edit-photo-placeholder').classList.add('hidden');
+      const img = document.getElementById('edit-photo-preview');
+      img.src = dataUrl;
+      img.classList.remove('hidden');
+      document.getElementById('edit-photo-status').textContent = statusText;
+      document.getElementById('btn-edit-clear-photo').classList.remove('hidden');
+    }
+
+    function clearEditSelectedPhoto() {
+      APP_STATE.editPhotoDataUrl = '';
+      document.getElementById('edit-photo-placeholder').classList.remove('hidden');
+      const img = document.getElementById('edit-photo-preview');
+      img.src = '';
+      img.classList.add('hidden');
+      document.getElementById('edit-photo-status').textContent = 'ยังไม่มีรูปภาพประจำตัว (สามารถถ่ายภาพใหม่หรืออัปโหลดได้)';
+      document.getElementById('btn-edit-clear-photo').classList.add('hidden');
+      const input = document.getElementById('edit-reg-photo-input');
+      if (input) input.value = '';
+    }
+
+    function handleEditDocumentsUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+
+      files.forEach(file => {
+        if (file.size > 4 * 1024 * 1024) {
+          showToast(`ไฟล์ ${file.name} มีขนาดใหญ่เกิน 4MB`, 'warning');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          if (file.type && file.type.startsWith('image/')) {
+            const img = new Image();
+            img.onload = function () {
+              const compressed = compressImageToDataUrl(img, img.width, img.height, 800, 0.65);
+              APP_STATE.editUploadedDocs.push({
+                name: file.name,
+                type: 'image/jpeg',
+                dataUrl: compressed
+              });
+              renderEditUploadedDocsList();
+            };
+            img.src = e.target.result;
+          } else {
+            APP_STATE.editUploadedDocs.push({
+              name: file.name,
+              type: file.type || 'application/octet-stream',
+              dataUrl: e.target.result
+            });
+            renderEditUploadedDocsList();
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = '';
+    }
+
+    function removeEditUploadedDoc(index) {
+      APP_STATE.editUploadedDocs.splice(index, 1);
+      renderEditUploadedDocsList();
+    }
+
+    function renderEditUploadedDocsList() {
+      const container = document.getElementById('edit-reg-docs-list');
+      if (!container) return;
+      if (APP_STATE.editUploadedDocs.length === 0) {
+        container.innerHTML = `<p class="col-span-full text-xs text-slate-400 italic">ไม่มีเอกสารแนบ (คลิก "เพิ่ม / แทนที่เอกสาร" ด้านบนเพื่อแนบไฟล์)</p>`;
+        return;
+      }
+      container.innerHTML = APP_STATE.editUploadedDocs.map((doc, idx) => `
+        <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <i class="fa-solid ${String(doc.type || '').includes('pdf') ? 'fa-file-pdf text-rose-600' : 'fa-file-image text-emerald-600'} text-base shrink-0"></i>
+            <span class="text-xs font-semibold text-slate-700 truncate">${escapeHtml(doc.name)}</span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            ${doc.dataUrl ? `<a href="${escapeHtml(doc.dataUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded bg-slate-100 text-[11px] font-bold text-slate-700">ดู</a>` : ''}
+            <button type="button" onclick="removeEditUploadedDoc(${idx})" class="text-rose-500 hover:text-rose-700 p-1" title="ลบเอกสารนี้">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
     }
 
     function saveUserRegistrationEdit(event) {
       event.preventDefault();
       const regId = document.getElementById('edit-reg-id').value;
+      const isAdminMode = document.getElementById('edit-reg-is-admin').value === 'true';
       const r = APP_STATE.registrations.find(item => item.id === regId);
       if (!r) return;
       const ev = APP_STATE.events.find(e => e.id === r.eventId);
-      if (!ev || !canUserEditRegistration(ev)) {
+      if (!ev || (!isAdminMode && !canUserEditRegistration(ev))) {
         showToast('เกินกำหนดแก้ไขข้อมูลล่วงหน้า (ต้องไม่เกิน 2 สัปดาห์ก่อนวันงาน)', 'error');
-        closeModal('modal-edit-registration');
+        closeEditRegistrationModal();
         return;
       }
 
@@ -3324,6 +3772,15 @@
         nextCustomValues[sanitizeRtdbKey(lbl)] = val || '-';
       });
 
+      const { docFileNames } = buildApplicantDriveFileNames(fullName, r.refCode, APP_STATE.editUploadedDocs);
+      const updatedDocs = (APP_STATE.editUploadedDocs || []).map((d, idx) => ({
+        name: docFileNames[idx] || String(d.name || 'document'),
+        type: String(d.type || 'application/octet-stream'),
+        dataUrl: String(d.dataUrl || '')
+      }));
+
+      const nowFormatted = new Date().toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
+
       r.fullName = fullName;
       if (pos) {
         r.positionId = pos.id;
@@ -3333,6 +3790,10 @@
       r.phone = phone || '-';
       r.email = email || '-';
       r.customValues = nextCustomValues;
+      r.photoDataUrl = String(APP_STATE.editPhotoDataUrl || '');
+      r.documents = updatedDocs;
+      r.editCount = (Number(r.editCount) || 0) + 1;
+      r.updatedAt = nowFormatted;
 
       writeLocalCacheOnly();
       if (chapFirebaseReady && chapRtdb) {
@@ -3343,15 +3804,32 @@
           department: r.department,
           phone: r.phone,
           email: r.email,
-          customValues: r.customValues
+          customValues: r.customValues,
+          photoDataUrl: r.photoDataUrl,
+          documents: r.documents,
+          editCount: r.editCount,
+          updatedAt: r.updatedAt
+        }).then(() => {
+          setTimeout(() => uploadRegistrationAssetsInBackground(r), 200);
         }).catch((err) => console.warn('Update reg edit error:', err));
       }
 
-      logAudit('USER_EDIT_REGISTRATION', `ผู้สมัครแก้ไขข้อมูลรหัส ${r.refCode} (${r.fullName})`);
-      closeModal('modal-edit-registration');
+      syncRegistrationToGoogleSheetAndDrive(r, 'UPSERT_REGISTRATION');
+
+      logAudit(
+        isAdminMode ? 'ADMIN_EDIT_REGISTRATION' : 'USER_EDIT_REGISTRATION',
+        `แก้ไขข้อมูลทั้งหมด (ครั้งที่ ${r.editCount}) รหัส ${r.refCode} (${r.fullName})`
+      );
+      closeEditRegistrationModal();
+
+      if (APP_STATE.isAdminAuthenticated) {
+        renderAdminRegistrationsTable();
+      }
       const q = document.getElementById('status-search-input')?.value.trim() || r.refCode;
-      renderStatusSearchResults(q);
-      showToast('บันทึกการแก้ไขข้อมูลเรียบร้อยแล้ว', 'success');
+      if (!document.getElementById('view-status')?.classList.contains('hidden')) {
+        renderStatusSearchResults(q);
+      }
+      showToast('บันทึกการแก้ไขข้อมูล รูปภาพ และเอกสารทั้งหมดเรียบร้อยแล้ว', 'success');
     }
 
     function renderStatusSearchResults(query) {
@@ -3394,13 +3872,21 @@
               ${statusBadge}
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-slate-700">
-              <p><strong>ผู้สมัคร:</strong> ${escapeHtml(r.fullName)}</p>
-              <p><strong>ตำแหน่ง:</strong> ${escapeHtml(r.positionName)}</p>
-              <p><strong>แผนก / สังกัด:</strong> ${escapeHtml(r.department)}</p>
-              <p><strong>วันที่ยื่นสมัคร:</strong> ${escapeHtml(r.submittedAt)}</p>
-              ${ev ? `<p class="sm:col-span-2"><strong>กำหนดการ:</strong> ${escapeHtml(formatDateRange(ev.startDate, ev.endDate))} (${escapeHtml(ev.location)})</p>` : ''}
-              ${dept ? `<p class="sm:col-span-2 text-xs theme-text-secondary"><strong>ผู้ประสานงานหลัก:</strong> ${escapeHtml(dept.coordinator)} (${escapeHtml(dept.contact)})</p>` : ''}
+            <div class="flex flex-col sm:flex-row items-start gap-4">
+              ${r.photoDataUrl
+                ? `<img src="${escapeHtml(r.photoDataUrl)}" class="w-20 h-20 rounded-xl object-cover border border-slate-200 shrink-0" />`
+                : `<div class="w-20 h-20 rounded-xl bg-slate-100 text-slate-400 flex flex-col items-center justify-center shrink-0"><i class="fa-solid fa-user text-xl"></i><span class="text-[10px] mt-1">ไม่มีรูป</span></div>`
+              }
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm text-slate-700 flex-1">
+                <p><strong>ผู้สมัคร:</strong> ${escapeHtml(r.fullName)}</p>
+                <p><strong>ตำแหน่ง:</strong> ${escapeHtml(r.positionName)}</p>
+                <p><strong>แผนก / สังกัด:</strong> ${escapeHtml(r.department)}</p>
+                <p><strong>เอกสารแนบ:</strong> ${(r.documents || []).length} รายการ</p>
+                <p><strong>วันที่ยื่นสมัคร:</strong> ${escapeHtml(r.submittedAt)}</p>
+                ${r.editCount > 0 ? `<p class="text-sky-700"><strong>แก้ไขล่าสุด:</strong> ${escapeHtml(r.updatedAt)} (ครั้งที่ ${r.editCount})</p>` : ''}
+                ${ev ? `<p class="sm:col-span-2"><strong>กำหนดการ:</strong> ${escapeHtml(formatDateRange(ev.startDate, ev.endDate))} (${escapeHtml(ev.location)})</p>` : ''}
+                ${dept ? `<p class="sm:col-span-2 text-xs theme-text-secondary"><strong>ผู้ประสานงานหลัก:</strong> ${escapeHtml(dept.coordinator)} (${escapeHtml(dept.contact)})</p>` : ''}
+              </div>
             </div>
 
             ${customEntries.length > 0 ? `
@@ -3416,14 +3902,14 @@
 
             <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
               <span class="text-[11px] ${allowEdit ? 'text-emerald-700 font-semibold' : 'text-slate-400'}">
-                ${allowEdit ? 'แก้ไขข้อมูลได้ (ล่วงหน้าเกิน 2 สัปดาห์ก่อนวันงาน)' : 'ปิดการแก้ไขข้อมูลแล้ว (ภายใน 2 สัปดาห์ก่อนวันงาน)'}
+                ${allowEdit ? 'แก้ไขข้อมูล รูปภาพ และใบอนุญาตได้ (ล่วงหน้าเกิน 2 สัปดาห์ก่อนวันงาน)' : 'ปิดการแก้ไขข้อมูลด้วยตนเองแล้ว (ภายใน 2 สัปดาห์ก่อนวันงาน)'}
               </span>
               <div class="flex items-center gap-2 flex-wrap">
                 ${allowEdit ? `
-                  <button type="button" onclick="openUserEditRegistrationModal('${escapeHtml(r.id)}')"
+                  <button type="button" onclick="openUserEditRegistrationModal('${escapeHtml(r.id)}', false)"
                     class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold flex items-center gap-1.5">
                     <i class="fa-solid fa-pen-to-square"></i>
-                    <span>แก้ไขข้อมูล</span>
+                    <span>แก้ไขข้อมูล / รูป / เอกสาร</span>
                   </button>
                 ` : ''}
                 <button type="button" onclick="downloadReceiptById('${escapeHtml(r.id)}')"
@@ -3635,10 +4121,16 @@
             </td>
             <td class="py-3 px-4">${statusHtml}</td>
             <td class="py-3 px-4 text-right">
-              <button type="button" onclick="openReviewRegistrationModal('${escapeHtml(r.id)}')"
-                class="px-3 py-1.5 rounded-xl theme-btn-primary text-xs font-bold shadow-sm">
-                <i class="fa-solid fa-magnifying-glass mr-1"></i> ตรวจสอบ
-              </button>
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick="openUserEditRegistrationModal('${escapeHtml(r.id)}', true)"
+                  class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold" title="แก้ไขข้อมูล รูปภาพ และใบอนุญาต">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+                <button type="button" onclick="openReviewRegistrationModal('${escapeHtml(r.id)}')"
+                  class="px-3 py-1.5 rounded-xl theme-btn-primary text-xs font-bold shadow-sm">
+                  <i class="fa-solid fa-magnifying-glass mr-1"></i> ตรวจสอบ
+                </button>
+              </div>
             </td>
           </tr>`;
       }).join('');
@@ -3664,7 +4156,7 @@
         ? r.documents.map((d) => `
           <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2 bg-white">
             <div class="flex items-center gap-2 min-w-0">
-              <i class="fa-solid ${d.type.includes('pdf') ? 'fa-file-pdf text-rose-600' : 'fa-image text-emerald-600'} text-lg"></i>
+              <i class="fa-solid ${String(d.type || '').includes('pdf') ? 'fa-file-pdf text-rose-600' : 'fa-image text-emerald-600'} text-lg"></i>
               <span class="text-xs font-semibold truncate">${escapeHtml(d.name)}</span>
             </div>
             ${d.dataUrl
@@ -3686,6 +4178,7 @@
             <p><strong>ตำแหน่งที่สมัคร:</strong> <span class="theme-text-primary font-bold">${escapeHtml(r.positionName)}</span></p>
             <p><strong>แผนก / สังกัด:</strong> ${escapeHtml(r.department)}</p>
             <p><strong>เบอร์โทร:</strong> ${escapeHtml(maskPhone(r.phone))} | <strong>อีเมล:</strong> ${escapeHtml(maskEmail(r.email))}</p>
+            ${r.photoDriveUrl ? `<p><a href="${escapeHtml(r.photoDriveUrl)}" target="_blank" rel="noopener noreferrer" class="text-sky-700 underline text-xs font-bold"><i class="fa-brands fa-google-drive mr-1"></i>เปิดไฟล์รูปถ่ายใน Google Drive</a></p>` : ''}
           </div>
         </div>
 
@@ -3702,10 +4195,16 @@
       `;
 
       document.getElementById('review-reg-footer').innerHTML = `
-        <button type="button" onclick="deleteRegistrationPdpa('${escapeHtml(r.id)}')"
-          class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold">
-          <i class="fa-solid fa-trash-can mr-1"></i> ลบข้อมูล (PDPA Erasure)
-        </button>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" onclick="deleteRegistrationPdpa('${escapeHtml(r.id)}')"
+            class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold">
+            <i class="fa-solid fa-trash-can mr-1"></i> ลบข้อมูล (PDPA)
+          </button>
+          <button type="button" onclick="closeModal('modal-review-reg'); openUserEditRegistrationModal('${escapeHtml(r.id)}', true);"
+            class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold">
+            <i class="fa-solid fa-pen-to-square mr-1"></i> แก้ไขข้อมูล / รูป / เอกสาร
+          </button>
+        </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="openRejectNotifyModal('${escapeHtml(r.id)}')"
             class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
@@ -3737,10 +4236,16 @@
       }
       r.status = 'approved';
       r.rejectReason = '';
+      r.updatedAt = new Date().toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
       writeLocalCacheOnly();
       if (chapFirebaseReady && chapRtdb) {
-        chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${r.id}`).update({ status: 'approved', rejectReason: '' }).catch(() => {});
+        chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${r.id}`).update({
+          status: 'approved',
+          rejectReason: '',
+          updatedAt: r.updatedAt
+        }).catch(() => {});
       }
+      syncRegistrationToGoogleSheetAndDrive(r, 'UPSERT_REGISTRATION');
       logAudit('APPROVE_REGISTRATION', `อนุมัติผู้ลงทะเบียน ${r.refCode} (${r.fullName})`);
       closeModal('modal-review-reg');
       renderAdminRegistrationsTable();
@@ -3868,10 +4373,16 @@
       if (!r) return;
       r.status = 'rejected';
       r.rejectReason = reason;
+      r.updatedAt = new Date().toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
       writeLocalCacheOnly();
       if (chapFirebaseReady && chapRtdb) {
-        chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${r.id}`).update({ status: 'rejected', rejectReason: reason }).catch(() => {});
+        chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${r.id}`).update({
+          status: 'rejected',
+          rejectReason: reason,
+          updatedAt: r.updatedAt
+        }).catch(() => {});
       }
+      syncRegistrationToGoogleSheetAndDrive(r, 'UPSERT_REGISTRATION');
       logAudit('REJECT_REGISTRATION', `ไม่อนุมัติผู้ลงทะเบียน ${r.refCode} เหตุผล: ${reason}`);
       closeModal('modal-reject-notify');
       renderAdminRegistrationsTable();
@@ -3893,9 +4404,9 @@
           await chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${removed.id}`).remove();
         } catch (err) {
           console.error('RTDB delete registration error:', err);
-          showToast('ลบในเครื่องแล้ว แต่ลบบน Firebase ไม่สำเร็จ กรุณาตรวจ Rules', 'warning');
         }
       }
+      syncRegistrationToGoogleSheetAndDrive(removed, 'DELETE_REGISTRATION');
       logAudit('PDPA_RIGHT_TO_ERASURE', `ลบทำลายข้อมูลส่วนบุคคลของผู้สมัคร ${removed.refCode} (${removed.fullName})`);
       showToast('ลบข้อมูลส่วนบุคคลออกจากระบบเรียบร้อยแล้ว', 'success');
     }
@@ -4065,7 +4576,6 @@
       `).join('');
     }
 
-    // Unified & Dom-Safe Position Editor Functions
     function collectPositionsFromEditor() {
       const container = document.getElementById('event-positions-editor-list');
       if (!container) {
@@ -4313,7 +4823,6 @@
           await chapRtdb.ref(`${RTDB_ROOT_PATH}/events/${removed.id}`).remove();
         } catch (err) {
           console.error('RTDB delete event error:', err);
-          showToast('ลบในเครื่องแล้ว แต่ลบกิจกรรมบน Firebase ไม่สำเร็จ กรุณาตรวจ Rules', 'warning');
         }
       }
       logAudit('DELETE_EVENT', `ลบกิจกรรม "${removed.title}"`);
@@ -4977,6 +5486,7 @@
         if (chapFirebaseReady && chapRtdb) {
           try { await chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${origId}`).remove(); } catch (_) {}
         }
+        syncRegistrationToGoogleSheetAndDrive(target, 'DELETE_REGISTRATION');
         logAudit('PDPA_HARD_DELETE', `ลบรายการผู้ลงทะเบียนถาวร รหัส ${origRef} (${origName}) เหตุผล: ${reason}`);
       } else {
         anonymizeRegistrationRecord(target);
@@ -4984,6 +5494,7 @@
         if (chapFirebaseReady && chapRtdb) {
           chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${origId}`).set(target).catch(() => {});
         }
+        syncRegistrationToGoogleSheetAndDrive(target, 'UPSERT_REGISTRATION');
         logAudit('PDPA_ANONYMIZE_DATA', `ทำลายข้อมูลระบุตัวตน (Anonymize) รหัส ${origRef} (${origName}) คงสถิติยอดรวมไว้ เหตุผล: ${reason}`);
       }
 
@@ -5015,6 +5526,7 @@
         if (chapFirebaseReady && chapRtdb) {
           for (const item of targetRegs) {
             try { await chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${item.id}`).remove(); } catch (_) {}
+            syncRegistrationToGoogleSheetAndDrive(item, 'DELETE_REGISTRATION');
           }
         }
         logAudit('PDPA_BULK_HARD_DELETE', `ลบข้อมูลผู้ลงทะเบียนทั้งกิจกรรม "${ev ? ev.title : evId}" ถาวร จำนวน ${targetRegs.length} รายการ (เหตุผล: ${reason})`);
@@ -5024,6 +5536,7 @@
           if (chapFirebaseReady && chapRtdb) {
             chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${r.id}`).set(r).catch(() => {});
           }
+          syncRegistrationToGoogleSheetAndDrive(r, 'UPSERT_REGISTRATION');
         });
         writeLocalCacheOnly();
         logAudit('PDPA_BULK_ANONYMIZE', `ทำลายข้อมูลระบุตัวตนทั้งกิจกรรม "${ev ? ev.title : evId}" จำนวน ${targetRegs.length} รายการ โดยคงสถิติยอดรวมไว้ (เหตุผล: ${reason})`);
@@ -5121,6 +5634,7 @@
 
     window.addEventListener('beforeunload', () => {
       stopLiveCamera();
+      stopEditLiveCamera();
       if (chapFirebaseReady && chapRtdb) {
         try { chapRtdb.ref(RTDB_ROOT_PATH).off(); } catch (_) {}
       }
