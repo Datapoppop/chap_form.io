@@ -622,7 +622,7 @@
             </div>
             <div>
               <h2 class="font-heading text-lg font-bold text-slate-900">แผงควบคุมผู้ดูแลระบบ (Admin Console)</h2>
-              <p class="text-xs text-slate-500">จัดการผู้ลงทะเบียน เชื่อมต่อ Google Sheet / Drive และออกรายงานสรุป PDF / Excel / Word</p>
+              <p class="text-xs text-slate-500">จัดการผู้ลงทะเบียน เชื่อมต่อ Google Sheet / Drive ดาวน์โหลดรูปภาพ และออกรายงานสรุป PDF / Excel / Word</p>
             </div>
           </div>
 
@@ -1659,9 +1659,17 @@
         </div>
 
         <div class="space-y-1.5">
-          <label class="block font-bold text-slate-800">Google Apps Script Web App URL (สำหรับซิงค์อัตโนมัติ):</label>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <label class="block font-bold text-slate-800">Google Apps Script Web App URL (สำหรับซิงค์อัตโนมัติ):</label>
+            <button type="button" onclick="checkGoogleDriveConnection()"
+              class="px-3 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold flex items-center gap-1.5">
+              <i class="fa-solid fa-stethoscope"></i>
+              <span>เช็กการเชื่อมต่อ Drive / Web App</span>
+            </button>
+          </div>
           <input type="url" id="gas-webhook-url-input" placeholder="https://script.google.com/macros/s/.../exec"
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono theme-focus" />
+          <div id="drive-connection-status-box" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700"></div>
           <p class="text-[11px] text-slate-500">
             ระบบจะส่งข้อมูลการลงทะเบียนใหม่ การแก้ไขข้อมูล/รูปภาพ/ใบอนุญาต และสถานะอนุมัติไปยัง Google Sheet และอัปโหลดไฟล์เข้าโฟลเดอร์ Drive โดยตั้งชื่อเป็น <strong>ชื่อ-นามสกุล_รูปถ่าย_รหัส.jpg</strong> และ <strong>ชื่อ-นามสกุล_เอกสาร_รหัส.pdf</strong>
           </p>
@@ -1833,9 +1841,8 @@
     };
 
     const RTDB_ROOT_PATH = 'bcc_chaplain_registration_v3';
-    const DATA_VERSION = '2026-12-01-v14-full-edit-drive-sheet-sync';
+    const DATA_VERSION = '2026-12-01-v15-admin-photo-download-drive-check';
 
-    // Target Google Sheet & Google Drive Folder Configuration
     const GOOGLE_INTEGRATION = {
       SPREADSHEET_ID: '1-14X1ZNolOtB3UXvN2qTXsWD1d88FeVrP1j6igGNoOE',
       SPREADSHEET_URL: 'https://docs.google.com/spreadsheets/d/1-14X1ZNolOtB3UXvN2qTXsWD1d88FeVrP1j6igGNoOE/edit?usp=sharing',
@@ -1889,7 +1896,7 @@
       departments: [],
       registrations: [],
       auditLogs: [],
-      gasWebhookUrl: '',
+      gasWebhookUrl: GOOGLE_INTEGRATION.DEFAULT_GAS_WEBHOOK_URL,
       theme: {
         primary: '#0f4c3a',
         secondary: '#0e7490',
@@ -2162,6 +2169,83 @@
     }
 
     // =========================================================================
+    // ADMIN PHOTO DOWNLOAD & GOOGLE DRIVE CONNECTION CHECK
+    // =========================================================================
+    function downloadApplicantPhotoById(regId) {
+      const r = APP_STATE.registrations.find(item => item.id === regId);
+      if (!r || !r.photoDataUrl) {
+        showToast('ไม่พบรูปภาพประจำตัวของผู้สมัครรายนี้', 'warning');
+        return;
+      }
+      const { photoFileName } = buildApplicantDriveFileNames(r.fullName, r.refCode, []);
+      if (/^data:image\//i.test(r.photoDataUrl)) {
+        const parsed = dataUrlToBlob(r.photoDataUrl, 'image/jpeg');
+        if (parsed && parsed.blob) {
+          triggerFileDownload(parsed.blob, photoFileName);
+          logAudit('ADMIN_DOWNLOAD_PHOTO', `ดาวน์โหลดรูปภาพผู้สมัคร ${r.fullName} (${r.refCode})`);
+          showToast(`ดาวน์โหลดรูปภาพ ${photoFileName} เรียบร้อยแล้ว`, 'success');
+          return;
+        }
+      }
+      const a = document.createElement('a');
+      a.href = r.photoDataUrl;
+      a.download = photoFileName;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => a.remove(), 250);
+      logAudit('ADMIN_DOWNLOAD_PHOTO', `เปิด/ดาวน์โหลดรูปภาพผู้สมัคร ${r.fullName} (${r.refCode})`);
+      showToast(`กำลังเปิด/ดาวน์โหลดรูปภาพ ${photoFileName}`, 'success');
+    }
+
+    async function checkGoogleDriveConnection() {
+      const statusBox = document.getElementById('drive-connection-status-box');
+      const url = (document.getElementById('gas-webhook-url-input')?.value || getActiveGasWebhookUrl() || '').trim();
+      if (!statusBox) return;
+
+      statusBox.classList.remove('hidden');
+      if (!url) {
+        statusBox.className = 'p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800';
+        statusBox.innerHTML = '<i class="fa-solid fa-circle-xmark mr-1"></i> ยังไม่ได้ระบุ Google Apps Script Web App URL';
+        return;
+      }
+
+      statusBox.className = 'p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-800';
+      statusBox.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> กำลังตรวจสอบการเชื่อมต่อกับ Google Apps Script และ Google Drive...';
+
+      try {
+        const res = await fetch(url, { method: 'GET' });
+        const text = await res.text();
+        let parsed = null;
+        try { parsed = JSON.parse(text); } catch (_) {}
+
+        if (res.ok && parsed && parsed.ok) {
+          statusBox.className = 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 space-y-1';
+          statusBox.innerHTML = `
+            <p class="font-bold"><i class="fa-solid fa-circle-check mr-1"></i> เชื่อมต่อ Web App สำเร็จ (${escapeHtml(parsed.service || 'Active')})</p>
+            <p>โฟลเดอร์ปลายทาง: <strong>หน่วยบริการชุมชนและสังคม</strong> • ชีต: <strong>ฐานข้อมูลระบบลงทะเบียน ฝ่ายศาสนกิจ โรงพยาบาลกรุงเพคริสเตียน</strong></p>
+          `;
+          showToast('เชื่อมต่อ Google Drive & Sheet สำเร็จ', 'success');
+        } else {
+          statusBox.className = 'p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1';
+          statusBox.innerHTML = `
+            <p class="font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i> ตอบกลับไม่เป็นไปตามคาด (${res.status})</p>
+            <p>กรุณาตรวจว่าใน Apps Script ตั้งค่า Deploy เป็น <strong>Execute as: Me</strong> และ <strong>Who has access: Anyone</strong> แล้วหรือไม่</p>
+          `;
+          showToast('ตรวจพบจุดควรตรวจสอบที่การ Deploy Web App', 'warning');
+        }
+      } catch (err) {
+        statusBox.className = 'p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 space-y-1';
+        statusBox.innerHTML = `
+          <p class="font-bold"><i class="fa-solid fa-circle-xmark mr-1"></i> ไม่สามารถเชื่อมต่อ Web App ได้</p>
+          <p>${escapeHtml(err && err.message ? err.message : String(err))}</p>
+        `;
+        showToast('เชื่อมต่อ Google Drive ไม่สำเร็จ', 'error');
+      }
+    }
+
+    // =========================================================================
     // GOOGLE SHEET & DRIVE SYNC BRIDGE (WITH NAME-BASED FILE NAMING)
     // =========================================================================
     function getActiveGasWebhookUrl() {
@@ -2230,6 +2314,7 @@
             reg.docDriveUrls = data.docDriveUrls;
             updatedLinks = true;
           }
+          writeLocalCacheOnly();
           if (updatedLinks && chapFirebaseReady && chapRtdb) {
             chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${reg.id}`).update({
               photoDriveUrl: reg.photoDriveUrl || '',
@@ -2674,7 +2759,7 @@
         const savedWebhook = localStorage.getItem(STORAGE_KEYS.GAS_WEBHOOK) || '';
         const seed = getSeedData();
 
-        if (savedWebhook) APP_STATE.gasWebhookUrl = savedWebhook;
+        APP_STATE.gasWebhookUrl = savedWebhook || GOOGLE_INTEGRATION.DEFAULT_GAS_WEBHOOK_URL;
         if (savedTheme) APP_STATE.theme = { ...APP_STATE.theme, ...savedTheme };
         APP_STATE.departments = Array.isArray(savedDepts) ? savedDepts : seed.departments;
         APP_STATE.events = Array.isArray(savedEvents)
@@ -3426,7 +3511,7 @@
       drawRoundedRect(ctx, W - 290, 274, 190, 44, 22);
       ctx.fill();
       ctx.fillStyle = reg.status === 'approved' ? '#166534' : '#92400e';
-      ctx.font = 'bold 18px Prompt, sans-serif';
+      ctx.font = 'bold 18px Prompt, Sarabun, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(statusText, W - 195, 302);
       ctx.textAlign = 'left';
@@ -3570,7 +3655,6 @@
           </div>`;
       }).join('');
 
-      // Load existing photo into Edit Modal
       APP_STATE.editPhotoDataUrl = r.photoDataUrl || '';
       if (APP_STATE.editPhotoDataUrl) {
         setEditPhotoPreview(APP_STATE.editPhotoDataUrl, 'รูปภาพปัจจุบัน (คลิกถ่ายภาพใหม่หรืออัปโหลดเพื่อเปลี่ยน)');
@@ -3578,7 +3662,6 @@
         clearEditSelectedPhoto();
       }
 
-      // Load existing documents into Edit Modal
       APP_STATE.editUploadedDocs = JSON.parse(JSON.stringify(r.documents || []));
       renderEditUploadedDocsList();
 
@@ -4122,6 +4205,12 @@
             <td class="py-3 px-4">${statusHtml}</td>
             <td class="py-3 px-4 text-right">
               <div class="inline-flex items-center gap-1.5">
+                ${r.photoDataUrl ? `
+                  <button type="button" onclick="downloadApplicantPhotoById('${escapeHtml(r.id)}')"
+                    class="px-2.5 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-bold" title="ดาวน์โหลดรูปภาพผู้สมัคร">
+                    <i class="fa-solid fa-download"></i>
+                  </button>
+                ` : ''}
                 <button type="button" onclick="openUserEditRegistrationModal('${escapeHtml(r.id)}', true)"
                   class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold" title="แก้ไขข้อมูล รูปภาพ และใบอนุญาต">
                   <i class="fa-solid fa-pen-to-square"></i>
@@ -4178,7 +4267,16 @@
             <p><strong>ตำแหน่งที่สมัคร:</strong> <span class="theme-text-primary font-bold">${escapeHtml(r.positionName)}</span></p>
             <p><strong>แผนก / สังกัด:</strong> ${escapeHtml(r.department)}</p>
             <p><strong>เบอร์โทร:</strong> ${escapeHtml(maskPhone(r.phone))} | <strong>อีเมล:</strong> ${escapeHtml(maskEmail(r.email))}</p>
-            ${r.photoDriveUrl ? `<p><a href="${escapeHtml(r.photoDriveUrl)}" target="_blank" rel="noopener noreferrer" class="text-sky-700 underline text-xs font-bold"><i class="fa-brands fa-google-drive mr-1"></i>เปิดไฟล์รูปถ่ายใน Google Drive</a></p>` : ''}
+            <div class="pt-1.5 flex items-center gap-2 flex-wrap">
+              ${r.photoDataUrl ? `
+                <button type="button" onclick="downloadApplicantPhotoById('${escapeHtml(r.id)}')"
+                  class="px-3 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold inline-flex items-center gap-1.5">
+                  <i class="fa-solid fa-download"></i>
+                  <span>ดาวน์โหลดรูปถ่ายผู้สมัคร</span>
+                </button>
+              ` : ''}
+              ${r.photoDriveUrl ? `<a href="${escapeHtml(r.photoDriveUrl)}" target="_blank" rel="noopener noreferrer" class="text-sky-700 underline text-xs font-bold"><i class="fa-brands fa-google-drive mr-1"></i>เปิดไฟล์รูปถ่ายใน Google Drive</a>` : ''}
+            </div>
           </div>
         </div>
 
