@@ -1841,7 +1841,7 @@
     };
 
     const RTDB_ROOT_PATH = 'bcc_chaplain_registration_v3';
-    const DATA_VERSION = '2026-12-01-v15-admin-photo-download-drive-check';
+    const DATA_VERSION = '2026-12-01-v16-regclose-immediate-sync-photo-btn';
 
     const GOOGLE_INTEGRATION = {
       SPREADSHEET_ID: '1-14X1ZNolOtB3UXvN2qTXsWD1d88FeVrP1j6igGNoOE',
@@ -2171,15 +2171,25 @@
     // =========================================================================
     // ADMIN PHOTO DOWNLOAD & GOOGLE DRIVE CONNECTION CHECK
     // =========================================================================
+    function getApplicantPhotoSource(reg) {
+      if (!reg) return '';
+      if (reg.photoDataUrl && String(reg.photoDataUrl).trim()) return String(reg.photoDataUrl).trim();
+      if (reg.photoDriveUrl && String(reg.photoDriveUrl).trim()) return String(reg.photoDriveUrl).trim();
+      return '';
+    }
+
     function downloadApplicantPhotoById(regId) {
       const r = APP_STATE.registrations.find(item => item.id === regId);
-      if (!r || !r.photoDataUrl) {
-        showToast('ไม่พบรูปภาพประจำตัวของผู้สมัครรายนี้', 'warning');
+      const photoSrc = getApplicantPhotoSource(r);
+      if (!r || !photoSrc) {
+        showToast('ผู้สมัครรายนี้ยังไม่มีรูปภาพประจำตัวในระบบ', 'warning');
         return;
       }
+
       const { photoFileName } = buildApplicantDriveFileNames(r.fullName, r.refCode, []);
-      if (/^data:image\//i.test(r.photoDataUrl)) {
-        const parsed = dataUrlToBlob(r.photoDataUrl, 'image/jpeg');
+
+      if (/^data:image\//i.test(photoSrc)) {
+        const parsed = dataUrlToBlob(photoSrc, 'image/jpeg');
         if (parsed && parsed.blob) {
           triggerFileDownload(parsed.blob, photoFileName);
           logAudit('ADMIN_DOWNLOAD_PHOTO', `ดาวน์โหลดรูปภาพผู้สมัคร ${r.fullName} (${r.refCode})`);
@@ -2187,16 +2197,23 @@
           return;
         }
       }
+
+      const driveMatch = photoSrc.match(/\/file\/d\/([^\/?#]+)/i) || photoSrc.match(/[?&]id=([^&#]+)/i);
+      const downloadUrl = driveMatch
+        ? `https://drive.google.com/uc?export=download&id=${driveMatch[1]}`
+        : photoSrc;
+
       const a = document.createElement('a');
-      a.href = r.photoDataUrl;
+      a.href = downloadUrl;
       a.download = photoFileName;
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
       document.body.appendChild(a);
       a.click();
       setTimeout(() => a.remove(), 250);
-      logAudit('ADMIN_DOWNLOAD_PHOTO', `เปิด/ดาวน์โหลดรูปภาพผู้สมัคร ${r.fullName} (${r.refCode})`);
-      showToast(`กำลังเปิด/ดาวน์โหลดรูปภาพ ${photoFileName}`, 'success');
+
+      logAudit('ADMIN_DOWNLOAD_PHOTO', `ดาวน์โหลดรูปภาพผู้สมัคร ${r.fullName} (${r.refCode})`);
+      showToast(`กำลังดาวน์โหลดรูปภาพ ${photoFileName}`, 'success');
     }
 
     async function checkGoogleDriveConnection() {
@@ -3511,7 +3528,7 @@
       drawRoundedRect(ctx, W - 290, 274, 190, 44, 22);
       ctx.fill();
       ctx.fillStyle = reg.status === 'approved' ? '#166534' : '#92400e';
-      ctx.font = 'bold 18px Prompt, Sarabun, sans-serif';
+      ctx.font = 'bold 18px Prompt, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(statusText, W - 195, 302);
       ctx.textAlign = 'left';
@@ -3655,7 +3672,7 @@
           </div>`;
       }).join('');
 
-      APP_STATE.editPhotoDataUrl = r.photoDataUrl || '';
+      APP_STATE.editPhotoDataUrl = getApplicantPhotoSource(r);
       if (APP_STATE.editPhotoDataUrl) {
         setEditPhotoPreview(APP_STATE.editPhotoDataUrl, 'รูปภาพปัจจุบัน (คลิกถ่ายภาพใหม่หรืออัปโหลดเพื่อเปลี่ยน)');
       } else {
@@ -3874,6 +3891,7 @@
       r.email = email || '-';
       r.customValues = nextCustomValues;
       r.photoDataUrl = String(APP_STATE.editPhotoDataUrl || '');
+      if (!r.photoDataUrl) r.photoDriveUrl = '';
       r.documents = updatedDocs;
       r.editCount = (Number(r.editCount) || 0) + 1;
       r.updatedAt = nowFormatted;
@@ -3889,6 +3907,7 @@
           email: r.email,
           customValues: r.customValues,
           photoDataUrl: r.photoDataUrl,
+          photoDriveUrl: r.photoDriveUrl || '',
           documents: r.documents,
           editCount: r.editCount,
           updatedAt: r.updatedAt
@@ -3936,6 +3955,7 @@
         const ev = APP_STATE.events.find(e => e.id === r.eventId);
         const dept = ev ? getDepartmentById(ev.departmentId) : null;
         const allowEdit = ev ? canUserEditRegistration(ev) : false;
+        const photoSrc = getApplicantPhotoSource(r);
         const statusBadge = r.status === 'approved'
           ? '<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">อนุมัติแล้ว (Accepted)</span>'
           : r.status === 'rejected'
@@ -3956,8 +3976,8 @@
             </div>
 
             <div class="flex flex-col sm:flex-row items-start gap-4">
-              ${r.photoDataUrl
-                ? `<img src="${escapeHtml(r.photoDataUrl)}" class="w-20 h-20 rounded-xl object-cover border border-slate-200 shrink-0" />`
+              ${photoSrc
+                ? `<img src="${escapeHtml(photoSrc)}" class="w-20 h-20 rounded-xl object-cover border border-slate-200 shrink-0" />`
                 : `<div class="w-20 h-20 rounded-xl bg-slate-100 text-slate-400 flex flex-col items-center justify-center shrink-0"><i class="fa-solid fa-user text-xl"></i><span class="text-[10px] mt-1">ไม่มีรูป</span></div>`
               }
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm text-slate-700 flex-1">
@@ -4169,6 +4189,7 @@
       tbody.innerHTML = filtered.map(r => {
         const ev = APP_STATE.events.find(e => e.id === r.eventId);
         const docCount = (r.documents || []).length;
+        const photoSrc = getApplicantPhotoSource(r);
         const statusHtml = r.status === 'approved'
           ? '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">อนุมัติแล้ว</span>'
           : r.status === 'rejected'
@@ -4179,8 +4200,8 @@
           <tr class="hover:bg-slate-50/80 transition-colors">
             <td class="py-3 px-4">
               <div class="flex items-center gap-2.5">
-                ${r.photoDataUrl
-                  ? `<img src="${escapeHtml(r.photoDataUrl)}" class="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0" />`
+                ${photoSrc
+                  ? `<img src="${escapeHtml(photoSrc)}" class="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0" />`
                   : `<div class="w-9 h-9 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center shrink-0"><i class="fa-solid fa-user"></i></div>`
                 }
                 <div>
@@ -4204,11 +4225,12 @@
             </td>
             <td class="py-3 px-4">${statusHtml}</td>
             <td class="py-3 px-4 text-right">
-              <div class="inline-flex items-center gap-1.5">
-                ${r.photoDataUrl ? `
+              <div class="inline-flex items-center gap-1.5 flex-wrap justify-end">
+                ${photoSrc ? `
                   <button type="button" onclick="downloadApplicantPhotoById('${escapeHtml(r.id)}')"
-                    class="px-2.5 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-bold" title="ดาวน์โหลดรูปภาพผู้สมัคร">
+                    class="px-2.5 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-bold inline-flex items-center gap-1" title="ดาวน์โหลดรูปภาพผู้สมัคร">
                     <i class="fa-solid fa-download"></i>
+                    <span>โหลดรูป</span>
                   </button>
                 ` : ''}
                 <button type="button" onclick="openUserEditRegistrationModal('${escapeHtml(r.id)}', true)"
@@ -4229,6 +4251,7 @@
       const r = APP_STATE.registrations.find(item => item.id === regId);
       if (!r) return;
       const ev = APP_STATE.events.find(e => e.id === r.eventId);
+      const photoSrc = getApplicantPhotoSource(r);
 
       logAudit('VIEW_REGISTRATION_DETAIL', `เปิดตรวจสอบเอกสารผู้สมัคร ${r.refCode} (${r.fullName})`);
       document.getElementById('review-reg-ref').textContent = `รหัสอ้างอิง: ${r.refCode} • ยื่นสมัครเมื่อ ${r.submittedAt}`;
@@ -4257,8 +4280,8 @@
 
       document.getElementById('review-reg-body').innerHTML = `
         <div class="flex flex-col sm:flex-row items-start gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
-          ${r.photoDataUrl
-            ? `<img src="${escapeHtml(r.photoDataUrl)}" class="w-24 h-24 rounded-xl object-cover border-2 border-emerald-600 shrink-0" />`
+          ${photoSrc
+            ? `<img src="${escapeHtml(photoSrc)}" class="w-24 h-24 rounded-xl object-cover border-2 border-emerald-600 shrink-0" />`
             : `<div class="w-24 h-24 rounded-xl bg-white border border-slate-300 flex flex-col items-center justify-center text-slate-400 shrink-0"><i class="fa-solid fa-user text-2xl"></i><span class="text-[10px] mt-1">ไม่มีรูปถ่าย</span></div>`
           }
           <div class="space-y-1 text-xs sm:text-sm flex-1">
@@ -4268,7 +4291,7 @@
             <p><strong>แผนก / สังกัด:</strong> ${escapeHtml(r.department)}</p>
             <p><strong>เบอร์โทร:</strong> ${escapeHtml(maskPhone(r.phone))} | <strong>อีเมล:</strong> ${escapeHtml(maskEmail(r.email))}</p>
             <div class="pt-1.5 flex items-center gap-2 flex-wrap">
-              ${r.photoDataUrl ? `
+              ${photoSrc ? `
                 <button type="button" onclick="downloadApplicantPhotoById('${escapeHtml(r.id)}')"
                   class="px-3 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold inline-flex items-center gap-1.5">
                   <i class="fa-solid fa-download"></i>
@@ -4510,7 +4533,7 @@
     }
 
     // =========================================================================
-    // ADMIN TAB 2: EVENTS, POSITIONS (FIXED) & CUSTOM FIELDS
+    // ADMIN TAB 2: EVENTS, POSITIONS & CUSTOM FIELDS (IMMEDIATE RTDB SAVE)
     // =========================================================================
     function initEventEditorDefaults() {
       populateEventDepartmentDropdown();
@@ -4782,9 +4805,9 @@
       `).join('');
     }
 
-    function handleSaveEvent(event) {
+    async function handleSaveEvent(event) {
       event.preventDefault();
-      const editId = document.getElementById('edit-event-id').value;
+      const editId = document.getElementById('edit-event-id').value.trim();
       const title = document.getElementById('ev-title').value.trim();
       const departmentId = document.getElementById('ev-department').value;
       const location = document.getElementById('ev-location').value.trim();
@@ -4836,24 +4859,40 @@
         fieldReqs: { ...DEFAULT_FIELD_REQS, ...APP_STATE.editorFieldReqs },
         docInstructions,
         customFields: validCustomFields,
-        positions: validPositions
+        positions: validPositions,
+        updatedAt: Date.now()
       };
 
       if (editId) {
         const idx = APP_STATE.events.findIndex(e => e.id === editId);
         if (idx !== -1) APP_STATE.events[idx] = payload;
-        logAudit('UPDATE_EVENT', `แก้ไขกิจกรรม "${title}" (ปิดรับสมัคร: ${regCloseDate ? formatThaiDate(regCloseDate) : 'ตามสถานะ'})`);
-        showToast('อัปเดตข้อมูลกิจกรรมเรียบร้อยแล้ว', 'success');
+        else APP_STATE.events.unshift(payload);
       } else {
         APP_STATE.events.unshift(payload);
-        logAudit('CREATE_EVENT', `สร้างกิจกรรมใหม่ "${title}"`);
-        showToast('สร้างกิจกรรมใหม่เรียบร้อยแล้ว', 'success');
       }
 
-      saveStateToStorage();
-      resetEventEditorForm();
+      writeLocalCacheOnly();
       renderAdminEventsList();
       renderUserEventsGrid();
+
+      if (chapFirebaseReady && chapRtdb) {
+        setSyncBadge('syncing', 'กำลังบันทึกกิจกรรม...');
+        try {
+          await chapRtdb.ref(`${RTDB_ROOT_PATH}/events/${payload.id}`).set(payload);
+          setSyncBadge('online', 'ซิงค์เรียลไทม์แล้ว');
+        } catch (err) {
+          console.error('Save event RTDB error:', err);
+          setSyncBadge('error', 'บันทึกคลาวด์ไม่สำเร็จ');
+          showToast('บันทึกในเครื่องแล้ว แต่ส่งขึ้น Firebase ไม่สำเร็จ กรุณาตรวจสอบ Rules', 'warning');
+        }
+      }
+
+      logAudit(
+        editId ? 'UPDATE_EVENT' : 'CREATE_EVENT',
+        `${editId ? 'แก้ไข' : 'สร้าง'}กิจกรรม "${title}" (ปิดรับสมัคร: ${regCloseDate ? formatThaiDate(regCloseDate) : 'ตามสถานะ'})`
+      );
+      showToast(editId ? 'อัปเดตข้อมูลและวันปิดรับลงทะเบียนเรียบร้อยแล้ว' : 'สร้างกิจกรรมใหม่เรียบร้อยแล้ว', 'success');
+      resetEventEditorForm();
     }
 
     function editEventItem(eventId) {
@@ -5505,7 +5544,7 @@
 
       const regs = APP_STATE.registrations.filter(r => r.eventId === ev.id);
       const docCount = regs.reduce((sum, r) => sum + ((r.documents || []).length), 0);
-      const photoCount = regs.filter(r => Boolean(r.photoDataUrl)).length;
+      const photoCount = regs.filter(r => Boolean(getApplicantPhotoSource(r))).length;
 
       summaryBox.innerHTML = `
         <p><strong>กิจกรรม:</strong> ${escapeHtml(ev.title)}</p>
@@ -5561,7 +5600,9 @@
       reg.phone = '-';
       reg.email = '-';
       reg.photoDataUrl = '';
+      reg.photoDriveUrl = '';
       reg.documents = [];
+      reg.docDriveUrls = [];
       reg.customValues = {};
       reg.isAnonymized = true;
     }
