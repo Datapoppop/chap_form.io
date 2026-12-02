@@ -335,7 +335,7 @@
             ระบบลงทะเบียนกิจกรรม ฝ่ายศาสนกิจโรงพยาบาลกรุงเทพคริสเตียน
           </h2>
           <p class="text-sm sm:text-base opacity-90 leading-relaxed">
-            เลือกกิจกรรมและตำแหน่งที่ต้องการเข้าร่วมด้านล่าง กรอกข้อมูลให้ครบถ้วนและส่งคำขอลงทะเบียน ระบบจะบันทึกไฟล์รูปภาพและเอกสารตามชื่อ-นามสกุลของท่านโดยอัตโนมัติ
+            เลือกกิจกรรมและตำแหน่งที่ต้องการเข้าร่วมด้านล่าง กรอกข้อมูลให้ครบถ้วนและส่งคำขอลงทะเบียน ระบบจะจัดเก็บไฟล์รูปภาพและใบอนุญาตแยกโฟลเดอร์ตามชื่องานและชื่อ-นามสกุลของท่านโดยอัตโนมัติ
           </p>
         </div>
         <div class="absolute -right-12 -bottom-12 w-64 h-64 rounded-full opacity-20 blur-3xl pointer-events-none"
@@ -500,7 +500,7 @@
                 class="hidden w-24 h-24 rounded-xl object-cover border-2 border-emerald-500 shadow-sm shrink-0" />
               <div class="text-xs text-slate-600 space-y-1 flex-1">
                 <p id="reg-photo-status-text" class="font-semibold text-slate-700">สามารถถ่ายภาพสดผ่านกล้อง หรือเลือกรูปภาพจากอุปกรณ์ของท่าน</p>
-                <p class="text-slate-500">ระบบจะตั้งชื่อไฟล์รูปภาพตาม ชื่อ-นามสกุล ของท่านโดยอัตโนมัติเมื่อบันทึก</p>
+                <p class="text-slate-500">ระบบจะจัดเก็บในโฟลเดอร์ "รูปถ่าย" ภายใต้ชื่องานและตั้งชื่อไฟล์ตาม ชื่อ-นามสกุล ของท่านโดยอัตโนมัติ</p>
                 <button type="button" id="btn-clear-photo" onclick="clearSelectedPhoto()" class="hidden text-rose-600 hover:underline font-semibold mt-1">
                   <i class="fa-solid fa-trash-can mr-1"></i> ลบรูปภาพนี้
                 </button>
@@ -1583,7 +1583,7 @@
               class="hidden w-20 h-20 rounded-xl object-cover border-2 border-emerald-500 shrink-0" />
             <div class="text-xs text-slate-600 space-y-1 flex-1">
               <p id="edit-photo-status" class="font-semibold text-slate-700">สามารถเปลี่ยนรูปถ่ายใหม่หรือลบรูปเดิมได้</p>
-              <p class="text-[11px] text-slate-500">ระบบจะบันทึกไฟล์ใน Google Drive ตามชื่อ-นามสกุลที่แก้ไข</p>
+              <p class="text-[11px] text-slate-500">ระบบจะบันทึกไฟล์ในโฟลเดอร์ "รูปถ่าย" ของงานตามชื่อ-นามสกุลที่แก้ไข</p>
               <button type="button" id="btn-edit-clear-photo" onclick="clearEditSelectedPhoto()" class="hidden text-rose-600 hover:underline font-bold">
                 <i class="fa-solid fa-trash-can mr-1"></i> ลบรูปภาพนี้
               </button>
@@ -1633,7 +1633,7 @@
             <i class="fa-solid fa-cloud-arrow-up" style="color: var(--theme-accent);"></i>
             <span>เชื่อมต่อ Google Sheets & Google Drive อัตโนมัติ</span>
           </h3>
-          <p class="text-xs opacity-90">บันทึกข้อมูลลงตาราง และตั้งชื่อไฟล์รูปภาพ/ใบอนุญาตตาม ชื่อ-นามสกุล ผู้สมัคร</p>
+          <p class="text-xs opacity-90">แยกโฟลเดอร์ตามชื่องาน → แยกโฟลเดอร์ "รูปถ่าย" และ "ใบอนุญาตและเอกสาร"</p>
         </div>
         <button type="button" onclick="closeModal('modal-sheet-drive-sync')" class="text-white/80 hover:text-white text-lg">
           <i class="fa-solid fa-xmark"></i>
@@ -1672,7 +1672,7 @@
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono theme-focus" />
           <div id="drive-connection-status-box" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700"></div>
           <p class="text-[11px] text-slate-500">
-            ระบบจะส่งข้อมูลการลงทะเบียนใหม่ การแก้ไขข้อมูล/รูปภาพ/ใบอนุญาต และสถานะอนุมัติไปยัง Google Sheet และอัปโหลดไฟล์เข้าโฟลเดอร์ Drive โดยตั้งชื่อเป็น <strong>ชื่อ-นามสกุล_รูปถ่าย_รหัส.jpg</strong> และ <strong>ชื่อ-นามสกุล_เอกสาร_รหัส.pdf</strong>
+            โครงสร้างอัตโนมัติใน Google Drive: <strong>หน่วยบริการชุมชนและสังคม / [ชื่องาน] / รูปถ่าย</strong> และ <strong>หน่วยบริการชุมชนและสังคม / [ชื่องาน] / ใบอนุญาตและเอกสาร</strong>
           </p>
         </div>
 
@@ -1842,7 +1842,7 @@
     };
 
     const RTDB_ROOT_PATH = 'bcc_chaplain_registration_v3';
-    const DATA_VERSION = '2026-12-01-v18-position-details-and-reorder';
+    const DATA_VERSION = '2026-12-02-v19-drive-folder-hierarchy-license-sync';
 
     const GOOGLE_INTEGRATION = {
       SPREADSHEET_ID: '1-14X1ZNolOtB3UXvN2qTXsWD1d88FeVrP1j6igGNoOE',
@@ -1961,8 +1961,8 @@
         const isPdf = String(d.type || '').toLowerCase().includes('pdf') || String(d.name || '').toLowerCase().endsWith('.pdf');
         const ext = isPdf ? 'pdf' : 'jpg';
         return docs.length === 1
-          ? `${safeName}_เอกสาร_${safeRef}.${ext}`
-          : `${safeName}_เอกสาร_${idx + 1}_${safeRef}.${ext}`;
+          ? `${safeName}_ใบอนุญาต_${safeRef}.${ext}`
+          : `${safeName}_ใบอนุญาต_${idx + 1}_${safeRef}.${ext}`;
       });
       return { photoFileName, docFileNames };
     }
@@ -2242,7 +2242,7 @@
           statusBox.className = 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 space-y-1';
           statusBox.innerHTML = `
             <p class="font-bold"><i class="fa-solid fa-circle-check mr-1"></i> เชื่อมต่อ Web App สำเร็จ (${escapeHtml(parsed.service || 'Active')})</p>
-            <p>โฟลเดอร์ปลายทาง: <strong>หน่วยบริการชุมชนและสังคม</strong> • ชีต: <strong>ฐานข้อมูลระบบลงทะเบียน ฝ่ายศาสนกิจ โรงพยาบาลกรุงเพคริสเตียน</strong></p>
+            <p>โครงสร้าง Drive: <strong>หน่วยบริการชุมชนและสังคม / [ชื่องาน] / รูปถ่าย &amp; ใบอนุญาตและเอกสาร</strong></p>
           `;
           showToast('เชื่อมต่อ Google Drive & Sheet สำเร็จ', 'success');
         } else {
@@ -2264,7 +2264,7 @@
     }
 
     // =========================================================================
-    // GOOGLE SHEET & DRIVE SYNC BRIDGE (WITH NAME-BASED FILE NAMING)
+    // GOOGLE SHEET & DRIVE SYNC BRIDGE (WITH EVENT & TYPE SUBFOLDERS)
     // =========================================================================
     function getActiveGasWebhookUrl() {
       return (APP_STATE.gasWebhookUrl || GOOGLE_INTEGRATION.DEFAULT_GAS_WEBHOOK_URL || '').trim();
@@ -2287,31 +2287,68 @@
       showToast('บันทึก URL เชื่อมต่อ Google Sheet & Drive เรียบร้อยแล้ว', 'success');
     }
 
+    async function urlToDataUrlIfNeeded(urlOrDataUrl, fallbackMime = 'image/jpeg') {
+      if (!urlOrDataUrl) return '';
+      if (String(urlOrDataUrl).startsWith('data:')) return urlOrDataUrl;
+      try {
+        const resp = await fetch(urlOrDataUrl);
+        if (!resp.ok) return urlOrDataUrl;
+        const blob = await resp.blob();
+        return await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result || urlOrDataUrl);
+          reader.onerror = () => resolve(urlOrDataUrl);
+          reader.readAsDataURL(blob);
+        });
+      } catch (_) {
+        return urlOrDataUrl;
+      }
+    }
+
     async function syncRegistrationToGoogleSheetAndDrive(reg, action = 'UPSERT_REGISTRATION') {
       const webhookUrl = getActiveGasWebhookUrl();
       if (!webhookUrl) return;
 
       const ev = APP_STATE.events.find(e => e.id === reg.eventId);
+      const eventTitle = ev ? ev.title : (reg.eventTitle || 'กิจกรรมทั่วไป');
       const { photoFileName, docFileNames } = buildApplicantDriveFileNames(
         reg.fullName,
         reg.refCode,
         reg.documents || []
       );
 
-      const docsWithNames = (reg.documents || []).map((d, idx) => ({
-        ...d,
-        targetDriveFileName: docFileNames[idx] || d.name
-      }));
+      let photoPayloadData = reg.photoDataUrl || '';
+      if (action === 'UPSERT_REGISTRATION' && photoPayloadData && !photoPayloadData.startsWith('data:')) {
+        photoPayloadData = await urlToDataUrlIfNeeded(photoPayloadData, 'image/jpeg');
+      }
+
+      const rawDocs = Array.isArray(reg.documents) ? reg.documents : [];
+      const docsWithData = [];
+      for (let idx = 0; idx < rawDocs.length; idx++) {
+        const d = rawDocs[idx];
+        let docData = d.dataUrl || '';
+        if (action === 'UPSERT_REGISTRATION' && docData && !docData.startsWith('data:')) {
+          docData = await urlToDataUrlIfNeeded(docData, d.type || 'application/pdf');
+        }
+        docsWithData.push({
+          ...d,
+          name: docFileNames[idx] || d.name,
+          targetDriveFileName: docFileNames[idx] || d.name,
+          dataUrl: docData
+        });
+      }
 
       const payload = {
         action,
         spreadsheetId: GOOGLE_INTEGRATION.SPREADSHEET_ID,
         driveFolderId: GOOGLE_INTEGRATION.DRIVE_FOLDER_ID,
-        eventTitle: ev ? ev.title : '-',
+        eventTitle,
         photoTargetFileName: photoFileName,
         registration: {
           ...reg,
-          documents: docsWithNames
+          eventTitle,
+          photoDataUrl: photoPayloadData,
+          documents: docsWithData
         }
       };
 
@@ -2332,11 +2369,16 @@
             reg.docDriveUrls = data.docDriveUrls;
             updatedLinks = true;
           }
+          if (data.eventFolderUrl) {
+            reg.eventFolderUrl = data.eventFolderUrl;
+            updatedLinks = true;
+          }
           writeLocalCacheOnly();
           if (updatedLinks && chapFirebaseReady && chapRtdb) {
             chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${reg.id}`).update({
               photoDriveUrl: reg.photoDriveUrl || '',
-              docDriveUrls: reg.docDriveUrls || []
+              docDriveUrls: reg.docDriveUrls || [],
+              eventFolderUrl: reg.eventFolderUrl || ''
             }).catch(() => {});
           }
         }
@@ -2355,11 +2397,11 @@
         showToast('ยังไม่มีข้อมูลผู้ลงทะเบียนในระบบ', 'info');
         return;
       }
-      showToast(`กำลังซิงค์ข้อมูล ${APP_STATE.registrations.length} รายการไปยัง Google Sheet และ Drive...`, 'info');
+      showToast(`กำลังซิงค์ข้อมูลและอัปโหลดรูปภาพ/ใบอนุญาต ${APP_STATE.registrations.length} รายการ...`, 'info');
       for (const reg of APP_STATE.registrations) {
         await syncRegistrationToGoogleSheetAndDrive(reg, 'UPSERT_REGISTRATION');
       }
-      showToast('ซิงค์ข้อมูลทั้งหมดไปยัง Google Sheet และ Drive เรียบร้อยแล้ว', 'success');
+      showToast('ซิงค์ข้อมูลและแยกโฟลเดอร์รูปถ่าย/ใบอนุญาตขึ้น Drive เรียบร้อยแล้ว', 'success');
     }
 
     // =========================================================================
@@ -2448,7 +2490,7 @@
     }
 
     // =========================================================================
-    // FIREBASE REALTIME DATABASE + STORAGE SYNC (NAMED BY APPLICANT FULL NAME)
+    // FIREBASE REALTIME DATABASE + STORAGE SYNC
     // =========================================================================
     function writeLocalCacheOnly() {
       try {
@@ -3429,6 +3471,7 @@
           id: generateId('reg'),
           refCode,
           eventId: String(ev.id),
+          eventTitle: String(ev.title),
           positionId: String(pos.id),
           positionName: String(pos.name),
           positionDetails: String(pos.details || ''),
@@ -3449,20 +3492,21 @@
         APP_STATE.registrations.unshift(newReg);
         writeLocalCacheOnly();
 
+        // ซิงค์ขึ้น Google Sheet & Drive ก่อน (ส่ง Base64 ตรงเข้าโฟลเดอร์ชื่องาน -> รูปถ่าย / ใบอนุญาตและเอกสาร)
+        syncRegistrationToGoogleSheetAndDrive(newReg, 'UPSERT_REGISTRATION');
+
         if (chapFirebaseReady && chapRtdb) {
           setSyncBadge('syncing', 'กำลังซิงค์...');
           chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${newReg.id}`).set(newReg)
             .then(() => {
               setSyncBadge('online', 'ซิงค์เรียลไทม์แล้ว');
-              setTimeout(() => uploadRegistrationAssetsInBackground(newReg), 250);
+              setTimeout(() => uploadRegistrationAssetsInBackground(newReg), 500);
             })
             .catch((rtdbErr) => {
               console.error('RTDB write failed:', rtdbErr);
               setSyncBadge('error', 'ติดสิทธิ์ / ออฟไลน์');
             });
         }
-
-        syncRegistrationToGoogleSheetAndDrive(newReg, 'UPSERT_REGISTRATION');
 
         resetRegistrationForm();
         setRegistrationSubmitBusy(false);
@@ -3554,7 +3598,7 @@
       drawRoundedRect(ctx, W - 290, 274, 190, 44, 22);
       ctx.fill();
       ctx.fillStyle = reg.status === 'approved' ? '#166534' : '#92400e';
-      ctx.font = 'bold 18px Prompt, Sarabun, sans-serif';
+      ctx.font = 'bold 18px Prompt, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(statusText, W - 195, 302);
       ctx.textAlign = 'left';
@@ -3908,6 +3952,7 @@
       const nowFormatted = new Date().toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
 
       r.fullName = fullName;
+      r.eventTitle = ev.title;
       if (pos) {
         r.positionId = pos.id;
         r.positionName = pos.name;
@@ -3920,13 +3965,17 @@
       r.photoDataUrl = String(APP_STATE.editPhotoDataUrl || '');
       if (!r.photoDataUrl) r.photoDriveUrl = '';
       r.documents = updatedDocs;
+      if (updatedDocs.length === 0) r.docDriveUrls = [];
       r.editCount = (Number(r.editCount) || 0) + 1;
       r.updatedAt = nowFormatted;
 
       writeLocalCacheOnly();
+      syncRegistrationToGoogleSheetAndDrive(r, 'UPSERT_REGISTRATION');
+
       if (chapFirebaseReady && chapRtdb) {
         chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${r.id}`).update({
           fullName: r.fullName,
+          eventTitle: r.eventTitle,
           positionId: r.positionId,
           positionName: r.positionName,
           positionDetails: r.positionDetails || '',
@@ -3937,14 +3986,13 @@
           photoDataUrl: r.photoDataUrl,
           photoDriveUrl: r.photoDriveUrl || '',
           documents: r.documents,
+          docDriveUrls: r.docDriveUrls || [],
           editCount: r.editCount,
           updatedAt: r.updatedAt
         }).then(() => {
-          setTimeout(() => uploadRegistrationAssetsInBackground(r), 200);
+          setTimeout(() => uploadRegistrationAssetsInBackground(r), 400);
         }).catch((err) => console.warn('Update reg edit error:', err));
       }
-
-      syncRegistrationToGoogleSheetAndDrive(r, 'UPSERT_REGISTRATION');
 
       logAudit(
         isAdminMode ? 'ADMIN_EDIT_REGISTRATION' : 'USER_EDIT_REGISTRATION',
@@ -3959,7 +4007,7 @@
       if (!document.getElementById('view-status')?.classList.contains('hidden')) {
         renderStatusSearchResults(q);
       }
-      showToast('บันทึกการแก้ไขข้อมูล รูปภาพ และเอกสารทั้งหมดเรียบร้อยแล้ว', 'success');
+      showToast('บันทึกการแก้ไขข้อมูล รูปภาพ และใบอนุญาตทั้งหมดเรียบร้อยแล้ว', 'success');
     }
 
     function renderStatusSearchResults(query) {
@@ -4293,17 +4341,23 @@
       `).join('');
 
       const docsHtml = (r.documents && r.documents.length > 0)
-        ? r.documents.map((d) => `
-          <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2 bg-white">
-            <div class="flex items-center gap-2 min-w-0">
-              <i class="fa-solid ${String(d.type || '').includes('pdf') ? 'fa-file-pdf text-rose-600' : 'fa-image text-emerald-600'} text-lg"></i>
-              <span class="text-xs font-semibold truncate">${escapeHtml(d.name)}</span>
-            </div>
-            ${d.dataUrl
-              ? `<a href="${escapeHtml(d.dataUrl)}" download="${escapeHtml(d.name)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 shrink-0">เปิดดู / ดาวน์โหลด</a>`
-              : `<span class="text-[11px] text-slate-400">เอกสารตัวอย่าง</span>`
-            }
-          </div>`).join('')
+        ? r.documents.map((d, idx) => {
+          const driveDocUrl = Array.isArray(r.docDriveUrls) ? r.docDriveUrls[idx] : '';
+          return `
+            <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2 bg-white">
+              <div class="flex items-center gap-2 min-w-0">
+                <i class="fa-solid ${String(d.type || '').includes('pdf') ? 'fa-file-pdf text-rose-600' : 'fa-image text-emerald-600'} text-lg"></i>
+                <span class="text-xs font-semibold truncate">${escapeHtml(d.name)}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${driveDocUrl ? `<a href="${escapeHtml(driveDocUrl)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-bold"><i class="fa-brands fa-google-drive mr-1"></i>Drive</a>` : ''}
+                ${d.dataUrl
+                  ? `<a href="${escapeHtml(d.dataUrl)}" download="${escapeHtml(d.name)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">เปิดดู / ดาวน์โหลด</a>`
+                  : `<span class="text-[11px] text-slate-400">เอกสารตัวอย่าง</span>`
+                }
+              </div>
+            </div>`;
+        }).join('')
         : '<p class="text-xs text-slate-500 italic">ไม่มีเอกสารแนบเพิ่มเติม</p>';
 
       document.getElementById('review-reg-body').innerHTML = `
@@ -4325,7 +4379,8 @@
                 <i class="fa-solid fa-download"></i>
                 <span>โหลดรูปถ่ายผู้สมัคร</span>
               </button>
-              ${r.photoDriveUrl ? `<a href="${escapeHtml(r.photoDriveUrl)}" target="_blank" rel="noopener noreferrer" class="text-sky-700 underline text-xs font-bold"><i class="fa-brands fa-google-drive mr-1"></i>เปิดไฟล์รูปถ่ายใน Google Drive</a>` : ''}
+              ${r.photoDriveUrl ? `<a href="${escapeHtml(r.photoDriveUrl)}" target="_blank" rel="noopener noreferrer" class="text-sky-700 underline text-xs font-bold"><i class="fa-brands fa-google-drive mr-1"></i>โฟลเดอร์รูปถ่ายใน Drive</a>` : ''}
+              ${r.eventFolderUrl ? `<a href="${escapeHtml(r.eventFolderUrl)}" target="_blank" rel="noopener noreferrer" class="text-emerald-700 underline text-xs font-bold"><i class="fa-solid fa-folder-open mr-1"></i>โฟลเดอร์งานใน Drive</a>` : ''}
             </div>
           </div>
         </div>
