@@ -428,6 +428,19 @@
             </div>
           </div>
 
+          <div class="pt-5 border-t border-slate-200">
+            <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-3">
+              <div class="flex items-start gap-3">
+                <input type="checkbox" id="reg-pdpa-consent" onchange="refreshPreupload27()"
+                  class="mt-1 w-4 h-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600 cursor-pointer" />
+                <label for="reg-pdpa-consent" class="text-xs sm:text-sm text-slate-700 leading-relaxed cursor-pointer">
+                  ข้าพเจ้าได้อ่านและยินยอมให้ <strong>ฝ่ายศาสนกิจ โรงพยาบาลกรุงเทพคริสเตียน</strong> เก็บรวบรวม ใช้ และเปิดเผยข้อมูลส่วนบุคคล รูปถ่าย และเอกสารประกอบการสมัครเพื่อวัตถุประสงค์ในการจัดกิจกรรมและตรวจสอบคุณสมบัติ ตาม <button type="button" onclick="openPdpaModal()" class="underline font-bold theme-text-primary hover:opacity-80">นโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA)</button> <span class="text-rose-500 font-bold">*</span>
+                </label>
+              </div>
+              <p class="text-xs text-slate-600">เมื่อยินยอมและเลือกไฟล์ ระบบจะเริ่มส่งไฟล์ไปยังพื้นที่จัดเก็บทันทีเพื่อลดเวลารอ การส่งไฟล์ยังไม่ถือว่าลงทะเบียนสำเร็จ หากยกเลิก ระบบจะพยายามลบไฟล์ที่ยังไม่ได้ใช้ แต่ไฟล์อาจคงอยู่หากการเชื่อมต่อหรือสิทธิ์ลบไม่พร้อม</p>
+            </div>
+          </div>
+
           <div id="section-reg-photo" class="pt-5 border-t border-slate-200 space-y-3">
             <div class="flex items-center justify-between flex-wrap gap-2">
               <div class="flex items-center gap-2">
@@ -521,18 +534,7 @@
             <div id="reg-docs-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
           </div>
 
-          <div class="pt-5 border-t border-slate-200">
-            <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-3">
-              <div class="flex items-start gap-3">
-                <input type="checkbox" id="reg-pdpa-consent"
-                  class="mt-1 w-4 h-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600 cursor-pointer" />
-                <label for="reg-pdpa-consent" class="text-xs sm:text-sm text-slate-700 leading-relaxed cursor-pointer">
-                  ข้าพเจ้าได้อ่านและยินยอมให้ <strong>ฝ่ายศาสนกิจ โรงพยาบาลกรุงเทพคริสเตียน</strong> เก็บรวบรวม ใช้ และเปิดเผยข้อมูลส่วนบุคคล รูปถ่าย และเอกสารประกอบการสมัครเพื่อวัตถุประสงค์ในการจัดกิจกรรมและตรวจสอบคุณสมบัติ ตาม <button type="button" onclick="openPdpaModal()" class="underline font-bold theme-text-primary hover:opacity-80">นโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA)</button> <span class="text-rose-500 font-bold">*</span>
-                </label>
-              </div>
-            </div>
-          </div>
-
+          <p id="reg-preupload-progress" class="hidden" role="status" aria-live="polite"></p>
           <p id="reg-save-progress" class="hidden" role="status" aria-live="polite"></p>
           <div class="pt-2 flex flex-col sm:flex-row items-center justify-end gap-3">
             <button type="button" onclick="resetRegistrationForm()"
@@ -1425,7 +1427,7 @@
   <!-- FOOTER -->
   <footer class="bg-white border-t border-slate-200 py-5 mt-12 no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-      <p>© 2026 ฝ่ายศาสนกิจ โรงพยาบาลกรุงเทพคริสเตียน • CHAP V26</p>
+      <p>© 2026 ฝ่ายศาสนกิจ โรงพยาบาลกรุงเทพคริสเตียน • CHAP V27</p>
       <div class="flex items-center gap-4">
         <button type="button" onclick="openPdpaModal()" class="hover:underline theme-text-primary font-semibold">
           นโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA)
@@ -1824,7 +1826,7 @@
     };
 
     const RTDB_ROOT_PATH = 'bcc_chaplain_registration_v3';
-    const DATA_VERSION = '2026-12-02-v26-mobile-sync';
+    const DATA_VERSION = '2026-12-02-v27-smart-preupload';
 
     const GOOGLE_INTEGRATION = {
       SPREADSHEET_ID: '1-14X1ZNolOtB3UXvN2qTXsWD1d88FeVrP1j6igGNoOE',
@@ -2071,17 +2073,29 @@
       });
     }
 
+    // V26.1: connection indicators are visible only in the existing admin session.
+    let syncStatus261 = 'syncing', syncLabel261 = 'กำลังเชื่อมต่อ...';
     function updateSyncBadgeVisibility() {
+      const isAdmin = APP_STATE.isAdminAuthenticated === true;
       const badge = document.getElementById('db-sync-badge');
-      if (badge) { badge.classList.remove('hidden'); badge.classList.add('inline-flex'); }
+      if (badge) {
+        badge.classList.toggle('hidden', !isAdmin);
+        badge.classList.toggle('inline-flex', isAdmin);
+      }
+      const notice = document.getElementById('chap-connection-notice');
+      if (notice) {
+        const show = isAdmin && syncStatus261 === 'error';
+        notice.classList.toggle('hidden', !show);
+        notice.textContent = show ? syncLabel261 + ' — แตะปุ่มอัปเดตด้านบน ข้อมูลที่กำลังกรอกจะไม่ถูกล้าง' : '';
+      }
     }
     function setSyncBadge(status, label) {
-      updateSyncBadgeVisibility();
+      syncStatus261 = status;
+      syncLabel261 = label;
       const dot = document.getElementById('db-sync-dot'), text = document.getElementById('db-sync-text');
       if (dot) dot.className = 'w-2 h-2 rounded-full ' + (status === 'online' ? 'bg-emerald-300' : status === 'syncing' ? 'bg-sky-300 animate-ping' : 'bg-rose-400');
       if (text) text.textContent = label;
-      const notice = document.getElementById('chap-connection-notice');
-      if(notice){ notice.classList.toggle('hidden',status!=='error'); notice.textContent=status==='error'?label+' — แตะปุ่มอัปเดตด้านบน ข้อมูลที่กำลังกรอกจะไม่ถูกล้าง':''; }
+      updateSyncBadgeVisibility();
     }
 
     function escapeHtml(str) {
@@ -2492,13 +2506,128 @@
     const uploaded26 = new Map();
     let registrationAttempt26 = null;
     function attempt26(eventId, positionId) {
-      if (!registrationAttempt26 || registrationAttempt26.generation!==formGeneration || registrationAttempt26.eventId!==eventId || registrationAttempt26.positionId!==positionId) {
+      if (!registrationAttempt26 || registrationAttempt26.generation!==formGeneration || registrationAttempt26.eventId!==eventId) {
         uploaded26.clear();
         registrationAttempt26={generation:formGeneration,eventId,positionId,id:'reg_'+secureHex25(16),refCode:'REG-'+secureHex25(8)};
       }
+      registrationAttempt26.positionId=positionId;
       return registrationAttempt26;
     }
-    function clearUploadCache26(){uploaded26.clear();registrationAttempt26=null;}
+    function clearUploadCache26(){disposePreupload27();uploaded26.clear();registrationAttempt26=null;}
+    // V27: consent-gated staging, shared bounded queue, no registration until confirmed.
+    let preupload27=null, activeUploads27=0;
+    const queue27=[];
+    function limit27(){const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;return c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(c.effectiveType||''))?2:4;}
+    function selectedAssets27(){
+      const ev=APP_STATE.events.find(e=>e.id===APP_STATE.selectedEventId);
+      const pos=ev?.positions?.find(p=>p.id===document.getElementById('reg-position')?.value);
+      if(!ev||!pos||!isEventRegistrationOpen(ev)||!document.getElementById('reg-pdpa-consent')?.checked)return null;
+      const req={...DEFAULT_FIELD_REQS,...ev.fieldReqs};
+      const list=[];
+      if(req.photo!=='hidden'&&APP_STATE.photoDataUrl)list.push(APP_STATE.photoDataUrl);
+      if(req.documents!=='hidden'||(pos.docPolicy&&pos.docPolicy!=='default'))list.push(...APP_STATE.uploadedDocs.map(d=>d.dataUrl));
+      return {ev,pos,data:[...new Set(list.filter(d=>String(d||'').startsWith('data:')))]};
+    }
+    function stageFor27(attempt){
+      if(preupload27?.id!==attempt.id){disposePreupload27();preupload27={id:attempt.id,entries:new Map(),selected:new Set(),writeStarted:false,committed:false,used:new Set()};}
+      return preupload27;
+    }
+    function paintPreupload27(){
+      const el=document.getElementById('reg-preupload-progress');if(!el)return;
+      const stage=preupload27;
+      if(!stage||!stage.selected.size){el.className='hidden';return;}
+      const entries=[...stage.selected].map(d=>stage.entries.get(d));
+      const done=entries.filter(e=>e?.status==='done').length, failed=entries.filter(e=>e?.status==='failed').length;
+      const pct=Math.floor(entries.reduce((sum,e)=>sum+(e?.pct||0),0)/entries.length);
+      progress25('reg-preupload-progress', done===entries.length?`ไฟล์พร้อมส่ง ${done}/${entries.length} ไฟล์ — ยังไม่ได้ลงทะเบียน`:
+        failed?`ไฟล์พร้อมส่ง ${done}/${entries.length} ไฟล์ — บางไฟล์ยังส่งไม่สำเร็จ ระบบจะลองอีกครั้งเมื่อกดยืนยัน`:
+        `กำลังส่งไฟล์ล่วงหน้า ${done}/${entries.length} ไฟล์ (${pct}%)`,done===entries.length?'success':'info');
+    }
+    function cleanupEntry27(stage,e){
+      if(stage.writeStarted&&!stage.committed)return; // never remove assets from an ambiguous write
+      if(stage.committed&&stage.used.has(e.url))return;
+      e.discarded=true;
+      try{e.task?.cancel();}catch(_){}
+      if(e.status==='queued'){e.status='canceled';e.resolve(e);}
+      // Best effort: only this attempt's unique object; no original or committed object is removed.
+      e.promise.then(()=>{if(e.ref&&e.uploaded&&!stage.used.has(e.url))return withTimeout(e.ref.delete(),8000).catch(()=>{});}).catch(()=>{});
+    }
+    function disposePreupload27(){
+      const stage=preupload27;preupload27=null;
+      if(stage)for(const e of stage.entries.values())cleanupEntry27(stage,e);
+      paintPreupload27();
+    }
+    function enqueue27(stage,data,retry=false){
+      let e=stage.entries.get(data);
+      if(e&&!e.discarded&&!(retry&&e.status==='failed'))return e;
+      // Preserve the same object path on retry; if bytes already reached Storage only retrieve URL.
+      const old=e&&!e.discarded?e:null;
+      e={data,status:'queued',pct:0,ref:old?.ref||null,uploaded:!!old?.uploaded,url:'',discarded:false};
+      e.promise=new Promise(resolve=>{e.resolve=resolve;});
+      stage.entries.set(data,e);queue27.push({stage,e});pump27();return e;
+    }
+    function pump27(){
+      while(activeUploads27<limit27()&&queue27.length){
+        const {stage,e}=queue27.shift();if(e.discarded||e.status!=='queued')continue;
+        activeUploads27++;e.status='uploading';
+        runUpload27(stage,e).finally(()=>{activeUploads27--;e.resolve(e);paintPreupload27();pump27();});
+      }
+    }
+    async function runUpload27(stage,e){
+      let timer,hardTimer,unsubscribe;
+      try{
+        if(!chapStorage)throw new Error('STORAGE_UNAVAILABLE');
+        if(!e.uploaded){
+          const parsed=dataUrlToBlob(e.data);
+          if(!parsed||!parsed.blob.size||parsed.blob.size>4*1024*1024)throw new Error('INVALID_FILE');
+          const ext=parsed.mime==='application/pdf'?'pdf':'jpg';
+          if(!e.ref)e.ref=chapStorage.ref(`chap-form-assets/${stage.id}/${secureHex25(16)}/attachment.${ext}`);
+          e.task=e.ref.put(parsed.blob,{contentType:parsed.mime});
+          await new Promise((resolve,reject)=>{
+            const timeout=()=>{reject(new Error('STORAGE_TIMEOUT'));try{e.task.cancel();}catch(_){}};
+            let last=-1;const arm=()=>{clearTimeout(timer);timer=setTimeout(timeout,25000);};arm();hardTimer=setTimeout(timeout,120000);
+            unsubscribe=e.task.on('state_changed',snap=>{if(snap.bytesTransferred>last){last=snap.bytesTransferred;arm();}e.pct=snap.totalBytes?100*snap.bytesTransferred/snap.totalBytes:0;paintPreupload27();},reject,resolve);
+          });
+          e.uploaded=true;
+        }
+        clearTimeout(timer);clearTimeout(hardTimer);
+        if(e.discarded){e.status='canceled';return;}
+        e.url=await withTimeout(e.ref.getDownloadURL(),10000);
+        if(!e.url)throw new Error('STORAGE_URL_MISSING');
+        e.status=e.discarded?'canceled':'done';e.pct=100;
+      }catch(err){e.error=err.code||err.message||'STORAGE_ERROR';e.status=e.discarded?'canceled':'failed';}
+      finally{clearTimeout(timer);clearTimeout(hardTimer);if(typeof unsubscribe==='function')unsubscribe();}
+    }
+    function refreshPreupload27(){
+      if(APP_STATE.isSubmittingRegistration)return;
+      const selected=selectedAssets27();
+      if(!selected){disposePreupload27();return;}
+      if(!selected.data.length&&!preupload27)return;
+      const stage=stageFor27(attempt26(selected.ev.id,selected.pos.id));stage.selected=new Set(selected.data);
+      for(const [data,e] of stage.entries){if(!stage.selected.has(data)&&!stage.writeStarted){cleanupEntry27(stage,e);stage.entries.delete(data);}}
+      if(navigator.onLine!==false)for(const data of stage.selected)enqueue27(stage,data);
+      paintPreupload27();
+    }
+    async function finishPreupload27(reg,notify=()=>{}){
+      const next={...reg,documents:(reg.documents||[]).map(d=>({...d}))};
+      const jobs=[];
+      if(String(next.photoDataUrl||'').startsWith('data:'))jobs.push({obj:next,key:'photoDataUrl'});
+      next.documents.forEach(d=>{if(String(d.dataUrl||'').startsWith('data:'))jobs.push({obj:d,key:'dataUrl'});});
+      if(!jobs.length)return next;
+      const stage=stageFor27({id:reg.id});
+      stage.selected=new Set(jobs.map(j=>j.obj[j.key]));
+      const entries=jobs.map(j=>enqueue27(stage,j.obj[j.key],true));
+      let done=0;
+      notify('กำลังตรวจสอบไฟล์ที่ส่งไว้ล่วงหน้า...');
+      await Promise.all(entries.map(async(e,i)=>{await e.promise;if(e.status==='done'){jobs[i].obj[jobs[i].key]=e.url;done++;}notify(`ไฟล์พร้อมส่ง ${done}/${jobs.length} ไฟล์`);}));
+      const failed=entries.find(e=>e.status!=='done');
+      if(failed){
+        if(new Blob([JSON.stringify(next)]).size>1024*1024)throw new Error('ส่งไฟล์ไม่สำเร็จ ('+failed.error+') กรุณาตรวจสอบอินเทอร์เน็ตแล้วกดส่งอีกครั้ง ไฟล์ที่สำเร็จแล้วจะไม่ถูกส่งซ้ำ');
+        notify('Storage ขัดข้อง — ใช้ทางสำรองสำหรับข้อมูลรวมไม่เกิน 1 MB');
+      }
+      return next;
+    }
+
     async function uploadRegistrationAssetsInBackground(reg, notify = () => {}) {
       const next={...reg,documents:(reg.documents||[]).map(d=>({...d}))};
       const names=buildApplicantDriveFileNames(next.fullName,next.refCode,next.documents);
@@ -2643,7 +2772,7 @@
       initialCb=listen(ref,'value','registrations',init);
       if(initialDone)ref.off('value',initialCb);
     }
-    function forceFreshCloudSync(){wakeFirebase26(true);}
+    function forceFreshCloudSync(){if(APP_STATE.isAdminAuthenticated === true)wakeFirebase26(true);}
     function wakeFirebase26(manual=false){
       if(!chapFirebaseReady||!chapRtdb){updateCloudBadge26();if(manual)showToast('โหลด Firebase SDK ไม่สำเร็จ กรุณาเปิดหน้าเว็บใหม่','error');return;}
       if(!manual&&document.visibilityState==='hidden')return;
@@ -2670,7 +2799,7 @@
       });
       document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hiddenAt26=Date.now();else wakeFirebase26();});
       window.addEventListener('pageshow',e=>{if(e.persisted)wakeFirebase26(true);});
-      window.addEventListener('online',()=>wakeFirebase26(true));
+      window.addEventListener('online',()=>{wakeFirebase26(true);refreshPreupload27();});
       window.addEventListener('offline',()=>{cloudConnected=false;connectionSeen26=true;updateCloudBadge26();queueRefresh25('connection');});
       window.addEventListener('focus',()=>wakeFirebase26());
       setInterval(()=>{if(document.visibilityState!=='hidden'&&navigator.onLine&&!cloudConnected){if(!busy26()&&Date.now()-lastWake26>25000)wakeFirebase26();else chapRtdb.goOnline();updateCloudBadge26();}},15000);
@@ -2860,9 +2989,9 @@
       const countLabel = document.getElementById('open-events-count');
       if (!grid || !countLabel) return;
       const openEvents = APP_STATE.events.filter(ev => isEventRegistrationOpen(ev));
-      countLabel.textContent = cloudLoaded && cloudConnected ? `เปิดรับสมัครทั้งหมด ${openEvents.length} กิจกรรม` : loadedBranches25.has('events') ? 'ข้อมูลล่าสุดที่ได้รับ • กำลังตรวจสอบการเชื่อมต่อ/จำนวนที่ว่าง' : 'กำลังโหลดกิจกรรมจาก Firebase';
+      countLabel.textContent = cloudLoaded && cloudConnected ? `เปิดรับสมัครทั้งหมด ${openEvents.length} กิจกรรม` : loadedBranches25.has('events') ? 'กำลังตรวจสอบจำนวนตำแหน่งว่าง' : 'กำลังโหลดกิจกรรม';
 
-      if (!loadedBranches25.has('events') && !APP_STATE.events.length) {grid.innerHTML='<div class="col-span-full bg-white theme-card border p-6 text-center text-slate-600">กำลังโหลดกิจกรรมจาก Firebase หากโหลดไม่ได้ให้แตะปุ่มอัปเดตด้านบน</div>';return;}
+      if (!loadedBranches25.has('events') && !APP_STATE.events.length) {grid.innerHTML='<div class="col-span-full bg-white theme-card border p-6 text-center text-slate-600">กำลังโหลดกิจกรรม กรุณาตรวจสอบอินเทอร์เน็ตหากข้อมูลไม่ปรากฏ</div>';return;}
       if (openEvents.length === 0) {
         grid.innerHTML = `
           <div class="col-span-full bg-white theme-card border border-slate-200 p-8 text-center text-slate-500">
@@ -2954,6 +3083,7 @@
       if (APP_STATE.isSubmittingRegistration) return;
       formGeneration++;
       APP_STATE.selectedEventId = null;
+      clearUploadCache26();
       stopLiveCamera();
       document.getElementById('registration-form-wrapper').classList.add('hidden');
       renderUserEventsGrid();
@@ -3029,6 +3159,7 @@
         exemptNotice.classList.add('hidden');
         docsBadge.innerHTML = '*';
       }
+      refreshPreupload27();
     }
 
     function renderUserCustomFields(ev) {
@@ -3141,12 +3272,14 @@
       return canvas.toDataURL('image/jpeg', quality);
     }
 
+    let photoReadEpoch27=0;
     function captureLivePhoto() {
       const video = document.getElementById('camera-video');
       if (!video || !video.videoWidth) {
         showToast('กล้องยังไม่พร้อมถ่ายภาพ กรุณารอสักครู่', 'warning');
         return;
       }
+      photoReadEpoch27++;
       const compressed = compressImageToDataUrl(video, video.videoWidth, video.videoHeight, 480, 0.6);
       setPhotoPreview(compressed, 'ถ่ายภาพสดเรียบร้อยแล้ว');
       stopLiveCamera();
@@ -3164,11 +3297,11 @@
 
     async function handlePhotoFileUpload(event) {
       const file = event.target.files?.[0]; event.target.value = ''; if (!file) return;
-      const generation = formGeneration; pendingRegFiles++;
+      const generation = formGeneration, photoEpoch=++photoReadEpoch27; pendingRegFiles++;
       try {
         if (!file.type.startsWith('image/') || file.size > 20 * 1024 * 1024) throw new Error('กรุณาเลือกไฟล์รูปภาพไม่เกิน 20 MB');
         const data = await readImageFile(file, 480, 0.6);
-        if (generation === formGeneration) setPhotoPreview(data, 'อัปโหลดรูปภาพ: ' + file.name);
+        if (generation === formGeneration && photoEpoch===photoReadEpoch27) setPhotoPreview(data, 'เลือกรูปภาพ: ' + file.name);
       } catch (err) { reportCloudError(err); } finally { pendingRegFiles--; }
     }
 
@@ -3180,9 +3313,11 @@
       img.classList.remove('hidden');
       document.getElementById('reg-photo-status-text').textContent = statusText;
       document.getElementById('btn-clear-photo').classList.remove('hidden');
+      refreshPreupload27();
     }
 
     function clearSelectedPhoto() {
+      photoReadEpoch27++;
       APP_STATE.photoDataUrl = '';
       document.getElementById('reg-photo-placeholder').classList.remove('hidden');
       const img = document.getElementById('reg-photo-preview');
@@ -3192,6 +3327,7 @@
       document.getElementById('btn-clear-photo').classList.add('hidden');
       const input = document.getElementById('reg-photo-input');
       if (input) input.value = '';
+      refreshPreupload27();
     }
 
     async function handleDocumentsUpload(event) {
@@ -3208,7 +3344,7 @@
               if (new TextDecoder().decode(await file.slice(0,5).arrayBuffer()) !== '%PDF-') throw new Error('ไฟล์ PDF ไม่ถูกต้อง');
               data = await readFileData(new Blob([file], {type:'application/pdf'})); type = 'application/pdf';
             } else throw new Error('รองรับเฉพาะรูปภาพและ PDF');
-            if (generation === formGeneration) { APP_STATE.uploadedDocs.push({name:file.name,type,dataUrl:data}); renderUploadedDocsList(); }
+            if (generation === formGeneration) { APP_STATE.uploadedDocs.push({name:file.name,type,dataUrl:data}); renderUploadedDocsList(); refreshPreupload27(); }
           } catch (err) { reportCloudError(err); }
         }
       } finally { pendingRegFiles--; }
@@ -3217,6 +3353,7 @@
     function removeUploadedDoc(index) {
       APP_STATE.uploadedDocs.splice(index, 1);
       renderUploadedDocsList();
+      refreshPreupload27();
     }
 
     function renderUploadedDocsList() {
@@ -3247,8 +3384,8 @@
       stopLiveCamera();
       const form = document.getElementById('user-registration-form');
       if (form) form.reset();
-      clearSelectedPhoto();
       APP_STATE.uploadedDocs = [];
+      clearSelectedPhoto();
       renderUploadedDocsList();
       handlePositionChange();
     }
@@ -3387,12 +3524,14 @@
         };
 
         progress25('reg-save-progress','กำลังเตรียมและส่งไฟล์แนบ...');
-        const savedReg = await uploadRegistrationAssetsInBackground(newReg,msg=>progress25('reg-save-progress',msg));
+        const savedReg = await finishPreupload27(newReg,msg=>progress25('reg-save-progress',msg));
         requireCloud();
         const liveEvent = APP_STATE.events.find(e => e.id === ev.id);
         if (!isEventRegistrationOpen(liveEvent) || !(liveEvent.positions || []).some(p => p.id === pos.id)) throw new Error('กิจกรรมหรือตำแหน่งถูกเปลี่ยน กรุณาตรวจสอบอีกครั้ง');
         progress25('reg-save-progress','กำลังบันทึกข้อมูลและรอ Firebase ยืนยัน — รหัส '+refCode);
+        if(preupload27)preupload27.writeStarted=true;
         committedReg25=await slowAck25(createRegistration(savedReg),msg=>progress25('reg-save-progress',msg+' | รหัส '+refCode));
+        if(preupload27){preupload27.committed=true;preupload27.used=new Set([committedReg25.photoDataUrl,...(committedReg25.documents||[]).map(d=>d.dataUrl)]);}
         // RTDB acknowledgement comes before receipt, success message, or external sync.
         if (!APP_STATE.registrations.some(r => r.id === committedReg25.id)) APP_STATE.registrations.unshift(committedReg25);
         syncAfterCommit(committedReg25);
@@ -3886,7 +4025,7 @@
     function renderStatusSearchResults(query) {
       const container = document.getElementById('status-results-container');
       flushRegs26();
-      if(!cloudLoaded||!cloudConnected){container.textContent='กำลังตรวจสอบข้อมูลล่าสุดจาก Firebase กรุณาเชื่อมต่ออินเทอร์เน็ตหรือแตะปุ่มอัปเดตด้านบน';return;}
+      if(!cloudLoaded||!cloudConnected){container.textContent='กำลังตรวจสอบข้อมูลล่าสุด กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองค้นหาอีกครั้ง';return;}
       const qLower = String(query || '').trim().toLowerCase();
       const phone = normalizePhone(qLower);
       const matches = APP_STATE.registrations.filter(r => !r.isAnonymized && qLower && (
