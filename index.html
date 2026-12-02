@@ -66,12 +66,12 @@
     :root {
       --theme-primary: #0f4c3a;
       --theme-primary-hover: #135d47;
-      --theme-primary-soft: rgba(15, 76, 58, 0.10);
-      --theme-primary-border: rgba(15, 76, 58, 0.28);
+      --theme-primary-soft: rgba(15, 76, 58, 0.09);
+      --theme-primary-border: rgba(15, 76, 58, 0.24);
       --theme-secondary: #0e7490;
-      --theme-secondary-soft: rgba(14, 116, 144, 0.10);
+      --theme-secondary-soft: rgba(14, 116, 144, 0.1);
       --theme-accent: #d4af37;
-      --theme-accent-soft: rgba(212, 175, 55, 0.16);
+      --theme-accent-soft: rgba(212, 175, 55, 0.14);
       --theme-bg: #f4f7f6;
       --theme-radius: 16px;
       --theme-on-primary: #ffffff;
@@ -82,7 +82,6 @@
       background-color: var(--theme-bg);
       color: #1e293b;
       -webkit-font-smoothing: antialiased;
-      transition: background-color 0.25s ease;
     }
 
     h1, h2, h3, h4, .font-heading {
@@ -100,6 +99,7 @@
       border-radius: var(--theme-radius);
     }
 
+    .hidden { display: none !important; }
     .theme-card { border-radius: var(--theme-radius); }
 
     .theme-btn-primary {
@@ -109,10 +109,10 @@
     }
     .theme-btn-primary:hover:not(:disabled) {
       background-color: var(--theme-primary-hover);
-      filter: brightness(1.07);
+      filter: brightness(1.06);
     }
     .theme-btn-primary:disabled {
-      opacity: 0.55;
+      opacity: 0.6;
       cursor: not-allowed;
     }
 
@@ -136,7 +136,7 @@
     .theme-badge-accent {
       background-color: var(--theme-accent-soft);
       color: #785908;
-      border: 1px solid var(--theme-accent);
+      border: 1px solid rgba(212, 175, 55, 0.42);
     }
 
     .theme-ring-selected {
@@ -145,9 +145,8 @@
     }
 
     .theme-tab-active {
-      background-color: var(--theme-primary) !important;
-      color: var(--theme-on-primary) !important;
-      border-color: var(--theme-primary) !important;
+      background-color: var(--theme-primary);
+      color: var(--theme-on-primary);
       box-shadow: 0 4px 12px var(--theme-primary-soft);
     }
 
@@ -207,14 +206,14 @@
     .export-format-card.active {
       border-color: var(--theme-primary);
       background-color: var(--theme-primary-soft);
-      box-shadow: 0 4px 12px var(--theme-primary-soft);
+      box-shadow: 0 4px 12px rgba(15, 76, 58, 0.08);
     }
 
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .animate-fade { animation: fadeSlideUp 0.22s ease-out; }
+    .animate-fade { animation: fadeSlideUp 0.25s ease-out; }
 
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
@@ -301,7 +300,7 @@
           </button>
 
           <button type="button" id="nav-btn-register" onclick="switchView('register')"
-            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-white/25 ring-1 ring-white/40 text-white hover:bg-white/30">
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-white/20 text-white hover:bg-white/30">
             <i class="fa-solid fa-file-signature"></i>
             <span>ลงทะเบียนกิจกรรม</span>
           </button>
@@ -597,7 +596,7 @@
             <i class="fa-solid fa-user-shield text-2xl"></i>
           </div>
           <h2 class="font-heading text-xl font-bold text-slate-900">เข้าสู่ระบบผู้ดูแลระบบ</h2>
-          <p class="text-xs text-slate-500">ฝ่ายศาสนกิจ โรงพยาบาลกรุงเทพคริสเตียน • ระบบควบคุมความปลอดภัย PDPA</p>
+          <p class="text-xs text-slate-500">ฝ่ายศาสนกิจ โรงพยาบาลกรุงเทพคริสเตียน • โหมดเดิม: ยังต้องตั้งค่า Firebase Authentication และ Rules ก่อนใช้ข้อมูลจริง</p>
         </div>
 
         <form onsubmit="handleAdminLogin(event)" class="space-y-4">
@@ -1313,7 +1312,7 @@
                   class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-600 hover:bg-slate-50">
                   คืนค่าเริ่มต้น
                 </button>
-                <button type="button" id="btn-save-theme" onclick="saveThemeSettings()"
+                <button type="button" onclick="saveThemeSettings()"
                   class="px-5 py-2.5 rounded-xl theme-btn-primary text-xs sm:text-sm font-bold shadow-sm">
                   <i class="fa-solid fa-check mr-1.5"></i> บันทึกธีมใช้งานจริง
                 </button>
@@ -1629,7 +1628,7 @@
           <button type="submit" id="btn-save-edit-reg"
             class="px-5 py-2.5 rounded-xl theme-btn-primary text-xs font-bold shadow-sm flex items-center gap-1.5">
             <i class="fa-solid fa-floppy-disk"></i>
-            <span>บันทึกการแก้ไขทั้งหมด & ซิงค์ Drive/Sheet</span>
+            <span>บันทึกการแก้ไข (ซิงค์ Drive/Sheet ตามรอบ)</span>
           </button>
         </div>
       </form>
@@ -1671,35 +1670,16 @@
           </a>
         </div>
 
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <label class="block font-bold text-slate-800">Google Apps Script Web App URL (สำหรับซิงค์อัตโนมัติ):</label>
-            <button type="button" onclick="checkGoogleDriveConnection()"
-              class="px-3 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold flex items-center gap-1.5">
-              <i class="fa-solid fa-stethoscope"></i>
-              <span>เช็กการเชื่อมต่อ Drive / Web App</span>
-            </button>
-          </div>
-          <input type="url" id="gas-webhook-url-input" placeholder="https://script.google.com/macros/s/.../exec"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono theme-focus" />
-          <div id="drive-connection-status-box" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700"></div>
-          <p class="text-[11px] text-slate-500">
-            โครงสร้างอัตโนมัติใน Google Drive: <strong>หน่วยบริการชุมชนและสังคม / [ชื่องาน] / รูปถ่าย</strong> และ <strong>หน่วยบริการชุมชนและสังคม / [ชื่องาน] / ใบอนุญาตและเอกสาร</strong>
-          </p>
+        <div class="space-y-2 text-xs text-slate-700">
+          <p class="font-bold">ซิงค์อัตโนมัติจาก Firebase ด้วย Apps Script (ทุก 5 นาทีตามรอบ Trigger)</p>
+          <p>โครงสร้าง Drive: <strong>หน่วยบริการชุมชนและสังคม / [ชื่องาน] / รูปถ่าย</strong> และ <strong>หน่วยบริการชุมชนและสังคม / [ชื่องาน] / ใบอนุญาตและเอกสาร</strong></p>
+          <div id="drive-connection-status-box" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs"></div>
+          <p>หากต้องการซิงค์ทันที ให้เจ้าของ Apps Script รัน <code>syncAllFromFirebase</code> จากตัวแก้ไข Script โดยตรง ระบบไม่เปิดให้หน้าเว็บสั่งเขียนข้อมูลผ่าน Web App สาธารณะ</p>
         </div>
-
         <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200">
-          <button type="button" onclick="syncAllRegistrationsToGoogleSheetNow()"
-            class="px-4 py-2 rounded-xl theme-btn-secondary text-xs font-bold flex items-center gap-1.5">
-            <i class="fa-solid fa-rotate"></i>
-            <span>ซิงค์ข้อมูลทั้งหมดในระบบขึ้น Sheet/Drive ตอนนี้</span>
-          </button>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="closeModal('modal-sheet-drive-sync')"
-              class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 text-xs font-bold">ปิด</button>
-            <button type="button" onclick="saveGasWebhookUrl()"
-              class="px-5 py-2 rounded-xl theme-btn-primary text-xs font-bold">บันทึก URL การเชื่อมต่อ</button>
-          </div>
+          <button type="button" onclick="checkGoogleDriveConnection()" class="px-4 py-2 rounded-xl theme-btn-secondary text-xs font-bold"><i class="fa-solid fa-rotate"></i> ตรวจสอบผลซิงค์ล่าสุด</button>
+          <a href="https://script.google.com/home" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold">เปิด Apps Script</a>
+          <button type="button" onclick="closeModal('modal-sheet-drive-sync')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold">ปิด</button>
         </div>
       </div>
     </div>
@@ -1854,14 +1834,14 @@
     };
 
     const RTDB_ROOT_PATH = 'bcc_chaplain_registration_v3';
-    const DATA_VERSION = '2026-12-02-v22-theme-realtime-stability-fix';
+    const DATA_VERSION = '2026-12-02-v21-owner-pull-sheet-drive';
 
     const GOOGLE_INTEGRATION = {
       SPREADSHEET_ID: '1-14X1ZNolOtB3UXvN2qTXsWD1d88FeVrP1j6igGNoOE',
       SPREADSHEET_URL: 'https://docs.google.com/spreadsheets/d/1-14X1ZNolOtB3UXvN2qTXsWD1d88FeVrP1j6igGNoOE/edit?usp=sharing',
       DRIVE_FOLDER_ID: '15x4u42LV1mn40qvopwstQnK_hjemKT3M',
       DRIVE_FOLDER_URL: 'https://drive.google.com/drive/folders/15x4u42LV1mn40qvopwstQnK_hjemKT3M?usp=sharing',
-      DEFAULT_GAS_WEBHOOK_URL: 'https://script.google.com/macros/s/AKfycbwr1ktcr8QAUGgO7W7J4qImUZ8qdzq-qS8nD9cWk-xKnaixDOJvvWArBvaSWER6MpT9hw/exec'
+      DEFAULT_GAS_WEBHOOK_URL: ''
     };
 
     let chapFirebaseReady = false;
@@ -1939,7 +1919,64 @@
       pendingCalendarRegId: null
     };
 
+    let cloudConnected = false;
+    let cloudLoaded = false;
+    let editBaseline = null;
+    let editBusy = false;
+    let formGeneration = 0, editGeneration = 0;
+    let pendingRegFiles = 0, pendingEditFiles = 0;
     const recentlyDeletedIds = new Set();
+
+    function requireCloud(admin = false) {
+      if (admin && !APP_STATE.isAdminAuthenticated) throw new Error('กรุณาเข้าสู่ระบบผู้ดูแล');
+      if (!chapFirebaseReady || !chapRtdb || !cloudLoaded || !cloudConnected) {
+        throw new Error('ยังไม่ได้เชื่อมต่อ Firebase กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่ ข้อมูลในฟอร์มยังคงอยู่');
+      }
+    }
+    function cloudRef(path = '') { return chapRtdb.ref(RTDB_ROOT_PATH + (path ? '/' + path : '')); }
+    function cloneData(v) { return JSON.parse(JSON.stringify(v)); }
+    function sameData(a, b) {
+      if (a === b) return true;
+      if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+      const ak = Object.keys(a).sort(), bk = Object.keys(b).sort();
+      return ak.length === bk.length && ak.every((k, i) => k === bk[i] && sameData(a[k], b[k]));
+    }
+    function normalizedReg(r) {
+      return { ...r, documents: Array.isArray(r.documents) ? r.documents.filter(Boolean) : mapToArray(r.documents), customValues: r.customValues || {} };
+    }
+    function regVersion(r) { return Number(r.revision) || 0; }
+    function nowThai() { return new Date().toLocaleString('th-TH', {dateStyle:'medium', timeStyle:'short'}); }
+    async function mutateRegistration(id, change, admin = false) {
+      requireCloud(admin);
+      const ref = cloudRef('registrations/' + id);
+      const result = await ref.transaction(current => {
+        if (!current || current.isAnonymized) return;
+        const next = change(normalizedReg(current));
+        if (!next) return;
+        return { ...next, revision: regVersion(current) + 1, updatedAt: nowThai() };
+      }, undefined, false);
+      if (!result.committed) throw new Error('ข้อมูลถูกแก้ไขหรือลบไปแล้ว กรุณาเปิดข้อมูลล่าสุดอีกครั้ง');
+      return normalizedReg(result.snapshot.val());
+    }
+    async function createRegistration(reg) {
+      requireCloud();
+      const ref = cloudRef('registrations');
+      let reason = '';
+      const result = await ref.transaction(current => {
+        const records = mapToArray(current);
+        if (records.some(r => r.refCode === reg.refCode || r.id === reg.id)) { reason = 'รหัสอ้างอิงซ้ำ กรุณาส่งใหม่'; return; }
+        if (reg.phone !== '-' && records.some(r => !r.isAnonymized && r.eventId === reg.eventId && r.positionId === reg.positionId && String(r.fullName).trim().toLowerCase() === reg.fullName.trim().toLowerCase() && normalizePhone(r.phone) === normalizePhone(reg.phone))) { reason = 'พบการสมัครชื่อและเบอร์โทรนี้ในตำแหน่งเดียวกันแล้ว กรุณาตรวจสอบสถานะ'; return; }
+        return { ...(current || {}), [reg.id]: reg };
+      }, undefined, false);
+      if (!result.committed) throw new Error(reason || 'บันทึกไม่สำเร็จ');
+    }
+    function normalizePhone(v) { return String(v || '').replace(/[^0-9]/g, '').replace(/^66(?=\d{9}$)/, '0'); }
+    function reportCloudError(err) { console.error(err); showToast(err.message || 'บันทึกข้อมูลไม่สำเร็จ', 'error'); }
+    function syncAfterCommit(reg, action = 'UPSERT_REGISTRATION') {
+      // The Apps Script owner trigger reads committed Firebase records; no browser POST.
+      // Do not claim that Google Sheet/Drive has completed until the trigger confirms it.
+    }
+
 
     function markIdAsDeleted(id) {
       if (!id) return;
@@ -1952,7 +1989,8 @@
         .replace(/[.$#\[\]\/]/g, '_')
         .replace(/\s+/g, ' ')
         .trim();
-      return cleaned || 'field';
+      const key = cleaned.replace(/[\u0000-\u001f\u007f]/g, '_') || 'field';
+      return key === '__proto__' || key === 'constructor' || key === 'prototype' ? '_' + key : key;
     }
 
     function sanitizeDriveFileName(nameStr) {
@@ -2133,6 +2171,7 @@
         const entry = {
           id: generateId('log'),
           timestamp: new Date().toLocaleString('th-TH'),
+          createdAt: Date.now(),
           actor: APP_STATE.isAdminAuthenticated ? 'ผู้ดูแลระบบ (Admin)' : 'ผู้ใช้งานทั่วไป (Public)',
           action,
           detail
@@ -2141,7 +2180,7 @@
         if (APP_STATE.auditLogs.length > 100) APP_STATE.auditLogs.length = 100;
         writeLocalCacheOnly();
         if (chapFirebaseReady && chapRtdb) {
-          chapRtdb.ref(`${RTDB_ROOT_PATH}/auditLogs`).set(APP_STATE.auditLogs).catch((err) => {
+          chapRtdb.ref(`${RTDB_ROOT_PATH}/auditLogs/${entry.id}`).set(entry).catch((err) => {
             console.warn('Audit log write failed:', err);
           });
         }
@@ -2298,190 +2337,33 @@
     }
 
     async function checkGoogleDriveConnection() {
-      const statusBox = document.getElementById('drive-connection-status-box');
-      const url = (document.getElementById('gas-webhook-url-input')?.value || getActiveGasWebhookUrl() || '').trim();
-      if (!statusBox) return;
-
-      statusBox.classList.remove('hidden');
-      if (!url) {
-        statusBox.className = 'p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800';
-        statusBox.innerHTML = '<i class="fa-solid fa-circle-xmark mr-1"></i> ยังไม่ได้ระบุ Google Apps Script Web App URL';
-        return;
-      }
-
-      statusBox.className = 'p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-800';
-      statusBox.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> กำลังตรวจสอบการเชื่อมต่อกับ Google Apps Script และ Google Drive...';
-
+      const box = document.getElementById('drive-connection-status-box');
+      if (!box) return;
+      box.classList.remove('hidden');
+      box.textContent = 'กำลังตรวจสอบผลการซิงค์ล่าสุดจาก Firebase...';
       try {
-        const res = await fetch(url, { method: 'GET' });
-        const text = await res.text();
-        let parsed = null;
-        try { parsed = JSON.parse(text); } catch (_) {}
-
-        if (res.ok && parsed && parsed.ok) {
-          statusBox.className = 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 space-y-1';
-          statusBox.innerHTML = `
-            <p class="font-bold"><i class="fa-solid fa-circle-check mr-1"></i> เชื่อมต่อ Web App สำเร็จ (${escapeHtml(parsed.service || 'Active')})</p>
-            <p>โครงสร้าง Drive: <strong>หน่วยบริการชุมชนและสังคม / [ชื่องาน] / รูปถ่าย &amp; ใบอนุญาตและเอกสาร</strong></p>
-          `;
-          showToast('เชื่อมต่อ Google Drive & Sheet สำเร็จ', 'success');
-        } else {
-          statusBox.className = 'p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1';
-          statusBox.innerHTML = `
-            <p class="font-bold"><i class="fa-solid fa-triangle-exclamation mr-1"></i> ตอบกลับไม่เป็นไปตามคาด (${res.status})</p>
-            <p>กรุณาตรวจว่าใน Apps Script ตั้งค่า Deploy เป็น <strong>Execute as: Me</strong> และ <strong>Who has access: Anyone</strong> แล้วหรือไม่</p>
-          `;
-          showToast('ตรวจพบจุดควรตรวจสอบที่การ Deploy Web App', 'warning');
+        requireCloud(true);
+        const snap = await cloudRef('sheetDriveSyncStatus').once('value');
+        const s = snap.val();
+        if (!s || s.version !== 'CHAP-v21-pull') {
+          box.className = 'p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900';
+          box.textContent = 'ยังไม่มีผลซิงค์จาก Apps Script รุ่นใหม่ กรุณารัน checkSetup และ installSyncTrigger ใน Apps Script';
+          return;
         }
+        const age = Date.now() - Date.parse(s.at);
+        const fresh = Number.isFinite(age) && age >= -60000 && age < 15*60*1000;
+        const ok = s.ok === true && fresh;
+        box.className = 'p-3 rounded-xl border text-xs ' + (ok ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-900');
+        box.textContent = `รอบล่าสุด: ${new Date(s.at).toLocaleString('th-TH')} | สำเร็จ ${Number(s.synced)||0}/${Number(s.total)||0} | ผิดพลาด ${Number(s.failed)||0} | รอรอบถัดไป ${Number(s.deferred)||0}` + (ok ? ' — รอบล่าสุดสำเร็จ' : ' — กรุณาตรวจสอบ Executions และคอลัมน์ Sync error ใน Sheet') + (!fresh ? ' (ผลซิงค์เก่าหรือไม่มีรอบใหม่)' : '');
       } catch (err) {
-        statusBox.className = 'p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 space-y-1';
-        statusBox.innerHTML = `
-          <p class="font-bold"><i class="fa-solid fa-circle-xmark mr-1"></i> ไม่สามารถเชื่อมต่อ Web App ได้</p>
-          <p>${escapeHtml(err && err.message ? err.message : String(err))}</p>
-        `;
-        showToast('เชื่อมต่อ Google Drive ไม่สำเร็จ', 'error');
+        box.className = 'p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800';
+        box.textContent = 'ตรวจสอบสถานะไม่ได้: ' + (err.message || String(err));
       }
     }
-
-    // =========================================================================
-    // GOOGLE SHEET & DRIVE SYNC BRIDGE (WITH EVENT & TYPE SUBFOLDERS)
-    // =========================================================================
-    function getActiveGasWebhookUrl() {
-      return (APP_STATE.gasWebhookUrl || GOOGLE_INTEGRATION.DEFAULT_GAS_WEBHOOK_URL || '').trim();
-    }
-
     function openSheetDriveSyncModal() {
-      const input = document.getElementById('gas-webhook-url-input');
-      if (input) input.value = getActiveGasWebhookUrl();
+      if (!APP_STATE.isAdminAuthenticated) return;
       document.getElementById('modal-sheet-drive-sync').classList.remove('hidden');
-    }
-
-    function saveGasWebhookUrl() {
-      const url = (document.getElementById('gas-webhook-url-input')?.value || '').trim();
-      APP_STATE.gasWebhookUrl = url;
-      writeLocalCacheOnly();
-      if (chapFirebaseReady && chapRtdb) {
-        chapRtdb.ref(`${RTDB_ROOT_PATH}/settings/gasWebhookUrl`).set(url).catch(() => {});
-      }
-      closeModal('modal-sheet-drive-sync');
-      showToast('บันทึก URL เชื่อมต่อ Google Sheet & Drive เรียบร้อยแล้ว', 'success');
-    }
-
-    async function urlToDataUrlIfNeeded(urlOrDataUrl, fallbackMime = 'image/jpeg') {
-      if (!urlOrDataUrl) return '';
-      if (String(urlOrDataUrl).startsWith('data:')) return urlOrDataUrl;
-      try {
-        const resp = await fetch(urlOrDataUrl);
-        if (!resp.ok) return urlOrDataUrl;
-        const blob = await resp.blob();
-        return await new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onloadend = () => resolve(reader.result || urlOrDataUrl);
-          reader.onerror = () => resolve(urlOrDataUrl);
-          reader.readAsDataURL(blob);
-        });
-      } catch (_) {
-        return urlOrDataUrl;
-      }
-    }
-
-    async function syncRegistrationToGoogleSheetAndDrive(reg, action = 'UPSERT_REGISTRATION') {
-      const webhookUrl = getActiveGasWebhookUrl();
-      if (!webhookUrl) return;
-
-      const ev = APP_STATE.events.find(e => e.id === reg.eventId);
-      const eventTitle = ev ? ev.title : (reg.eventTitle || 'กิจกรรมทั่วไป');
-      const { photoFileName, docFileNames } = buildApplicantDriveFileNames(
-        reg.fullName,
-        reg.refCode,
-        reg.documents || []
-      );
-
-      let photoPayloadData = reg.photoDataUrl || '';
-      if (action === 'UPSERT_REGISTRATION' && photoPayloadData && !photoPayloadData.startsWith('data:')) {
-        photoPayloadData = await urlToDataUrlIfNeeded(photoPayloadData, 'image/jpeg');
-      }
-
-      const rawDocs = Array.isArray(reg.documents) ? reg.documents : [];
-      const docsWithData = [];
-      for (let idx = 0; idx < rawDocs.length; idx++) {
-        const d = rawDocs[idx];
-        let docData = d.dataUrl || '';
-        if (action === 'UPSERT_REGISTRATION' && docData && !docData.startsWith('data:')) {
-          docData = await urlToDataUrlIfNeeded(docData, d.type || 'application/pdf');
-        }
-        docsWithData.push({
-          ...d,
-          name: docFileNames[idx] || d.name,
-          targetDriveFileName: docFileNames[idx] || d.name,
-          dataUrl: docData
-        });
-      }
-
-      const payload = {
-        action,
-        spreadsheetId: GOOGLE_INTEGRATION.SPREADSHEET_ID,
-        driveFolderId: GOOGLE_INTEGRATION.DRIVE_FOLDER_ID,
-        eventTitle,
-        photoTargetFileName: photoFileName,
-        registration: {
-          ...reg,
-          eventTitle,
-          photoDataUrl: photoPayloadData,
-          documents: docsWithData
-        }
-      };
-
-      try {
-        const res = await fetch(webhookUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json().catch(() => null);
-        if (data && data.ok && action === 'UPSERT_REGISTRATION') {
-          let updatedLinks = false;
-          if (data.photoDriveUrl) {
-            reg.photoDriveUrl = data.photoDriveUrl;
-            updatedLinks = true;
-          }
-          if (Array.isArray(data.docDriveUrls) && data.docDriveUrls.length > 0) {
-            reg.docDriveUrls = data.docDriveUrls;
-            updatedLinks = true;
-          }
-          if (data.eventFolderUrl) {
-            reg.eventFolderUrl = data.eventFolderUrl;
-            updatedLinks = true;
-          }
-          writeLocalCacheOnly();
-          if (updatedLinks && chapFirebaseReady && chapRtdb) {
-            chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${reg.id}`).update({
-              photoDriveUrl: reg.photoDriveUrl || '',
-              docDriveUrls: reg.docDriveUrls || [],
-              eventFolderUrl: reg.eventFolderUrl || ''
-            }).catch(() => {});
-          }
-        }
-      } catch (err) {
-        console.warn('Google Sheet & Drive sync warning:', err);
-      }
-    }
-
-    async function syncAllRegistrationsToGoogleSheetNow() {
-      const webhookUrl = getActiveGasWebhookUrl();
-      if (!webhookUrl) {
-        showToast('กรุณากรอก Google Apps Script Web App URL ก่อนกดซิงค์', 'warning');
-        return;
-      }
-      if (APP_STATE.registrations.length === 0) {
-        showToast('ยังไม่มีข้อมูลผู้ลงทะเบียนในระบบ', 'info');
-        return;
-      }
-      showToast(`กำลังซิงค์ข้อมูลและอัปโหลดรูปภาพ/ใบอนุญาต ${APP_STATE.registrations.length} รายการ...`, 'info');
-      for (const reg of APP_STATE.registrations) {
-        await syncRegistrationToGoogleSheetAndDrive(reg, 'UPSERT_REGISTRATION');
-      }
-      showToast('ซิงค์ข้อมูลและแยกโฟลเดอร์รูปถ่าย/ใบอนุญาตขึ้น Drive เรียบร้อยแล้ว', 'success');
+      checkGoogleDriveConnection();
     }
 
     // =========================================================================
@@ -2570,15 +2452,14 @@
     }
 
     // =========================================================================
-    // FIREBASE REALTIME DATABASE + STORAGE SYNC (STABLE & ISOLATED)
+    // FIREBASE REALTIME DATABASE + STORAGE SYNC
     // =========================================================================
     function writeLocalCacheOnly() {
       try {
         localStorage.setItem(STORAGE_KEYS.VERSION, DATA_VERSION);
         localStorage.setItem(STORAGE_KEYS.EVENTS, JSON.stringify(APP_STATE.events));
         localStorage.setItem(STORAGE_KEYS.DEPARTMENTS, JSON.stringify(APP_STATE.departments));
-        localStorage.setItem(STORAGE_KEYS.REGISTRATIONS, JSON.stringify(APP_STATE.registrations));
-        localStorage.setItem(STORAGE_KEYS.AUDIT_LOGS, JSON.stringify(APP_STATE.auditLogs));
+        // ไม่เขียนข้อมูลส่วนบุคคลหรือเอกสารลง localStorage ใหม่
         localStorage.setItem(STORAGE_KEYS.THEME, JSON.stringify(APP_STATE.theme));
         localStorage.setItem(STORAGE_KEYS.GAS_WEBHOOK, APP_STATE.gasWebhookUrl || '');
       } catch (e) {
@@ -2586,7 +2467,7 @@
       }
     }
 
-    function withTimeout(promise, ms = 5000) {
+    function withTimeout(promise, ms = 3000) {
       return Promise.race([
         promise,
         new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
@@ -2594,58 +2475,33 @@
     }
 
     async function uploadRegistrationAssetsInBackground(reg) {
-      if (!chapStorage || !chapRtdb || !reg || !reg.id) return;
-      let changed = false;
-      const updated = { ...reg };
-      const { photoFileName, docFileNames } = buildApplicantDriveFileNames(
-        updated.fullName,
-        updated.refCode,
-        updated.documents || []
-      );
-
+      // Legacy name retained; callers await it BEFORE committing registration.
+      const next = cloneData(reg);
+      const names = buildApplicantDriveFileNames(next.fullName, next.refCode, next.documents);
+      const folder = `chap-form-assets/${next.id}/${generateId('asset')}`;
+      async function upload(data, filename) {
+        if (!data || !String(data).startsWith('data:')) return data || '';
+        if (!chapStorage) throw new Error('ไม่สามารถเชื่อมต่อ Firebase Storage');
+        const parsed = dataUrlToBlob(data);
+        if (!parsed || !parsed.blob.size || parsed.blob.size > 4 * 1024 * 1024) throw new Error('ไฟล์แนบไม่ถูกต้องหรือเกิน 4 MB');
+        const ref = chapStorage.ref(`${folder}/${filename}`);
+        // Never replace a failed upload with an empty string.
+        await ref.put(parsed.blob, {contentType: parsed.mime});
+        return await ref.getDownloadURL();
+      }
+      // Keep inline data when Storage is unavailable, within a conservative RTDB payload limit.
+      // The original data stays in the form until the Firebase record is acknowledged.
       try {
-        if (typeof updated.photoDataUrl === 'string' && /^data:image\//i.test(updated.photoDataUrl)) {
-          const parsed = dataUrlToBlob(updated.photoDataUrl);
-          if (parsed && parsed.blob.size <= 2 * 1024 * 1024) {
-            const ref = chapStorage.ref(`chap-form-assets/${photoFileName}`);
-            await withTimeout(ref.put(parsed.blob, { contentType: parsed.mime }), 5000);
-            updated.photoDataUrl = await withTimeout(ref.getDownloadURL(), 3000);
-            changed = true;
-          }
+        next.photoDataUrl = await upload(next.photoDataUrl, names.photoFileName);
+        for (let i = 0; i < next.documents.length; i++) {
+          const d = next.documents[i];
+          d.dataUrl = await upload(d.dataUrl, names.docFileNames[i]);
         }
-
-        if (Array.isArray(updated.documents) && updated.documents.length > 0) {
-          const nextDocs = [];
-          for (let i = 0; i < updated.documents.length; i++) {
-            const d = updated.documents[i];
-            const targetFileName = docFileNames[i] || sanitizeDriveFileName(d?.name || `doc_${i + 1}`);
-            if (d && typeof d.dataUrl === 'string' && /^data:(image\/|application\/pdf)/i.test(d.dataUrl)) {
-              const parsed = dataUrlToBlob(d.dataUrl);
-              if (parsed && parsed.blob.size <= 3 * 1024 * 1024) {
-                const ref = chapStorage.ref(`chap-form-assets/${targetFileName}`);
-                await withTimeout(ref.put(parsed.blob, { contentType: parsed.mime }), 5000);
-                const url = await withTimeout(ref.getDownloadURL(), 3000);
-                nextDocs.push({ ...d, name: targetFileName, dataUrl: url });
-                changed = true;
-              } else {
-                nextDocs.push({ name: targetFileName, type: d.type, dataUrl: '' });
-                changed = true;
-              }
-            } else {
-              nextDocs.push({ ...d, name: targetFileName });
-            }
-          }
-          updated.documents = nextDocs;
-        }
-
-        if (changed) {
-          await chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${updated.id}`).update({
-            photoDataUrl: updated.photoDataUrl || '',
-            documents: updated.documents || []
-          }).catch((err) => console.warn('Asset URL update warning:', err));
-        }
+        return next;
       } catch (err) {
-        console.warn('Background asset upload warning:', err);
+        console.warn('Storage upload failed; preserving original inline files', err);
+        if (new Blob([JSON.stringify(reg)]).size > 8 * 1024 * 1024) throw new Error('อัปโหลดไฟล์ไม่สำเร็จและข้อมูลมีขนาดใหญ่ กรุณาตรวจสอบ Storage หรือลดขนาดไฟล์');
+        return reg;
       }
     }
 
@@ -2677,10 +2533,7 @@
 
     function mapToArray(obj) {
       if (!obj || typeof obj !== 'object') return [];
-      return Object.entries(obj).map(([key, val]) => ({
-        ...(val || {}),
-        id: (val && val.id) || key
-      }));
+      return Object.entries(obj).filter(([,v]) => v && typeof v === 'object').map(([key,val]) => ({ ...val, id: val.id || key }));
     }
 
     async function syncStateToRtdb() {
@@ -2695,12 +2548,10 @@
       try {
         const rootRef = chapRtdb.ref(RTDB_ROOT_PATH);
         await withTimeout(rootRef.update({
-          departments: arrayToMapById(APP_STATE.departments, 'dept'),
-          events: arrayToMapById(APP_STATE.events, 'ev'),
           theme: APP_STATE.theme,
           dataVersion: DATA_VERSION,
           updatedAt: Date.now()
-        }), 5000);
+        }), 3500);
         setSyncBadge('online', 'ซิงค์เรียลไทม์แล้ว');
       } catch (error) {
         console.error('RTDB config sync error:', error);
@@ -2719,21 +2570,21 @@
       APP_STATE.isApplyingRemoteSnapshot = true;
       try {
         if (raw.departments) {
-          const depts = Array.isArray(raw.departments) ? raw.departments : mapToArray(raw.departments);
+          const depts = Array.isArray(raw.departments) ? raw.departments.filter(Boolean) : mapToArray(raw.departments);
           APP_STATE.departments = depts;
         } else {
           APP_STATE.departments = [];
         }
 
         if (raw.events) {
-          const evs = (Array.isArray(raw.events) ? raw.events : mapToArray(raw.events))
+          const evs = (Array.isArray(raw.events) ? raw.events.filter(Boolean) : mapToArray(raw.events))
             .filter(ev => !recentlyDeletedIds.has(ev.id));
           APP_STATE.events = evs.map(ev => ({
             ...ev,
             regCloseDate: ev.regCloseDate !== undefined && ev.regCloseDate !== null ? String(ev.regCloseDate) : '',
             fieldReqs: { ...DEFAULT_FIELD_REQS, ...(ev.fieldReqs || {}) },
-            customFields: Array.isArray(ev.customFields) ? ev.customFields : mapToArray(ev.customFields),
-            positions: (Array.isArray(ev.positions) ? ev.positions : mapToArray(ev.positions)).map(p => ({
+            customFields: Array.isArray(ev.customFields) ? ev.customFields.filter(Boolean) : mapToArray(ev.customFields),
+            positions: (Array.isArray(ev.positions) ? ev.positions.filter(Boolean) : mapToArray(ev.positions)).map(p => ({
               ...p,
               details: p.details !== undefined && p.details !== null ? String(p.details) : ''
             }))
@@ -2743,23 +2594,19 @@
         }
 
         if (raw.registrations) {
-          const regs = (Array.isArray(raw.registrations) ? raw.registrations : mapToArray(raw.registrations))
+          const regs = (Array.isArray(raw.registrations) ? raw.registrations.filter(Boolean) : mapToArray(raw.registrations))
             .filter(r => !recentlyDeletedIds.has(r.id));
           regs.sort((a, b) => String(b.id || '').localeCompare(String(a.id || '')));
           APP_STATE.registrations = regs.map(r => ({
             ...r,
-            documents: Array.isArray(r.documents) ? r.documents : mapToArray(r.documents),
+            documents: Array.isArray(r.documents) ? r.documents.filter(Boolean) : mapToArray(r.documents),
             customValues: (r.customValues && typeof r.customValues === 'object') ? r.customValues : {}
           }));
         } else {
           APP_STATE.registrations = [];
         }
 
-        if (Array.isArray(raw.auditLogs)) {
-          APP_STATE.auditLogs = raw.auditLogs;
-        } else {
-          APP_STATE.auditLogs = [];
-        }
+        APP_STATE.auditLogs = mapToArray(raw.auditLogs).sort((a,b) => (Number(b.createdAt)||0) - (Number(a.createdAt)||0)).slice(0,100);
 
         if (raw.theme && typeof raw.theme === 'object') {
           APP_STATE.theme = { ...APP_STATE.theme, ...raw.theme };
@@ -2788,7 +2635,8 @@
       }
       rtdbListenerAttached = true;
       rootRef.on('value', (snapshot) => {
-        setSyncBadge('online', 'ซิงค์เรียลไทม์แล้ว');
+        cloudLoaded = true;
+        setSyncBadge(cloudConnected ? 'online' : 'error', cloudConnected ? 'ซิงค์เรียลไทม์แล้ว' : 'ออฟไลน์');
         if (!snapshot.exists()) {
           applyRtdbSnapshotData({
             departments: [],
@@ -2800,6 +2648,7 @@
         }
         applyRtdbSnapshotData(snapshot.val() || {});
       }, (error) => {
+        cloudLoaded = false;
         console.error('RTDB listener error:', error);
         setSyncBadge('error', 'เชื่อมต่อขัดข้อง');
       });
@@ -2808,8 +2657,9 @@
     async function loadStateFromFirebase() {
       if (!chapFirebaseReady || !chapRtdb) return 'error';
       try {
-        const snap = await withTimeout(chapRtdb.ref(RTDB_ROOT_PATH).get(), 5000);
-        if (!snap.exists()) return 'empty';
+        const snap = await withTimeout(chapRtdb.ref(RTDB_ROOT_PATH).get(), 3500);
+        cloudLoaded = true;
+        if (!snap.exists()) { applyRtdbSnapshotData({}); return 'empty'; }
         applyRtdbSnapshotData(snap.val() || {});
         setSyncBadge('online', 'ซิงค์เรียลไทม์แล้ว');
         return 'loaded';
@@ -2821,7 +2671,7 @@
     }
 
     async function forceFreshCloudSync() {
-      clearLocalCacheKeys();
+      if (!APP_STATE.isAdminAuthenticated) return;
       setSyncBadge('syncing', 'กำลังล้างแคช...');
       const status = await loadStateFromFirebase();
       startRealtimeFirebaseSync();
@@ -2891,9 +2741,7 @@
       try {
         const storedVer = localStorage.getItem(STORAGE_KEYS.VERSION);
         const urlParams = new URLSearchParams(window.location.search);
-        if (storedVer !== DATA_VERSION || urlParams.get('reset') === '1') {
-          clearLocalCacheKeys();
-        }
+        // Keep legacy local cache intact for manual recovery; never clear on version changes.
 
         const savedDepts = JSON.parse(localStorage.getItem(STORAGE_KEYS.DEPARTMENTS) || 'null');
         const savedEvents = JSON.parse(localStorage.getItem(STORAGE_KEYS.EVENTS) || 'null');
@@ -2905,7 +2753,7 @@
 
         APP_STATE.gasWebhookUrl = savedWebhook || GOOGLE_INTEGRATION.DEFAULT_GAS_WEBHOOK_URL;
         if (savedTheme) APP_STATE.theme = { ...APP_STATE.theme, ...savedTheme };
-        APP_STATE.departments = Array.isArray(savedDepts) ? savedDepts : seed.departments;
+        APP_STATE.departments = Array.isArray(savedDepts) ? savedDepts : [];
         APP_STATE.events = Array.isArray(savedEvents)
           ? savedEvents.map(ev => ({
               ...ev,
@@ -2917,69 +2765,68 @@
                 details: p.details !== undefined && p.details !== null ? String(p.details) : ''
               }))
             }))
-          : seed.events;
-        APP_STATE.registrations = Array.isArray(savedRegs) ? savedRegs : [];
-        APP_STATE.auditLogs = Array.isArray(savedLogs) ? savedLogs : [];
+          : [];
+        APP_STATE.registrations = [];
+        APP_STATE.auditLogs = [];
       } catch (err) {
         console.error('Error loading state:', err);
       }
     }
 
     function refreshActiveViewsAfterDataUpdate() {
-      try { applyThemeVariables(APP_STATE.theme); } catch (e) { console.warn(e); }
-      try { renderUserEventsGrid(); } catch (e) { console.warn(e); }
+      applyThemeVariables(APP_STATE.theme);
+      renderUserEventsGrid();
 
       if (APP_STATE.selectedEventId) {
-        try {
-          const ev = APP_STATE.events.find(e => e.id === APP_STATE.selectedEventId);
-          if (ev && isEventRegistrationOpen(ev)) {
-            const posSelect = document.getElementById('reg-position');
-            const prevPos = posSelect ? posSelect.value : '';
-            const dept = getDepartmentById(ev.departmentId);
-            const titleEl = document.getElementById('selected-event-title');
-            const metaEl = document.getElementById('selected-event-meta');
-            const coordEl = document.getElementById('selected-event-coordinator');
-            if (titleEl) titleEl.textContent = ev.title;
-            if (metaEl) metaEl.textContent = `${formatDateRange(ev.startDate, ev.endDate)} • สถานที่: ${ev.location}${ev.regCloseDate ? ' • ปิดรับสมัคร: ' + formatThaiDate(ev.regCloseDate) : ''}`;
-            if (coordEl) coordEl.textContent = dept ? `หน่วยงานรับผิดชอบ: ${dept.name} | ผู้ประสานงานหลัก: ${dept.coordinator || '-'} (${dept.contact || '-'})` : '';
-            if (posSelect) {
-              posSelect.innerHTML = `<option value="">-- กรุณาเลือกตำแหน่งที่ต้องการสมัคร --</option>` +
-                (ev.positions || []).map(p => buildPositionOptionHtml(ev.id, p)).join('');
-              if (prevPos && Array.from(posSelect.options).some(o => o.value === prevPos)) {
-                posSelect.value = prevPos;
-              }
+        const ev = APP_STATE.events.find(e => e.id === APP_STATE.selectedEventId);
+        if (ev && isEventRegistrationOpen(ev)) {
+          const posSelect = document.getElementById('reg-position');
+          const prevPos = posSelect ? posSelect.value : '';
+          const dept = getDepartmentById(ev.departmentId);
+          document.getElementById('selected-event-title').textContent = ev.title;
+          document.getElementById('selected-event-meta').textContent =
+            `${formatDateRange(ev.startDate, ev.endDate)} • สถานที่: ${ev.location}${ev.regCloseDate ? ' • ปิดรับสมัคร: ' + formatThaiDate(ev.regCloseDate) : ''}`;
+          document.getElementById('selected-event-coordinator').textContent = dept
+            ? `หน่วยงานรับผิดชอบ: ${dept.name} | ผู้ประสานงานหลัก: ${dept.coordinator || '-'} (${dept.contact || '-'})`
+            : '';
+          if (posSelect) {
+            posSelect.innerHTML = `<option value="">-- กรุณาเลือกตำแหน่งที่ต้องการสมัคร --</option>` +
+              (ev.positions || []).map(p => {
+                const approved = getApprovedCountForPosition(ev.id, p.id);
+                const rem = Math.max(0, (Number(p.quota) || 0) - approved);
+                const detailTag = p.details ? ` — ${p.details}` : '';
+                return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (ว่าง ${rem}/${p.quota} ตำแหน่ง)${escapeHtml(detailTag)}</option>`;
+              }).join('');
+            if (prevPos && Array.from(posSelect.options).some(o => o.value === prevPos)) {
+              posSelect.value = prevPos;
             }
-            handlePositionChange();
-            applyEventFieldRequirementsToForm(ev);
-          } else {
-            clearSelectedEvent();
           }
-        } catch (e) { console.warn(e); }
+          applyEventFieldRequirementsToForm(ev);
+          handlePositionChange();
+          const savedFields = new Map(Array.from(document.querySelectorAll('[data-custom-field-id]')).map(el => [el.dataset.customFieldId, el.value]));
+          renderUserCustomFields(ev);
+          document.querySelectorAll('[data-custom-field-id]').forEach(el => { if (savedFields.has(el.dataset.customFieldId)) el.value = savedFields.get(el.dataset.customFieldId); });
+        } else {
+          clearSelectedEvent();
+        }
       }
 
-      try {
-        const statusQ = document.getElementById('status-search-input')?.value.trim();
-        if (statusQ && !document.getElementById('view-status')?.classList.contains('hidden')) {
-          renderStatusSearchResults(statusQ);
-        }
-      } catch (e) { console.warn(e); }
+      const statusQ = document.getElementById('status-search-input')?.value.trim();
+      if (statusQ && !document.getElementById('view-status')?.classList.contains('hidden')) {
+        renderStatusSearchResults(statusQ);
+      }
 
       if (APP_STATE.isAdminAuthenticated) {
-        try { populateFilterEventSelect(); } catch (e) {}
-        try { renderAdminRegistrationsTable(); } catch (e) {}
-        try { populateEventDepartmentDropdown(); } catch (e) {}
-        try { renderAdminEventsList(); } catch (e) {}
-        try { renderAdminDepartmentsList(); } catch (e) {}
-        try { populateReportEventSelect(); } catch (e) {}
-        try { renderReportPreview(); } catch (e) {}
-        try { populateErasureEventSelect(); } catch (e) {}
-        try { renderErasureSearchList(); } catch (e) {}
-        try { renderAuditLogs(); } catch (e) {}
-        try {
-          if (!document.getElementById('admin-tab-theme')?.classList.contains('hidden')) {
-            syncThemeInputsFromState();
-          }
-        } catch (e) {}
+        populateFilterEventSelect();
+        renderAdminRegistrationsTable();
+        populateEventDepartmentDropdown();
+        renderAdminEventsList();
+        renderAdminDepartmentsList();
+        populateReportEventSelect();
+        renderReportPreview();
+        populateErasureEventSelect();
+        renderErasureSearchList();
+        renderAuditLogs();
       }
     }
 
@@ -3032,7 +2879,7 @@
     }
 
     // =========================================================================
-    // USER REGISTRATION FLOW (APPROVED-ONLY QUOTA & FULL POSITION LOCK)
+    // USER REGISTRATION FLOW
     // =========================================================================
     function getDepartmentById(deptId) {
       return APP_STATE.departments.find(d => d.id === deptId) || null;
@@ -3040,29 +2887,8 @@
 
     function getApprovedCountForPosition(eventId, positionId) {
       return APP_STATE.registrations.filter(r =>
-        r.eventId === eventId &&
-        r.positionId === positionId &&
-        r.status === 'approved'
+        r.eventId === eventId && r.positionId === positionId && r.status === 'approved'
       ).length;
-    }
-
-    function getRemainingQuotaForPosition(eventId, pos) {
-      if (!pos) return 0;
-      const quota = Math.max(0, Number(pos.quota) || 0);
-      const approved = getApprovedCountForPosition(eventId, pos.id);
-      return Math.max(0, quota - approved);
-    }
-
-    function buildPositionOptionHtml(eventId, pos) {
-      const quota = Math.max(0, Number(pos.quota) || 0);
-      const approved = getApprovedCountForPosition(eventId, pos.id);
-      const rem = Math.max(0, quota - approved);
-      const isFull = rem <= 0;
-      const detailTag = pos.details ? ` — ${pos.details}` : '';
-      const statusText = isFull
-        ? `(เต็มแล้ว 0/${quota} ตำแหน่ง)`
-        : `(ว่าง ${rem}/${quota} ตำแหน่ง)`;
-      return `<option value="${escapeHtml(pos.id)}" ${isFull ? 'disabled' : ''}>${escapeHtml(pos.name)} ${statusText}${escapeHtml(detailTag)}</option>`;
     }
 
     function renderUserEventsGrid() {
@@ -3097,7 +2923,7 @@
                   ${escapeHtml(dept ? dept.name : 'ฝ่ายศาสนกิจ')}
                 </span>
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${remaining > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">
-                  ${remaining > 0 ? `ว่าง ${remaining}/${totalQuota} ตำแหน่ง` : `เต็มแล้ว 0/${totalQuota}`}
+                  ว่าง ${remaining}/${totalQuota} ตำแหน่ง
                 </span>
               </div>
 
@@ -3114,10 +2940,8 @@
             </div>
 
             <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-              <span class="text-xs font-bold ${remaining > 0 ? 'theme-text-primary' : 'text-rose-600'}">
-                ${remaining > 0 ? 'คลิกเพื่อเลือกกิจกรรมนี้' : 'ทุกตำแหน่งเต็มแล้ว'}
-              </span>
-              <i class="fa-solid fa-arrow-right text-xs ${remaining > 0 ? 'theme-text-primary' : 'text-rose-600'}"></i>
+              <span class="text-xs font-bold theme-text-primary">คลิกเพื่อเลือกกิจกรรมนี้</span>
+              <i class="fa-solid fa-arrow-right text-xs theme-text-primary"></i>
             </div>
           </div>`;
       }).join('');
@@ -3130,12 +2954,8 @@
         renderUserEventsGrid();
         return;
       }
-
-      const totalRemaining = (ev.positions || []).reduce((sum, p) => sum + getRemainingQuotaForPosition(ev.id, p), 0);
-      if (totalRemaining <= 0) {
-        showToast('กิจกรรมนี้ทุกตำแหน่งเต็มแล้ว (อนุมัติครบตามจำนวนรับแล้ว)', 'warning');
-      }
-
+      if (APP_STATE.isSubmittingRegistration) return;
+      if (APP_STATE.selectedEventId !== eventId) { formGeneration++; resetRegistrationForm(); }
       APP_STATE.selectedEventId = eventId;
       renderUserEventsGrid();
 
@@ -3152,15 +2972,21 @@
 
       const posSelect = document.getElementById('reg-position');
       posSelect.innerHTML = `<option value="">-- กรุณาเลือกตำแหน่งที่ต้องการสมัคร --</option>` +
-        (ev.positions || []).map(p => buildPositionOptionHtml(ev.id, p)).join('');
+        (ev.positions || []).map(p => {
+          const approved = getApprovedCountForPosition(ev.id, p.id);
+          const rem = Math.max(0, (Number(p.quota) || 0) - approved);
+          const detailTag = p.details ? ` — ${p.details}` : '';
+          return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (ว่าง ${rem}/${p.quota} ตำแหน่ง)${escapeHtml(detailTag)}</option>`;
+        }).join('');
 
-      handlePositionChange();
       applyEventFieldRequirementsToForm(ev);
+      handlePositionChange();
       renderUserCustomFields(ev);
       wrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function clearSelectedEvent() {
+      formGeneration++;
       APP_STATE.selectedEventId = null;
       stopLiveCamera();
       document.getElementById('registration-form-wrapper').classList.add('hidden');
@@ -3202,37 +3028,14 @@
     function handlePositionChange() {
       const ev = APP_STATE.events.find(e => e.id === APP_STATE.selectedEventId);
       if (!ev) return;
-      const posSelect = document.getElementById('reg-position');
-      const posId = posSelect ? posSelect.value : '';
+      const posId = document.getElementById('reg-position').value;
       const pos = (ev.positions || []).find(p => p.id === posId);
       const detailsHint = document.getElementById('selected-position-details-hint');
       const exemptNotice = document.getElementById('position-doc-exempt-notice');
       const docsSection = document.getElementById('section-reg-docs');
       const docsBadge = document.getElementById('badge-req-docs');
-      const submitBtn = document.getElementById('btn-submit-registration');
-
-      if (pos) {
-        const rem = getRemainingQuotaForPosition(ev.id, pos);
-        if (rem <= 0) {
-          if (detailsHint) {
-            detailsHint.className = 'mt-1.5 text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 font-semibold';
-            detailsHint.innerHTML = `<i class="fa-solid fa-circle-exclamation text-rose-600 mr-1"></i>ตำแหน่ง "${escapeHtml(pos.name)}" เต็มแล้ว (อนุมัติครบ ${pos.quota} ตำแหน่งแล้ว) กรุณาเลือกตำแหน่งอื่น`;
-            detailsHint.classList.remove('hidden');
-          }
-          if (submitBtn && !APP_STATE.isSubmittingRegistration) {
-            submitBtn.disabled = true;
-          }
-          showToast(`ตำแหน่ง "${pos.name}" เต็มแล้ว ไม่สามารถสมัครตำแหน่งนี้ได้`, 'warning');
-          return;
-        }
-      }
-
-      if (submitBtn && !APP_STATE.isSubmittingRegistration) {
-        submitBtn.disabled = false;
-      }
 
       if (detailsHint) {
-        detailsHint.className = 'hidden mt-1.5 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2';
         if (pos && pos.details && String(pos.details).trim()) {
           detailsHint.innerHTML = `<i class="fa-solid fa-circle-info theme-text-secondary mr-1"></i><strong>รายละเอียดตำแหน่ง:</strong> ${escapeHtml(pos.details)}`;
           detailsHint.classList.remove('hidden');
@@ -3243,7 +3046,7 @@
       }
 
       const baseMode = ev.fieldReqs?.documents || 'required';
-      if (!pos || pos.docPolicy === 'default') {
+      if (!pos || !pos.docPolicy || pos.docPolicy === 'default') {
         exemptNotice.classList.add('hidden');
         if (baseMode === 'hidden') {
           docsSection.classList.add('hidden');
@@ -3383,23 +3186,21 @@
       stopLiveCamera();
     }
 
-    function handlePhotoFileUpload(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        const img = new Image();
-        img.onload = function () {
-          const compressed = compressImageToDataUrl(img, img.width, img.height, 480, 0.6);
-          setPhotoPreview(compressed, `อัปโหลดรูปภาพ: ${file.name}`);
-        };
-        img.onerror = function () {
-          showToast('ไม่สามารถอ่านไฟล์รูปภาพได้ กรุณาเลือกไฟล์ใหม่อีกครั้ง', 'error');
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-      event.target.value = '';
+    function readFileData(file) {
+      return new Promise((resolve,reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reader.onabort = () => reject(new Error('อ่านไฟล์ไม่สำเร็จ')); reader.readAsDataURL(file); });
+    }
+    async function readImageFile(file, maxDim, quality) {
+      const data = await readFileData(file);
+      return new Promise((resolve,reject) => { const img = new Image(); img.onload = () => { try { resolve(compressImageToDataUrl(img,img.width,img.height,maxDim,quality)); } catch (e) { reject(e); } }; img.onerror = () => reject(new Error('ไม่สามารถอ่านรูปภาพ')); img.src = data; });
+    }
+    async function handlePhotoFileUpload(event) {
+      const file = event.target.files?.[0]; event.target.value = ''; if (!file) return;
+      const generation = formGeneration; pendingRegFiles++;
+      try {
+        if (!file.type.startsWith('image/') || file.size > 20 * 1024 * 1024) throw new Error('กรุณาเลือกไฟล์รูปภาพไม่เกิน 20 MB');
+        const data = await readImageFile(file, 480, 0.6);
+        if (generation === formGeneration) setPhotoPreview(data, 'อัปโหลดรูปภาพ: ' + file.name);
+      } catch (err) { reportCloudError(err); } finally { pendingRegFiles--; }
     }
 
     function setPhotoPreview(dataUrl, statusText) {
@@ -3424,41 +3225,24 @@
       if (input) input.value = '';
     }
 
-    function handleDocumentsUpload(event) {
-      const files = Array.from(event.target.files || []);
-      if (files.length === 0) return;
-
-      files.forEach(file => {
-        if (file.size > 4 * 1024 * 1024) {
-          showToast(`ไฟล์ ${file.name} มีขนาดใหญ่เกิน 4MB กรุณาย่อขนาดไฟล์`, 'warning');
-          return;
+    async function handleDocumentsUpload(event) {
+      const files = Array.from(event.target.files || []); event.target.value = '';
+      const generation = formGeneration; pendingRegFiles++;
+      try {
+        for (const file of files) {
+          if (generation !== formGeneration) break;
+          if (file.size > 4 * 1024 * 1024 || !file.size) { showToast('ไฟล์ไม่ถูกต้องหรือเกิน 4 MB: ' + file.name, 'warning'); continue; }
+          try {
+            let data, type;
+            if (file.type.startsWith('image/')) { data = await readImageFile(file, 800, 0.65); type = 'image/jpeg'; }
+            else if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
+              if (new TextDecoder().decode(await file.slice(0,5).arrayBuffer()) !== '%PDF-') throw new Error('ไฟล์ PDF ไม่ถูกต้อง');
+              data = await readFileData(new Blob([file], {type:'application/pdf'})); type = 'application/pdf';
+            } else throw new Error('รองรับเฉพาะรูปภาพและ PDF');
+            if (generation === formGeneration) { APP_STATE.uploadedDocs.push({name:file.name,type,dataUrl:data}); renderUploadedDocsList(); }
+          } catch (err) { reportCloudError(err); }
         }
-        const reader = new FileReader();
-        reader.onload = function (e) {
-          if (file.type && file.type.startsWith('image/')) {
-            const img = new Image();
-            img.onload = function () {
-              const compressed = compressImageToDataUrl(img, img.width, img.height, 800, 0.65);
-              APP_STATE.uploadedDocs.push({
-                name: file.name,
-                type: 'image/jpeg',
-                dataUrl: compressed
-              });
-              renderUploadedDocsList();
-            };
-            img.src = e.target.result;
-          } else {
-            APP_STATE.uploadedDocs.push({
-              name: file.name,
-              type: file.type || 'application/octet-stream',
-              dataUrl: e.target.result
-            });
-            renderUploadedDocsList();
-          }
-        };
-        reader.readAsDataURL(file);
-      });
-      event.target.value = '';
+      } finally { pendingRegFiles--; }
     }
 
     function removeUploadedDoc(index) {
@@ -3487,6 +3271,9 @@
     }
 
     function resetRegistrationForm() {
+      if (APP_STATE.isSubmittingRegistration) return;
+      formGeneration++;
+      stopLiveCamera();
       const form = document.getElementById('user-registration-form');
       if (form) form.reset();
       clearSelectedPhoto();
@@ -3505,11 +3292,13 @@
         : '<i class="fa-solid fa-paper-plane"></i><span>ยืนยันส่งข้อมูลลงทะเบียน</span>';
     }
 
-    function handleRegistrationSubmit(event) {
+    async function handleRegistrationSubmit(event) {
       event.preventDefault();
       if (APP_STATE.isSubmittingRegistration) return;
 
       try {
+        requireCloud();
+        if (pendingRegFiles) throw new Error('กรุณารอให้ระบบอ่านไฟล์แนบเสร็จก่อน');
         const ev = APP_STATE.events.find(e => e.id === APP_STATE.selectedEventId);
         if (!ev) {
           showToast('กรุณาเลือกกิจกรรมที่ต้องการลงทะเบียน', 'error');
@@ -3527,13 +3316,6 @@
           return;
         }
 
-        const remainingInPos = getRemainingQuotaForPosition(ev.id, pos);
-        if (remainingInPos <= 0) {
-          showToast(`ตำแหน่ง "${pos.name}" เต็มแล้ว (อนุมัติครบ ${pos.quota} ตำแหน่งแล้ว) กรุณาเลือกตำแหน่งอื่น`, 'error');
-          handlePositionChange();
-          return;
-        }
-
         const fullName = document.getElementById('reg-fullname').value.trim();
         if (!fullName) {
           showToast('กรุณากรอกชื่อ - นามสกุล', 'error');
@@ -3541,9 +3323,9 @@
         }
 
         const reqs = { ...DEFAULT_FIELD_REQS, ...(ev.fieldReqs || {}) };
-        const department = (document.getElementById('reg-department')?.value || '').trim();
-        const phone = (document.getElementById('reg-phone')?.value || '').trim();
-        const email = (document.getElementById('reg-email')?.value || '').trim();
+        const department = reqs.department === 'hidden' ? '' : (document.getElementById('reg-department')?.value || '').trim();
+        const phone = reqs.phone === 'hidden' ? '' : (document.getElementById('reg-phone')?.value || '').trim();
+        const email = reqs.email === 'hidden' ? '' : (document.getElementById('reg-email')?.value || '').trim();
 
         if (reqs.department === 'required' && !department) {
           showToast('กรุณากรอกแผนก / สังกัด', 'error');
@@ -3598,7 +3380,7 @@
         const refCode = 'REG-' + Math.floor(100000 + Math.random() * 900000);
         const { docFileNames } = buildApplicantDriveFileNames(fullName, refCode, APP_STATE.uploadedDocs);
 
-        const safeDocs = (APP_STATE.uploadedDocs || []).map((d, idx) => ({
+        const safeDocs = (reqs.documents === 'hidden' && (!pos.docPolicy || pos.docPolicy === 'default') ? [] : APP_STATE.uploadedDocs || []).map((d, idx) => ({
           name: docFileNames[idx] || String(d.name || 'document'),
           type: String(d.type || 'application/octet-stream'),
           dataUrl: String(d.dataUrl || '')
@@ -3618,7 +3400,10 @@
           phone: phone || '-',
           email: email || '-',
           customValues,
-          photoDataUrl: String(APP_STATE.photoDataUrl || ''),
+          photoDataUrl: reqs.photo === 'hidden' ? '' : String(APP_STATE.photoDataUrl || ''),
+          pdpaConsent: true,
+          consentAt: new Date().toISOString(),
+          revision: 1,
           documents: safeDocs,
           status: 'pending',
           rejectReason: '',
@@ -3627,27 +3412,18 @@
           submittedAt: nowFormatted
         };
 
-        APP_STATE.registrations.unshift(newReg);
-        writeLocalCacheOnly();
+        const savedReg = await uploadRegistrationAssetsInBackground(newReg);
+        requireCloud();
+        const liveEvent = APP_STATE.events.find(e => e.id === ev.id);
+        if (!isEventRegistrationOpen(liveEvent) || !(liveEvent.positions || []).some(p => p.id === pos.id)) throw new Error('กิจกรรมหรือตำแหน่งถูกเปลี่ยน กรุณาตรวจสอบอีกครั้ง');
+        await createRegistration(savedReg);
+        // RTDB acknowledgement comes before receipt, success message, or external sync.
+        if (!APP_STATE.registrations.some(r => r.id === savedReg.id)) APP_STATE.registrations.unshift(savedReg);
+        syncAfterCommit(savedReg);
 
-        syncRegistrationToGoogleSheetAndDrive(newReg, 'UPSERT_REGISTRATION');
-
-        if (chapFirebaseReady && chapRtdb) {
-          setSyncBadge('syncing', 'กำลังซิงค์...');
-          chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${newReg.id}`).set(newReg)
-            .then(() => {
-              setSyncBadge('online', 'ซิงค์เรียลไทม์แล้ว');
-              setTimeout(() => uploadRegistrationAssetsInBackground(newReg), 500);
-            })
-            .catch((rtdbErr) => {
-              console.error('RTDB write failed:', rtdbErr);
-              setSyncBadge('error', 'ติดสิทธิ์ / ออฟไลน์');
-            });
-        }
-
-        resetRegistrationForm();
         setRegistrationSubmitBusy(false);
-        showToast(`ส่งข้อมูลลงทะเบียนแล้ว (${refCode})`, 'success');
+        resetRegistrationForm();
+        showToast(`ส่งข้อมูลลงทะเบียนเข้า Firebase แล้ว (${refCode}) — Sheet/Drive ซิงค์ตามรอบอัตโนมัติ`, 'success');
 
         try {
           downloadRegistrationReceiptImage(newReg, ev);
@@ -3819,6 +3595,8 @@
     }
 
     function openUserEditRegistrationModal(regId, isAdminMode = false) {
+      if (editBusy || (isAdminMode && !APP_STATE.isAdminAuthenticated)) return;
+      editGeneration++;
       const r = APP_STATE.registrations.find(item => item.id === regId);
       if (!r) return;
       const ev = APP_STATE.events.find(e => e.id === r.eventId);
@@ -3832,6 +3610,8 @@
         return;
       }
 
+      if (r.isAnonymized) return;
+      editBaseline = cloneData(r);
       document.getElementById('edit-reg-id').value = r.id;
       document.getElementById('edit-reg-is-admin').value = isAdminMode ? 'true' : 'false';
       document.getElementById('edit-reg-subtitle').textContent =
@@ -3842,13 +3622,9 @@
       document.getElementById('edit-reg-email').value = r.email === '-' ? '' : (r.email || '');
 
       const posSelect = document.getElementById('edit-reg-position');
-      posSelect.innerHTML = (ev.positions || []).map(p => {
-        const rem = getRemainingQuotaForPosition(ev.id, p);
-        const isCurrent = p.id === r.positionId;
-        const isFull = !isAdminMode && !isCurrent && rem <= 0;
-        const statusTag = rem <= 0 ? ' (เต็มแล้ว)' : ` (ว่าง ${rem}/${p.quota})`;
-        return `<option value="${escapeHtml(p.id)}" ${isCurrent ? 'selected' : ''} ${isFull ? 'disabled' : ''}>${escapeHtml(p.name)}${statusTag}</option>`;
-      }).join('');
+      posSelect.innerHTML = (ev.positions || []).map(p =>
+        `<option value="${escapeHtml(p.id)}" ${p.id === r.positionId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`
+      ).join('');
 
       const customDefs = Array.isArray(ev.customFields) ? ev.customFields : [];
       document.getElementById('edit-reg-custom-fields').innerHTML = customDefs.map(cf => {
@@ -3897,6 +3673,7 @@
     }
 
     function closeEditRegistrationModal() {
+      editGeneration++;
       stopEditLiveCamera();
       closeModal('modal-edit-registration');
     }
@@ -3945,23 +3722,14 @@
       stopEditLiveCamera();
     }
 
-    function handleEditPhotoFileUpload(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        const img = new Image();
-        img.onload = function () {
-          const compressed = compressImageToDataUrl(img, img.width, img.height, 480, 0.6);
-          setEditPhotoPreview(compressed, `เลือกรูปใหม่: ${file.name}`);
-        };
-        img.onerror = function () {
-          showToast('ไม่สามารถอ่านไฟล์รูปภาพได้', 'error');
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-      event.target.value = '';
+    async function handleEditPhotoFileUpload(event) {
+      const file = event.target.files?.[0]; event.target.value = ''; if (!file) return;
+      const generation = editGeneration; pendingEditFiles++;
+      try {
+        if (!file.type.startsWith('image/') || file.size > 20 * 1024 * 1024) throw new Error('กรุณาเลือกไฟล์รูปภาพไม่เกิน 20 MB');
+        const data = await readImageFile(file, 480, 0.6);
+        if (generation === editGeneration) setEditPhotoPreview(data, 'อัปโหลดรูปภาพ: ' + file.name);
+      } catch (err) { reportCloudError(err); } finally { pendingEditFiles--; }
     }
 
     function setEditPhotoPreview(dataUrl, statusText) {
@@ -3986,41 +3754,24 @@
       if (input) input.value = '';
     }
 
-    function handleEditDocumentsUpload(event) {
-      const files = Array.from(event.target.files || []);
-      if (files.length === 0) return;
-
-      files.forEach(file => {
-        if (file.size > 4 * 1024 * 1024) {
-          showToast(`ไฟล์ ${file.name} มีขนาดใหญ่เกิน 4MB`, 'warning');
-          return;
+    async function handleEditDocumentsUpload(event) {
+      const files = Array.from(event.target.files || []); event.target.value = '';
+      const generation = editGeneration; pendingEditFiles++;
+      try {
+        for (const file of files) {
+          if (generation !== editGeneration) break;
+          if (file.size > 4 * 1024 * 1024 || !file.size) { showToast('ไฟล์ไม่ถูกต้องหรือเกิน 4 MB: ' + file.name, 'warning'); continue; }
+          try {
+            let data, type;
+            if (file.type.startsWith('image/')) { data = await readImageFile(file, 800, 0.65); type = 'image/jpeg'; }
+            else if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
+              if (new TextDecoder().decode(await file.slice(0,5).arrayBuffer()) !== '%PDF-') throw new Error('ไฟล์ PDF ไม่ถูกต้อง');
+              data = await readFileData(new Blob([file], {type:'application/pdf'})); type = 'application/pdf';
+            } else throw new Error('รองรับเฉพาะรูปภาพและ PDF');
+            if (generation === editGeneration) { APP_STATE.editUploadedDocs.push({name:file.name,type,dataUrl:data}); renderEditUploadedDocsList(); }
+          } catch (err) { reportCloudError(err); }
         }
-        const reader = new FileReader();
-        reader.onload = function (e) {
-          if (file.type && file.type.startsWith('image/')) {
-            const img = new Image();
-            img.onload = function () {
-              const compressed = compressImageToDataUrl(img, img.width, img.height, 800, 0.65);
-              APP_STATE.editUploadedDocs.push({
-                name: file.name,
-                type: 'image/jpeg',
-                dataUrl: compressed
-              });
-              renderEditUploadedDocsList();
-            };
-            img.src = e.target.result;
-          } else {
-            APP_STATE.editUploadedDocs.push({
-              name: file.name,
-              type: file.type || 'application/octet-stream',
-              dataUrl: e.target.result
-            });
-            renderEditUploadedDocsList();
-          }
-        };
-        reader.readAsDataURL(file);
-      });
-      event.target.value = '';
+      } finally { pendingEditFiles--; }
     }
 
     function removeEditUploadedDoc(index) {
@@ -4051,10 +3802,12 @@
       `).join('');
     }
 
-    function saveUserRegistrationEdit(event) {
+    async function saveUserRegistrationEdit(event) {
       event.preventDefault();
+      if (editBusy) return;
+      try { requireCloud(); if (pendingEditFiles) throw new Error('กรุณารอให้ระบบอ่านไฟล์แนบเสร็จ'); } catch (err) { reportCloudError(err); return; }
       const regId = document.getElementById('edit-reg-id').value;
-      const isAdminMode = document.getElementById('edit-reg-is-admin').value === 'true';
+      const isAdminMode = APP_STATE.isAdminAuthenticated && document.getElementById('edit-reg-is-admin').value === 'true';
       const r = APP_STATE.registrations.find(item => item.id === regId);
       if (!r) return;
       const ev = APP_STATE.events.find(e => e.id === r.eventId);
@@ -4072,18 +3825,19 @@
 
       const posId = document.getElementById('edit-reg-position').value;
       const pos = (ev.positions || []).find(p => p.id === posId);
-      if (pos && pos.id !== r.positionId && !isAdminMode) {
-        const remNewPos = getRemainingQuotaForPosition(ev.id, pos);
-        if (remNewPos <= 0) {
-          showToast(`ไม่สามารถเปลี่ยนเป็นตำแหน่ง "${pos.name}" ได้ เนื่องจากตำแหน่งนี้เต็มแล้ว`, 'error');
-          return;
-        }
-      }
-
       const department = document.getElementById('edit-reg-department').value.trim();
       const phone = document.getElementById('edit-reg-phone').value.trim();
       const email = document.getElementById('edit-reg-email').value.trim();
 
+      if (!pos || !editBaseline || editBaseline.id !== regId || r.isAnonymized) { showToast('ข้อมูลไม่ถูกต้อง กรุณาเปิดรายการใหม่', 'error'); return; }
+      const req = { ...DEFAULT_FIELD_REQS, ...ev.fieldReqs };
+      const docReq = pos.docPolicy === 'required' || (pos.docPolicy !== 'exempt' && req.documents === 'required');
+      if ((req.department === 'required' && !department) || (req.phone === 'required' && !phone) || (req.email === 'required' && !email) || (req.photo === 'required' && !APP_STATE.editPhotoDataUrl) || (docReq && !APP_STATE.editUploadedDocs.length)) { showToast('กรุณากรอกข้อมูลและแนบไฟล์ที่จำเป็นให้ครบ', 'error'); return; }
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast('รูปแบบอีเมลไม่ถูกต้อง', 'error'); return; }
+      for (const cf of ev.customFields || []) {
+        const el = Array.from(document.querySelectorAll('[data-edit-cf-label]')).find(el => el.dataset.editCfLabel === cf.label);
+        if (cf.required && !el?.value.trim()) { showToast('กรุณากรอก ' + cf.label, 'error'); return; }
+      }
       const nextCustomValues = { ...(r.customValues || {}) };
       document.querySelectorAll('#edit-reg-custom-fields [data-edit-cf-label]').forEach(el => {
         const lbl = el.getAttribute('data-edit-cf-label');
@@ -4100,52 +3854,28 @@
 
       const nowFormatted = new Date().toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
 
-      r.fullName = fullName;
-      r.eventTitle = ev.title;
-      if (pos) {
-        r.positionId = pos.id;
-        r.positionName = pos.name;
-        r.positionDetails = pos.details || '';
-      }
-      r.department = department || '-';
-      r.phone = phone || '-';
-      r.email = email || '-';
-      r.customValues = nextCustomValues;
-      r.photoDataUrl = String(APP_STATE.editPhotoDataUrl || '');
-      if (!r.photoDataUrl) r.photoDriveUrl = '';
-      r.documents = updatedDocs;
-      if (updatedDocs.length === 0) r.docDriveUrls = [];
-      r.editCount = (Number(r.editCount) || 0) + 1;
-      r.updatedAt = nowFormatted;
-
-      writeLocalCacheOnly();
-      syncRegistrationToGoogleSheetAndDrive(r, 'UPSERT_REGISTRATION');
-
-      if (chapFirebaseReady && chapRtdb) {
-        chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${r.id}`).update({
-          fullName: r.fullName,
-          eventTitle: r.eventTitle,
-          positionId: r.positionId,
-          positionName: r.positionName,
-          positionDetails: r.positionDetails || '',
-          department: r.department,
-          phone: r.phone,
-          email: r.email,
-          customValues: r.customValues,
-          photoDataUrl: r.photoDataUrl,
-          photoDriveUrl: r.photoDriveUrl || '',
-          documents: r.documents,
-          docDriveUrls: r.docDriveUrls || [],
-          editCount: r.editCount,
-          updatedAt: r.updatedAt
-        }).then(() => {
-          setTimeout(() => uploadRegistrationAssetsInBackground(r), 400);
-        }).catch((err) => console.warn('Update reg edit error:', err));
-      }
-
+      const baseline = cloneData(editBaseline);
+      const changes = {fullName, eventTitle: ev.title, positionId: pos.id, positionName: pos.name,
+        positionDetails: pos.details || '', department: req.department === 'hidden' ? '-' : department || '-',
+        phone: req.phone === 'hidden' ? '-' : phone || '-', email: req.email === 'hidden' ? '-' : email || '-',
+        customValues: nextCustomValues, photoDataUrl: req.photo === 'hidden' ? '' : APP_STATE.editPhotoDataUrl || '',
+        documents: req.documents === 'hidden' && (!pos.docPolicy || pos.docPolicy === 'default') ? [] : updatedDocs};
+      editBusy = true;
+      let saved;
+      try {
+        const staged = await uploadRegistrationAssetsInBackground({...baseline, ...changes});
+        saved = await mutateRegistration(regId, current => {
+          if (regVersion(current) !== regVersion(baseline) || !sameData(current, baseline)) return;
+          return {...current, ...changes, photoDataUrl: staged.photoDataUrl, documents: staged.documents,
+            photoDriveUrl: '', docDriveUrls: [], editCount: (Number(current.editCount)||0)+1,
+            status: (!isAdminMode && current.status === 'rejected') || current.positionId !== pos.id ? 'pending' : current.status,
+            rejectReason: (!isAdminMode && current.status === 'rejected') || current.positionId !== pos.id ? '' : current.rejectReason || ''};
+        }, isAdminMode);
+      } catch (err) { reportCloudError(err); return; } finally { editBusy = false; }
+      syncAfterCommit(saved);
       logAudit(
         isAdminMode ? 'ADMIN_EDIT_REGISTRATION' : 'USER_EDIT_REGISTRATION',
-        `แก้ไขข้อมูลทั้งหมด (ครั้งที่ ${r.editCount}) รหัส ${r.refCode} (${r.fullName})`
+        `แก้ไขข้อมูลทั้งหมด (ครั้งที่ ${saved.editCount}) รหัส ${saved.refCode}`
       );
       closeEditRegistrationModal();
 
@@ -4161,11 +3891,12 @@
 
     function renderStatusSearchResults(query) {
       const container = document.getElementById('status-results-container');
-      const qLower = query.toLowerCase();
-      const matches = APP_STATE.registrations.filter(r =>
-        r.refCode.toLowerCase().includes(qLower) ||
-        (r.phone && r.phone.replace(/-/g, '').includes(qLower.replace(/-/g, '')))
-      );
+      const qLower = String(query || '').trim().toLowerCase();
+      const phone = normalizePhone(qLower);
+      const matches = APP_STATE.registrations.filter(r => !r.isAnonymized && qLower && (
+        String(r.refCode || '').toLowerCase() === qLower ||
+        (/^[+0-9()\s-]+$/.test(qLower) && phone.length >= 9 && normalizePhone(r.phone) === phone)
+      ));
 
       if (matches.length === 0) {
         container.innerHTML = `
@@ -4572,37 +4303,30 @@
       document.getElementById('modal-review-reg').classList.remove('hidden');
     }
 
-    function approveRegistration(regId) {
-      const r = APP_STATE.registrations.find(item => item.id === regId);
-      if (!r) return;
-      const ev = APP_STATE.events.find(e => e.id === r.eventId);
-      if (ev) {
-        const pos = (ev.positions || []).find(p => p.id === r.positionId);
-        if (pos) {
-          const currentApproved = getApprovedCountForPosition(ev.id, pos.id);
-          if (r.status !== 'approved' && currentApproved >= Number(pos.quota)) {
-            showToast(`ไม่สามารถอนุมัติได้ เนื่องจากตำแหน่ง "${pos.name}" เต็มโควตาแล้ว (${pos.quota} ตำแหน่ง)`, 'error');
-            return;
-          }
-        }
-      }
-      r.status = 'approved';
-      r.rejectReason = '';
-      r.updatedAt = new Date().toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
-      writeLocalCacheOnly();
-      if (chapFirebaseReady && chapRtdb) {
-        chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${r.id}`).update({
-          status: 'approved',
-          rejectReason: '',
-          updatedAt: r.updatedAt
-        }).catch(() => {});
-      }
-      syncRegistrationToGoogleSheetAndDrive(r, 'UPSERT_REGISTRATION');
-      logAudit('APPROVE_REGISTRATION', `อนุมัติผู้ลงทะเบียน ${r.refCode} (${r.fullName})`);
-      closeModal('modal-review-reg');
-      renderAdminRegistrationsTable();
-      renderUserEventsGrid();
-      showToast(`อนุมัติการลงทะเบียนของ ${r.fullName} เรียบร้อยแล้ว`, 'success');
+    async function approveRegistration(regId) {
+      try {
+        requireCloud(true);
+        let reason = '';
+        const result = await cloudRef().transaction(root => {
+          if (!root || !root.registrations) return;
+          const records = root.registrations;
+          const r = records[regId];
+          if (!r || r.isAnonymized) return;
+          const ev = root.events?.[r.eventId];
+          const pos = mapToArray(ev?.positions).find(p => p.id === r.positionId);
+          if (!pos) { reason = 'ไม่พบตำแหน่งหรือกิจกรรม'; return; }
+          const approved = mapToArray(records).filter(x => x.id !== regId && x.eventId === r.eventId && x.positionId === r.positionId && x.status === 'approved').length;
+          if (approved >= Number(pos.quota)) { reason = 'ตำแหน่งเต็มโควตาแล้ว'; return; }
+          records[regId] = {...r, status:'approved', rejectReason:'', updatedAt:nowThai(), revision:regVersion(r)+1};
+          return root;
+        }, undefined, false);
+        if (!result.committed) throw new Error(reason || 'ไม่สามารถอนุมัติรายการนี้ได้');
+        const saved = normalizedReg(result.snapshot.val().registrations[regId]);
+        syncAfterCommit(saved);
+        logAudit('APPROVE_REGISTRATION', `อนุมัติผู้ลงทะเบียน ${saved.refCode}`);
+        closeModal('modal-review-reg');
+        showToast('อนุมัติการลงทะเบียนเรียบร้อยแล้ว', 'success');
+      } catch (err) { reportCloudError(err); }
     }
 
     function openRejectNotifyModal(regId) {
@@ -4714,53 +4438,23 @@
       }
     }
 
-    function confirmRejectRegistration() {
+    async function confirmRejectRegistration() {
       const regId = document.getElementById('reject-reg-id').value;
       const reason = document.getElementById('reject-reason-input').value.trim();
-      if (!reason) {
-        showToast('กรุณาระบุเหตุผลที่ไม่ผ่านการอนุมัติ', 'warning');
-        return;
-      }
-      const r = APP_STATE.registrations.find(item => item.id === regId);
-      if (!r) return;
-      r.status = 'rejected';
-      r.rejectReason = reason;
-      r.updatedAt = new Date().toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
-      writeLocalCacheOnly();
-      if (chapFirebaseReady && chapRtdb) {
-        chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${r.id}`).update({
-          status: 'rejected',
-          rejectReason: reason,
-          updatedAt: r.updatedAt
-        }).catch(() => {});
-      }
-      syncRegistrationToGoogleSheetAndDrive(r, 'UPSERT_REGISTRATION');
-      logAudit('REJECT_REGISTRATION', `ไม่อนุมัติผู้ลงทะเบียน ${r.refCode} เหตุผล: ${reason}`);
-      closeModal('modal-reject-notify');
-      renderAdminRegistrationsTable();
-      showToast('บันทึกสถานะไม่อนุมัติเรียบร้อยแล้ว', 'info');
+      if (!reason) { showToast('กรุณาระบุเหตุผล', 'warning'); return; }
+      try {
+        const saved = await mutateRegistration(regId, r => ({...r,status:'rejected',rejectReason:reason}), true);
+        syncAfterCommit(saved);
+        logAudit('REJECT_REGISTRATION', `ไม่อนุมัติ ${saved.refCode}`);
+        closeModal('modal-reject-notify');
+        showToast('บันทึกสถานะไม่อนุมัติเรียบร้อยแล้ว', 'success');
+      } catch (err) { reportCloudError(err); }
     }
 
     async function deleteRegistrationPdpa(regId) {
-      const idx = APP_STATE.registrations.findIndex(r => r.id === regId);
-      if (idx === -1) return;
-      const removed = APP_STATE.registrations.splice(idx, 1)[0];
-      markIdAsDeleted(removed.id);
-      writeLocalCacheOnly();
-      renderAdminRegistrationsTable();
-      renderUserEventsGrid();
+      if (!confirm('ยืนยันลบข้อมูลการสมัครนี้จาก Firebase? ไฟล์ภายนอกต้องตรวจสอบแยกต่างหาก')) return;
+      await eraseRegistration(regId, 'hard');
       closeModal('modal-review-reg');
-
-      if (chapFirebaseReady && chapRtdb) {
-        try {
-          await chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${removed.id}`).remove();
-        } catch (err) {
-          console.error('RTDB delete registration error:', err);
-        }
-      }
-      syncRegistrationToGoogleSheetAndDrive(removed, 'DELETE_REGISTRATION');
-      logAudit('PDPA_RIGHT_TO_ERASURE', `ลบทำลายข้อมูลส่วนบุคคลของผู้สมัคร ${removed.refCode} (${removed.fullName})`);
-      showToast('ลบข้อมูลส่วนบุคคลออกจากระบบเรียบร้อยแล้ว', 'success');
     }
 
     // =========================================================================
@@ -5119,6 +4813,10 @@
         .map(cf => ({ ...cf, label: String(cf.label || '').trim() }))
         .filter(cf => cf.label.length > 0);
 
+      if (new Set(validCustomFields.map(cf => sanitizeRtdbKey(cf.label))).size !== validCustomFields.length) { showToast('ชื่อหัวข้อข้อมูลซ้ำกัน กรุณาแก้ไข', 'error'); return; }
+      if (regCloseDate && regCloseDate > endDate) { showToast('วันปิดรับสมัครต้องไม่หลังวันสิ้นสุดงาน', 'error'); return; }
+      if (!departmentId) { showToast('กรุณาเลือกหน่วยงาน', 'error'); return; }
+      if (editId && APP_STATE.registrations.some(r => r.eventId === editId && !validPositions.some(p => p.id === r.positionId))) { showToast('ไม่สามารถลบตำแหน่งที่มีผู้สมัครอยู่', 'error'); return; }
       const payload = {
         id: editId || generateId('ev'),
         title,
@@ -5136,31 +4834,8 @@
         updatedAt: Date.now()
       };
 
-      if (editId) {
-        const idx = APP_STATE.events.findIndex(e => e.id === editId);
-        if (idx !== -1) APP_STATE.events[idx] = payload;
-        else APP_STATE.events.unshift(payload);
-      } else {
-        APP_STATE.events.unshift(payload);
-      }
-
-      writeLocalCacheOnly();
-      renderAdminEventsList();
-      renderUserEventsGrid();
-
-      if (chapFirebaseReady && chapRtdb) {
-        setSyncBadge('syncing', 'กำลังบันทึกกิจกรรม...');
-        try {
-          await chapRtdb.ref(`${RTDB_ROOT_PATH}/events/${payload.id}`).set(payload);
-          setSyncBadge('online', 'ซิงค์เรียลไทม์แล้ว');
-        } catch (err) {
-          console.error('Save event RTDB error:', err);
-          setSyncBadge('error', 'บันทึกคลาวด์ไม่สำเร็จ');
-          showToast('บันทึกในเครื่องแล้ว แต่ส่งขึ้น Firebase ไม่สำเร็จ กรุณาตรวจสอบ Rules', 'warning');
-        }
-      }
-
-      logAudit(
+      try { requireCloud(true); await cloudRef('events/' + payload.id).set(payload); } catch (err) { reportCloudError(err); return; }
+            logAudit(
         editId ? 'UPDATE_EVENT' : 'CREATE_EVENT',
         `${editId ? 'แก้ไข' : 'สร้าง'}กิจกรรม "${title}" (ปิดรับสมัคร: ${regCloseDate ? formatThaiDate(regCloseDate) : 'ตามสถานะ'})`
       );
@@ -5222,24 +4897,17 @@
     }
 
     async function deleteEventItem(eventId) {
-      const idx = APP_STATE.events.findIndex(e => e.id === eventId);
-      if (idx === -1) return;
-      const removed = APP_STATE.events.splice(idx, 1)[0];
-      markIdAsDeleted(removed.id);
-      if (APP_STATE.selectedEventId === eventId) clearSelectedEvent();
-      writeLocalCacheOnly();
-      renderAdminEventsList();
-      renderUserEventsGrid();
-
-      if (chapFirebaseReady && chapRtdb) {
-        try {
-          await chapRtdb.ref(`${RTDB_ROOT_PATH}/events/${removed.id}`).remove();
-        } catch (err) {
-          console.error('RTDB delete event error:', err);
-        }
-      }
-      logAudit('DELETE_EVENT', `ลบกิจกรรม "${removed.title}"`);
-      showToast('ลบกิจกรรมเรียบร้อยแล้ว', 'info');
+      if (!confirm('ยืนยันลบกิจกรรมนี้?')) return;
+      try {
+        requireCloud(true);
+        const result = await cloudRef().transaction(root => {
+          if (!root?.events?.[eventId] || mapToArray(root.registrations).some(r => r.eventId === eventId)) return;
+          delete root.events[eventId]; return root;
+        }, undefined, false);
+        if (!result.committed) throw new Error('ไม่สามารถลบกิจกรรมที่มีผู้สมัคร หรือไม่พบกิจกรรม');
+        logAudit('DELETE_EVENT', `ลบกิจกรรม ${eventId}`);
+        showToast('ลบกิจกรรมเรียบร้อยแล้ว', 'success');
+      } catch (err) { reportCloudError(err); }
     }
 
     function renderAdminEventsList() {
@@ -5253,10 +4921,9 @@
       list.innerHTML = APP_STATE.events.map(ev => {
         const dept = getDepartmentById(ev.departmentId);
         const cfCount = (ev.customFields || []).length;
-        const posSummary = (ev.positions || []).map((p, idx) => {
-          const rem = getRemainingQuotaForPosition(ev.id, p);
-          return `${idx + 1}. ${p.name} (ว่าง ${rem}/${p.quota})${p.details ? ` [${p.details}]` : ''}`;
-        }).join(' • ');
+        const posSummary = (ev.positions || []).map((p, idx) =>
+          `${idx + 1}. ${p.name} (${p.quota})${p.details ? ` [${p.details}]` : ''}`
+        ).join(' • ');
         const isOpen = isEventRegistrationOpen(ev);
         const closedByDate = ev.status === 'open' && ev.regCloseDate && getTodayIsoDate() >= String(ev.regCloseDate);
 
@@ -5394,33 +5061,9 @@
         active
       };
 
-      if (editId) {
-        const idx = APP_STATE.departments.findIndex(d => d.id === editId);
-        if (idx !== -1) APP_STATE.departments[idx] = deptPayload;
-        else APP_STATE.departments.push(deptPayload);
-      } else {
-        APP_STATE.departments.push(deptPayload);
-      }
-
-      writeLocalCacheOnly();
+      try { requireCloud(true); await cloudRef('departments/' + deptPayload.id).set(deptPayload); } catch (err) { reportCloudError(err); return; }
       resetDepartmentForm();
-      renderAdminDepartmentsList();
-      populateEventDepartmentDropdown();
-      renderUserEventsGrid();
-
-      if (chapFirebaseReady && chapRtdb) {
-        setSyncBadge('syncing', 'กำลังบันทึกหน่วยงาน...');
-        try {
-          await chapRtdb.ref(`${RTDB_ROOT_PATH}/departments/${deptPayload.id}`).set(deptPayload);
-          setSyncBadge('online', 'ซิงค์เรียลไทม์แล้ว');
-        } catch (err) {
-          console.error('Save department RTDB error:', err);
-          setSyncBadge('error', 'บันทึกคลาวด์ไม่สำเร็จ');
-          showToast('บันทึกในเครื่องแล้ว แต่ส่งขึ้น Firebase ไม่สำเร็จ กรุณาตรวจสอบ Rules', 'warning');
-        }
-      }
-
-      logAudit(
+            logAudit(
         editId ? 'UPDATE_DEPARTMENT' : 'CREATE_DEPARTMENT',
         editId
           ? `แก้ไขข้อมูลหน่วยงาน "${name}" (ผู้ประสานงาน: ${coordinator})`
@@ -5446,44 +5089,27 @@
     };
 
     window.toggleDepartmentActive = async function (deptId) {
-      const dept = APP_STATE.departments.find(d => d.id === deptId);
-      if (!dept) return;
-      dept.active = dept.active === false ? true : false;
-      writeLocalCacheOnly();
-      renderAdminDepartmentsList();
-      populateEventDepartmentDropdown();
-
-      if (chapFirebaseReady && chapRtdb) {
-        try {
-          await chapRtdb.ref(`${RTDB_ROOT_PATH}/departments/${dept.id}/active`).set(dept.active);
-        } catch (err) {
-          console.error('Toggle department RTDB error:', err);
-        }
-      }
-
-      logAudit('TOGGLE_DEPARTMENT_STATUS', `เปลี่ยนสถานะหน่วยงาน "${dept.name}" เป็น ${dept.active ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}`);
-      showToast(`เปลี่ยนสถานะหน่วยงานเป็น "${dept.active ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}" แล้ว`, 'info');
+      try {
+        requireCloud(true);
+        const result = await cloudRef('departments/' + deptId).transaction(d => d ? {...d, active:d.active === false} : undefined, undefined, false);
+        if (!result.committed) throw new Error('ไม่พบหน่วยงาน');
+        logAudit('TOGGLE_DEPARTMENT_STATUS', `เปลี่ยนสถานะหน่วยงาน ${deptId}`);
+        showToast('เปลี่ยนสถานะหน่วยงานเรียบร้อยแล้ว', 'success');
+      } catch (err) { reportCloudError(err); }
     };
 
     async function deleteDepartmentById(deptId) {
-      if (APP_STATE.departments.length <= 1) {
-        showToast('ต้องมีหน่วยงานที่รับผิดชอบในระบบอย่างน้อย 1 หน่วยงาน', 'warning');
-        return;
-      }
-      const idx = APP_STATE.departments.findIndex(d => d.id === deptId);
-      if (idx === -1) return;
-      const removed = APP_STATE.departments.splice(idx, 1)[0];
-      markIdAsDeleted(removed.id);
-      writeLocalCacheOnly();
-      renderAdminDepartmentsList();
-      populateEventDepartmentDropdown();
-      renderUserEventsGrid();
-
-      if (chapFirebaseReady && chapRtdb) {
-        try { await chapRtdb.ref(`${RTDB_ROOT_PATH}/departments/${removed.id}`).remove(); } catch (_) {}
-      }
-      logAudit('DELETE_DEPARTMENT', `ลบหน่วยงาน "${removed.name}"`);
-      showToast('ลบหน่วยงานเรียบร้อยแล้ว', 'info');
+      if (!confirm('ยืนยันลบหน่วยงานนี้?')) return;
+      try {
+        requireCloud(true);
+        const result = await cloudRef().transaction(root => {
+          if (!root?.departments?.[deptId] || mapToArray(root.departments).length <= 1 || mapToArray(root.events).some(e => e.departmentId === deptId)) return;
+          delete root.departments[deptId]; return root;
+        }, undefined, false);
+        if (!result.committed) throw new Error('ไม่สามารถลบหน่วยงานที่มีกิจกรรมเชื่อมโยงหรือเป็นหน่วยงานสุดท้าย');
+        logAudit('DELETE_DEPARTMENT', `ลบหน่วยงาน ${deptId}`);
+        showToast('ลบหน่วยงานเรียบร้อยแล้ว', 'success');
+      } catch (err) { reportCloudError(err); }
     }
     window.deleteDepartmentById = deleteDepartmentById;
 
@@ -5805,7 +5431,7 @@
     }
 
     // =========================================================================
-    // AUDIT LOGS, PDPA ERASURE & THEME CUSTOMIZER (STABLE & IMMEDIATE SYNC)
+    // AUDIT LOGS, PDPA ERASURE & THEME CUSTOMIZER
     // =========================================================================
     function renderAuditLogs() {
       const tbody = document.getElementById('admin-audit-tbody');
@@ -5824,11 +5450,10 @@
       `).join('');
     }
 
-    function clearAuditLogsConfirm() {
-      APP_STATE.auditLogs = [];
-      logAudit('CLEAR_AUDIT_LOG', 'ล้างประวัติการบันทึก Log เก่า');
-      renderAuditLogs();
-      showToast('ล้างประวัติ Log เก่าเรียบร้อยแล้ว', 'info');
+    async function clearAuditLogsConfirm() {
+      if (!confirm('ยืนยันล้างประวัติ Audit Log?')) return;
+      try { requireCloud(true); await cloudRef('auditLogs').remove(); logAudit('CLEAR_AUDIT_LOG', 'ล้างประวัติ Log เก่า'); showToast('ล้างประวัติ Log แล้ว', 'info'); }
+      catch (err) { reportCloudError(err); }
     }
 
     function populateErasureEventSelect() {
@@ -5924,41 +5549,27 @@
       reg.isAnonymized = true;
     }
 
+    async function eraseRegistration(regId, mode, silent = false) {
+      try {
+        requireCloud(true);
+        const target = APP_STATE.registrations.find(r => r.id === regId);
+        if (!target) throw new Error('ไม่พบข้อมูล');
+        if (mode === 'hard') {
+          await cloudRef().update({['registrations/' + regId]: null, ['sheetDriveDeletions/' + regId]: {refCode: target.refCode, createdAt: Date.now()}});
+          syncAfterCommit(target, 'DELETE_REGISTRATION');
+        } else {
+          const saved = await mutateRegistration(regId, current => { anonymizeRegistrationRecord(current); current.rejectReason = ''; current.eventFolderUrl = ''; return current; }, true);
+          syncAfterCommit(saved);
+        }
+        logAudit('PDPA_ERASURE', `ดำเนินการใน Firebase: ${target.refCode}`);
+        if (!silent) showToast('ดำเนินการใน Firebase แล้ว — ยังต้องตรวจสอบและลบไฟล์จาก Storage / Sheet / Drive แยกต่างหาก', 'warning');
+        return true;
+      } catch (err) { reportCloudError(err); return false; }
+    }
     async function executeIndividualErasure(regId) {
-      const idx = APP_STATE.registrations.findIndex(r => r.id === regId);
-      if (idx === -1) return;
-
       const mode = document.getElementById('erasure-individual-mode')?.value || 'anonymize';
-      const reason = document.getElementById('erasure-individual-reason')?.value.trim() || 'เจ้าของข้อมูลร้องขอให้ลบข้อมูล (PDPA)';
-      const target = APP_STATE.registrations[idx];
-      const origName = target.fullName;
-      const origRef = target.refCode;
-      const origId = target.id;
-
-      if (mode === 'hard') {
-        APP_STATE.registrations.splice(idx, 1);
-        markIdAsDeleted(origId);
-        writeLocalCacheOnly();
-        if (chapFirebaseReady && chapRtdb) {
-          try { await chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${origId}`).remove(); } catch (_) {}
-        }
-        syncRegistrationToGoogleSheetAndDrive(target, 'DELETE_REGISTRATION');
-        logAudit('PDPA_HARD_DELETE', `ลบรายการผู้ลงทะเบียนถาวร รหัส ${origRef} (${origName}) เหตุผล: ${reason}`);
-      } else {
-        anonymizeRegistrationRecord(target);
-        writeLocalCacheOnly();
-        if (chapFirebaseReady && chapRtdb) {
-          chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${origId}`).set(target).catch(() => {});
-        }
-        syncRegistrationToGoogleSheetAndDrive(target, 'UPSERT_REGISTRATION');
-        logAudit('PDPA_ANONYMIZE_DATA', `ทำลายข้อมูลระบุตัวตน (Anonymize) รหัส ${origRef} (${origName}) คงสถิติยอดรวมไว้ เหตุผล: ${reason}`);
-      }
-
-      renderErasureSearchList();
-      updateErasureEventPreview();
-      renderAdminRegistrationsTable();
-      renderUserEventsGrid();
-      showToast(`ดำเนินการทำลายข้อมูลของ ${origRef} เรียบร้อยแล้ว`, 'success');
+      if (!confirm('ยืนยันดำเนินการกับข้อมูลรายการนี้?')) return;
+      await eraseRegistration(regId, mode);
     }
 
     async function executeBulkEventErasure() {
@@ -5966,104 +5577,35 @@
       const mode = document.getElementById('erasure-bulk-mode')?.value || 'anonymize';
       const reason = document.getElementById('erasure-reason-input')?.value.trim();
       const adminPass = document.getElementById('erasure-admin-password')?.value.trim();
-
-      if (!evId) { showToast('กรุณาเลือกกิจกรรมที่ต้องการทำลายข้อมูล', 'warning'); return; }
-      if (!reason) { showToast('กรุณาระบุเหตุผลการทำลายข้อมูลเพื่อบันทึกใน Audit Log', 'warning'); return; }
-      if (adminPass !== 'PDPA2026') { showToast('รหัสผ่านผู้ดูแลระบบไม่ถูกต้อง กรุณายืนยันรหัสผ่านอีกครั้ง', 'error'); return; }
-
-      const ev = APP_STATE.events.find(e => e.id === evId);
-      const targetRegs = APP_STATE.registrations.filter(r => r.eventId === evId);
-      if (targetRegs.length === 0) { showToast('ไม่พบข้อมูลผู้ลงทะเบียนในกิจกรรมที่เลือก', 'info'); return; }
-
-      if (mode === 'hard') {
-        targetRegs.forEach(r => markIdAsDeleted(r.id));
-        APP_STATE.registrations = APP_STATE.registrations.filter(r => r.eventId !== evId);
-        writeLocalCacheOnly();
-        if (chapFirebaseReady && chapRtdb) {
-          for (const item of targetRegs) {
-            try { await chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${item.id}`).remove(); } catch (_) {}
-            syncRegistrationToGoogleSheetAndDrive(item, 'DELETE_REGISTRATION');
-          }
-        }
-        logAudit('PDPA_BULK_HARD_DELETE', `ลบข้อมูลผู้ลงทะเบียนทั้งกิจกรรม "${ev ? ev.title : evId}" ถาวร จำนวน ${targetRegs.length} รายการ (เหตุผล: ${reason})`);
-      } else {
-        targetRegs.forEach(r => {
-          anonymizeRegistrationRecord(r);
-          if (chapFirebaseReady && chapRtdb) {
-            chapRtdb.ref(`${RTDB_ROOT_PATH}/registrations/${r.id}`).set(r).catch(() => {});
-          }
-          syncRegistrationToGoogleSheetAndDrive(r, 'UPSERT_REGISTRATION');
-        });
-        writeLocalCacheOnly();
-        logAudit('PDPA_BULK_ANONYMIZE', `ทำลายข้อมูลระบุตัวตนทั้งกิจกรรม "${ev ? ev.title : evId}" จำนวน ${targetRegs.length} รายการ โดยคงสถิติยอดรวมไว้ (เหตุผล: ${reason})`);
-      }
-
+      if (!evId || !reason || adminPass !== 'PDPA2026') { showToast('กรุณากรอกข้อมูลและรหัสยืนยันให้ถูกต้อง', 'error'); return; }
+      if (!APP_STATE.isAdminAuthenticated || !confirm('ยืนยันดำเนินการกับผู้สมัครทั้งกิจกรรม?')) return;
+      const ids = APP_STATE.registrations.filter(r => r.eventId === evId).map(r => r.id);
+      let ok = 0;
+      for (const id of ids) if (await eraseRegistration(id, mode, true)) ok++;
       document.getElementById('erasure-admin-password').value = '';
-      populateErasureEventSelect();
-      renderErasureSearchList();
-      renderAdminRegistrationsTable();
-      renderUserEventsGrid();
-      showToast(`ทำลายข้อมูลผู้ลงทะเบียนทั้งกิจกรรมจำนวน ${targetRegs.length} รายการเรียบร้อยแล้ว`, 'success');
-    }
-
-    function hexToRgb(hex) {
-      const clean = String(hex || '#0f4c3a').replace('#', '').trim();
-      const full = clean.length === 3
-        ? clean.split('').map(c => c + c).join('')
-        : clean.padEnd(6, '0').slice(0, 6);
-      const num = parseInt(full, 16);
-      if (Number.isNaN(num)) return { r: 15, g: 76, b: 58 };
-      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
-    }
-
-    function adjustHexBrightness(hex, amount) {
-      const { r, g, b } = hexToRgb(hex);
-      const clamp = (v) => Math.max(0, Math.min(255, Math.round(v + amount)));
-      const toHex = (v) => clamp(v).toString(16).padStart(2, '0');
-      return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+      logAudit('PDPA_BULK', `กิจกรรม ${evId}: Firebase สำเร็จ ${ok}/${ids.length}`);
+      showToast(`Firebase สำเร็จ ${ok}/${ids.length} รายการ — ตรวจสอบการลบไฟล์ใน Storage, Sheet และ Drive แยกต่างหาก`, 'warning');
     }
 
     function applyThemeVariables(themeObj) {
-      const t = { ...APP_STATE.theme, ...(themeObj || {}) };
       const root = document.documentElement;
-      const pRgb = hexToRgb(t.primary);
-      const sRgb = hexToRgb(t.secondary);
-      const aRgb = hexToRgb(t.accent);
-      const luminance = (0.299 * pRgb.r + 0.587 * pRgb.g + 0.114 * pRgb.b) / 255;
-
-      root.style.setProperty('--theme-primary', t.primary);
-      root.style.setProperty('--theme-primary-hover', adjustHexBrightness(t.primary, 16));
-      root.style.setProperty('--theme-primary-soft', `rgba(${pRgb.r}, ${pRgb.g}, ${pRgb.b}, 0.10)`);
-      root.style.setProperty('--theme-primary-border', `rgba(${pRgb.r}, ${pRgb.g}, ${pRgb.b}, 0.28)`);
-      root.style.setProperty('--theme-secondary', t.secondary);
-      root.style.setProperty('--theme-secondary-soft', `rgba(${sRgb.r}, ${sRgb.g}, ${sRgb.b}, 0.10)`);
-      root.style.setProperty('--theme-accent', t.accent);
-      root.style.setProperty('--theme-accent-soft', `rgba(${aRgb.r}, ${aRgb.g}, ${aRgb.b}, 0.16)`);
-      root.style.setProperty('--theme-bg', t.bg);
-      root.style.setProperty('--theme-radius', t.radius || '16px');
-      root.style.setProperty('--theme-on-primary', luminance > 0.68 ? '#0f172a' : '#ffffff');
-
-      if (document.body) {
-        document.body.style.backgroundColor = t.bg;
-      }
-
+      root.style.setProperty('--theme-primary', themeObj.primary);
+      root.style.setProperty('--theme-primary-hover', themeObj.primary);
+      root.style.setProperty('--theme-secondary', themeObj.secondary);
+      root.style.setProperty('--theme-accent', themeObj.accent);
+      root.style.setProperty('--theme-bg', themeObj.bg);
+      root.style.setProperty('--theme-radius', themeObj.radius || '16px');
       const taglineEl = document.getElementById('header-tagline');
-      if (taglineEl && t.tagline) taglineEl.textContent = t.tagline;
+      if (taglineEl && themeObj.tagline) taglineEl.textContent = themeObj.tagline;
     }
 
     function syncThemeInputsFromState() {
-      const p = document.getElementById('theme-input-primary');
-      const s = document.getElementById('theme-input-secondary');
-      const a = document.getElementById('theme-input-accent');
-      const b = document.getElementById('theme-input-bg');
-      const r = document.getElementById('theme-input-radius');
-      const t = document.getElementById('theme-input-tagline');
-      if (p) p.value = APP_STATE.theme.primary || '#0f4c3a';
-      if (s) s.value = APP_STATE.theme.secondary || '#0e7490';
-      if (a) a.value = APP_STATE.theme.accent || '#d4af37';
-      if (b) b.value = APP_STATE.theme.bg || '#f4f7f6';
-      if (r) r.value = APP_STATE.theme.radius || '16px';
-      if (t) t.value = APP_STATE.theme.tagline || '';
+      document.getElementById('theme-input-primary').value = APP_STATE.theme.primary;
+      document.getElementById('theme-input-secondary').value = APP_STATE.theme.secondary;
+      document.getElementById('theme-input-accent').value = APP_STATE.theme.accent;
+      document.getElementById('theme-input-bg').value = APP_STATE.theme.bg;
+      document.getElementById('theme-input-radius').value = APP_STATE.theme.radius || '16px';
+      document.getElementById('theme-input-tagline').value = APP_STATE.theme.tagline || '';
     }
 
     function applyPresetTheme(primary, secondary, accent, bg) {
@@ -6086,7 +5628,7 @@
     }
 
     async function saveThemeSettings() {
-      const nextTheme = {
+      const theme = {
         primary: document.getElementById('theme-input-primary').value,
         secondary: document.getElementById('theme-input-secondary').value,
         accent: document.getElementById('theme-input-accent').value,
@@ -6094,28 +5636,16 @@
         radius: document.getElementById('theme-input-radius').value,
         tagline: document.getElementById('theme-input-tagline').value.trim() || APP_STATE.theme.tagline
       };
-      APP_STATE.theme = nextTheme;
-      applyThemeVariables(nextTheme);
-      writeLocalCacheOnly();
-
-      if (chapFirebaseReady && chapRtdb) {
-        setSyncBadge('syncing', 'กำลังบันทึกธีมสี...');
-        try {
-          await chapRtdb.ref(`${RTDB_ROOT_PATH}/theme`).set(nextTheme);
-          setSyncBadge('online', 'ซิงค์เรียลไทม์แล้ว');
-        } catch (err) {
-          console.error('Save theme RTDB error:', err);
-          setSyncBadge('error', 'บันทึกธีมไม่สำเร็จ');
-          showToast('บันทึกธีมในเครื่องแล้ว แต่ส่งขึ้น Firebase ไม่สำเร็จ', 'warning');
-        }
-      }
-
-      logAudit('THEME_UPDATED', `บันทึกการปรับแต่งโทนสีระบบใหม่ (${nextTheme.primary})`);
+      try { requireCloud(true); await cloudRef('theme').set(theme); } catch (err) { reportCloudError(err); return; }
+      APP_STATE.theme = theme;
+      applyThemeVariables(theme);
+      syncThemeInputsFromState();
+      logAudit('THEME_UPDATED', `บันทึกการปรับแต่งโทนสีระบบใหม่ (${APP_STATE.theme.primary})`);
       showToast('บันทึกโทนสีและธีมของระบบเรียบร้อยแล้ว', 'success');
     }
 
     async function resetDefaultTheme() {
-      const defaultTheme = {
+      const theme = {
         primary: '#0f4c3a',
         secondary: '#0e7490',
         accent: '#d4af37',
@@ -6123,17 +5653,10 @@
         radius: '16px',
         tagline: 'โรงพยาบาลกรุงเทพคริสเตียน • มาตรฐานคุ้มครองข้อมูลส่วนบุคคล PDPA พ.ศ. 2562'
       };
-      APP_STATE.theme = defaultTheme;
+      try { requireCloud(true); await cloudRef('theme').set(theme); } catch (err) { reportCloudError(err); return; }
+      APP_STATE.theme = theme;
+      applyThemeVariables(theme);
       syncThemeInputsFromState();
-      applyThemeVariables(defaultTheme);
-      writeLocalCacheOnly();
-
-      if (chapFirebaseReady && chapRtdb) {
-        try {
-          await chapRtdb.ref(`${RTDB_ROOT_PATH}/theme`).set(defaultTheme);
-        } catch (_) {}
-      }
-
       showToast('คืนค่าโทนสีเริ่มต้นเรียบร้อยแล้ว', 'info');
     }
 
@@ -6157,22 +5680,28 @@
       }
     });
 
-    window.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && chapFirebaseReady && chapRtdb) {
-        loadStateFromFirebase().catch(() => {});
-      }
-    });
-
     window.addEventListener('DOMContentLoaded', async () => {
       updateSyncBadgeVisibility();
       loadStateFromStorage();
       refreshActiveViewsAfterDataUpdate();
 
-      const status = await loadStateFromFirebase();
-      if (status === 'empty' && chapFirebaseReady) {
-        await syncStateToRtdb();
+      if (chapFirebaseReady && chapRtdb) {
+        chapRtdb.ref('.info/connected').on('value', snap => {
+          cloudConnected = snap.val() === true;
+          if (!cloudConnected) setSyncBadge('error', 'ออฟไลน์ — ยังไม่ยืนยันการบันทึก');
+        });
       }
+      await loadStateFromFirebase();
       startRealtimeFirebaseSync();
+      if (cloudLoaded) {
+        try {
+          const oldRows = JSON.parse(localStorage.getItem(STORAGE_KEYS.REGISTRATIONS) || '[]');
+          if (Array.isArray(oldRows) && oldRows.some(r => r && !APP_STATE.registrations.some(x => x.id === r.id))) {
+            console.warn('Legacy cache contains records not present in Firebase. Review privately before clearing; do not automatically restore erased data.');
+            showToast('พบข้อมูลเก่าในแคชที่ไม่ตรงกับ Firebase กรุณาให้ผู้ดูแลตรวจสอบก่อนล้างแคช', 'warning');
+          }
+        } catch (_) {}
+      }
     });
   </script>
 </body>
