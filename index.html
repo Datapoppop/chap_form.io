@@ -565,7 +565,7 @@
         </div>
 
         <form onsubmit="handleStatusSearch(event)" class="flex flex-col sm:flex-row gap-3">
-          <input type="text" id="status-search-input" placeholder="กรอกรหัสอ้างอิง (REG-...) หรือเบอร์โทรศัพท์ เช่น 0812345678"
+          <input type="text" id="status-search-input" placeholder="รหัส 6 หลัก (เช่น REG-280874) หรือเบอร์โทรศัพท์"
             class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm theme-focus" />
           <button type="submit" class="px-6 py-2.5 rounded-xl theme-btn-primary text-sm font-bold flex items-center justify-center gap-2">
             <i class="fa-solid fa-search"></i>
@@ -638,6 +638,10 @@
           </div>
         </div>
 
+        <div class="bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-700">
+          <strong>รหัส REG สำหรับผู้สมัคร:</strong> รายการใหม่ใช้เลข 6 หลัก หากรายการเดิมมีรหัสยาว กด “ออกรหัส 6 หลัก” ที่ชื่อผู้สมัคร แล้วแจ้งรหัสใหม่ให้เจ้าของรายการ รหัสเดิมใน Sheet/Drive ยังคงเดิม
+          <p id="short-code-result30" class="mt-1 font-semibold" role="status" aria-live="polite"></p>
+        </div>
         <details class="bg-white border border-slate-200 rounded-xl p-3 text-xs">
           <summary class="cursor-pointer font-semibold text-slate-700">ตรวจสอบการทำรายการ Firebase (Admin)</summary>
           <pre id="admin-operation-detail29" class="mt-2 whitespace-pre-wrap break-words text-slate-700" aria-live="polite">ยังไม่มีการทำรายการ</pre>
@@ -1432,7 +1436,7 @@
   <!-- FOOTER -->
   <footer class="bg-white border-t border-slate-200 py-5 mt-12 no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-      <p>© 2026 ฝ่ายศาสนกิจ โรงพยาบาลกรุงเทพคริสเตียน • CHAP V29</p>
+      <p>© 2026 ฝ่ายศาสนกิจ โรงพยาบาลกรุงเทพคริสเตียน • CHAP V30</p>
       <div class="flex items-center gap-4">
         <button type="button" onclick="openPdpaModal()" class="hover:underline theme-text-primary font-semibold">
           นโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA)
@@ -1832,7 +1836,7 @@
     };
 
     const RTDB_ROOT_PATH = 'bcc_chaplain_registration_v3';
-    const DATA_VERSION = '2026-12-02-v29-scoped-approval';
+    const DATA_VERSION = '2026-12-02-v30-short-reference';
 
     const GOOGLE_INTEGRATION = {
       SPREADSHEET_ID: '1-14X1ZNolOtB3UXvN2qTXsWD1d88FeVrP1j6igGNoOE',
@@ -1981,7 +1985,7 @@
     let diagnostic29='ยังไม่มีการทำรายการ';
     function recordDiagnostic29(operation,stage,code){
       if(!APP_STATE.isAdminAuthenticated)return;
-      diagnostic29=['CHAP V29',new Date().toISOString(),'Operation: '+operation,'Stage: '+stage,'Code: '+String(code||'OK').replace(/[^a-zA-Z0-9_./-]/g,'_').slice(0,120),'Connected: '+cloudConnected,'Loaded: '+[...loadedBranches25].join(', '),'Failed: '+[...failedBranches26].join(', ')].join('\n');
+      diagnostic29=['CHAP V30',new Date().toISOString(),'Operation: '+operation,'Stage: '+stage,'Code: '+String(code||'OK').replace(/[^a-zA-Z0-9_./-]/g,'_').slice(0,120),'Connected: '+cloudConnected,'Loaded: '+[...loadedBranches25].join(', '),'Failed: '+[...failedBranches26].join(', ')].join('\n');
       const el=document.getElementById('admin-operation-detail29');if(el)el.textContent=diagnostic29;
     }
     function copyDiagnostic29(){if(!APP_STATE.isAdminAuthenticated)return;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(diagnostic29).then(()=>showToast('คัดลอกผลตรวจสอบแล้ว','success')).catch(()=>prompt('คัดลอกผลตรวจสอบ',diagnostic29));else prompt('คัดลอกผลตรวจสอบ',diagnostic29);}
@@ -2035,7 +2039,10 @@
       if(!result.committed||result.snapshot.val()?.lastMutationId25!==operationId25)throw error29('RECORD_NOT_CHANGED',decision?.reason||'ไม่สามารถยืนยันการแก้ไขได้');
       return normalizedReg(result.snapshot.val());
     }
-    function duplicateRegistration29(records,reg){return records.some(r=>r.id!==reg.id&&(String(r.refCode||'').toUpperCase()===reg.refCode||(reg.phone!=='-'&&!r.isAnonymized&&String(r.eventId)===reg.eventId&&String(r.positionId)===reg.positionId&&String(r.fullName||'').trim().toLowerCase()===reg.fullName.trim().toLowerCase()&&normalizePhone(r.phone)===normalizePhone(reg.phone))));}
+    function shortCode30(value){return /^REG-[0-9]{6}$/.test(String(value||''));}
+    function publicCode30(r){return shortCode30(r?.refCode)?r.refCode:shortCode30(r?.shortRefCode30)?r.shortRefCode30:String(r?.refCode||'');}
+    function codeMatches30(r,code){const q=String(code||'').trim().toUpperCase();return !!q&&(String(r?.refCode||'').toUpperCase()===q||String(r?.shortRefCode30||'').toUpperCase()===q);}
+    function duplicateRegistration29(records,reg){return records.some(r=>r.id!==reg.id&&(codeMatches30(r,reg.refCode)||(reg.phone!=='-'&&!r.isAnonymized&&String(r.eventId)===reg.eventId&&String(r.positionId)===reg.positionId&&String(r.fullName||'').trim().toLowerCase()===reg.fullName.trim().toLowerCase()&&normalizePhone(r.phone)===normalizePhone(reg.phone))));}
     function insertRegistration29(current,reg){
       const existing=findEntry28(current,reg.id);
       if(existing){return existing[1].refCode===reg.refCode?{value:current,key:existing[0]}:{value:current,reason:'รหัสภายในซ้ำ'};}
@@ -2381,7 +2388,7 @@
         if (r.eventId !== evFilter) return false;
         if (stFilter !== 'ALL' && r.status !== stFilter) return false;
         if (searchQ) {
-          const hay = `${r.fullName} ${r.refCode} ${r.department} ${r.positionName}`.toLowerCase();
+          const hay = `${r.fullName} ${r.refCode} ${publicCode30(r)} ${r.department} ${r.positionName}`.toLowerCase();
           if (!hay.includes(searchQ)) return false;
         }
         return Boolean(getApplicantPhotoSource(r));
@@ -2483,7 +2490,7 @@
       const escapeIcs = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
       const dept = getDepartmentById(ev.departmentId);
       const descLines = [
-        `รหัสลงทะเบียน: ${reg ? reg.refCode : '-'}`,
+        `รหัสลงทะเบียน: ${reg ? publicCode30(reg) : '-'}`,
         reg ? `ผู้สมัคร: ${reg.fullName} (${reg.positionName})` : '',
         ev.description || '',
         dept ? `หน่วยงานรับผิดชอบ: ${dept.name} (${dept.coordinator || ''} ${dept.contact || ''})` : ''
@@ -2583,12 +2590,12 @@
     async function reserveRegCode28(attempt){
       requireCloud();
       if(attempt.refCode)return attempt.refCode;
-      if(attempt.claimFallback29){flushRegs26();for(let i=0;i<30;i++){const code=randomRegCode28();if(!APP_STATE.registrations.some(r=>String(r.refCode||'').toUpperCase()===code)){attempt.refCode=code;return code;}}throw error29('REG_CODE_EXHAUSTED','ไม่สามารถเลือกรหัสได้');}
+      if(attempt.claimFallback29){flushRegs26();for(let i=0;i<30;i++){const code=randomRegCode28();if(!APP_STATE.registrations.some(r=>codeMatches30(r,code))){attempt.refCode=code;return code;}}throw error29('REG_CODE_EXHAUSTED','ไม่สามารถเลือกรหัสได้');}
       for(let n=0;n<30;n++){
         flushRegs26();
         const code=attempt.candidate28||randomRegCode28();
         attempt.candidate28=code;
-        if(APP_STATE.registrations.some(r=>r.id!==attempt.id&&String(r.refCode||'').toUpperCase()===code)){
+        if(APP_STATE.registrations.some(r=>r.id!==attempt.id&&codeMatches30(r,code))){
           attempt.candidate28='';continue;
         }
         // Keep the candidate across transport errors so an uncertain claim can be retried safely.
@@ -2598,7 +2605,7 @@
           if(current===attempt.id)return current;
           return undefined;
         },undefined,false);}catch(e){
-          if(!permission29(e))throw stageError29(e,'registrationRefCodes/claim');
+          if(!permission29(e)||attempt.aliasOnly30)throw stageError29(e,'registrationRefCodes/claim');
           // Legacy rules may not permit this new branch. Do not loosen them; use the existing
           // registrations collection to reserve the code and write the record atomically.
           attempt.claimFallback29=true;attempt.refCode=code;return code;
@@ -2607,6 +2614,47 @@
         attempt.candidate28='';
       }
       throw new Error('ยังไม่สามารถจองรหัส REG ได้ กรุณากดส่งอีกครั้ง');
+    }
+    const aliasAttempts30=new Map();
+    let aliasBusy30=false;
+    function aliasChange30(current,id,code){
+      const entry=findEntry28(current,id);
+      if(!entry||entry[1].isAnonymized)return {value:current,reason:'ไม่พบรายการหรือข้อมูลถูกทำลายแล้ว'};
+      const [key,r]=entry;
+      if(shortCode30(r.refCode)||shortCode30(r.shortRefCode30))return {value:current,key};
+      if(!shortCode30(code))return {value:current,reason:'รูปแบบรหัสไม่ถูกต้อง'};
+      if(Object.entries(current).some(([k,v])=>k!==key&&codeMatches30(v,code)))return {value:current,reason:'รหัสนี้ถูกใช้แล้ว',collision:true};
+      return {value:{...current,[key]:{...r,shortRefCode30:code}},key};
+    }
+    async function issueShortCode30(id){
+      if(aliasBusy30)return;
+      let button;
+      try{
+        requireCloud(true,['registrations']);flushRegs26();
+        const r=APP_STATE.registrations.find(x=>x.id===id);
+        if(!r||r.isAnonymized)throw error29('RECORD_NOT_FOUND','ไม่พบรายการผู้สมัคร');
+        if(shortCode30(publicCode30(r))){showToast('รหัสสำหรับผู้สมัคร: '+publicCode30(r),'info');return;}
+        if(!confirm('ออกรหัส REG ตัวเลข 6 หลักสำหรับรายการนี้? รหัสเดิมยังใช้ค้นหาได้ และ Sheet/Drive จะไม่เปลี่ยนรหัสอ้างอิง'))return;
+        aliasBusy30=true;
+        button=document.getElementById('short-code-result30');
+        if(button)button.textContent='กำลังจองรหัสและรอ Firebase ยืนยัน...';
+        let attempt=aliasAttempts30.get(id);
+        if(!attempt){attempt={id,refCode:'',candidate28:'',aliasOnly30:true};aliasAttempts30.set(id,attempt);}
+        const code=await slowAck25(reserveRegCode28(attempt),msg=>{if(button)button.textContent=msg;});
+        const {result,decision}=await slowAck25(transaction29(cloudRef('registrations'),current=>aliasChange30(current,id,code),'registrations/short-reference'),msg=>{if(button)button.textContent=msg;});
+        const saved=findEntry28(result.snapshot.val(),id)?.[1];
+        if(!result.committed||!saved||saved.isAnonymized||!shortCode30(publicCode30(saved))){
+          if(decision?.collision)aliasAttempts30.delete(id);
+          throw error29('SHORT_CODE_NOT_SAVED',decision?.reason||'ยังไม่สามารถยืนยันรหัสสั้นได้');
+        }
+        const actual=publicCode30(saved);aliasAttempts30.delete(id);
+        const key=findEntry28(result.snapshot.val(),id)[0];
+        regs26.set(key,normalizedReg({...saved,id:saved.id||key}));registrationDirty26=true;flushRegs26();queueRefresh25('registrations');
+        if(button)button.textContent='รหัสสำหรับผู้สมัคร: '+actual+' — รหัสเดิมยังใช้ได้';
+        recordDiagnostic29('SHORT_REFERENCE','registrations/short-reference','OK');
+        showToast('บันทึกรหัสสั้นแล้ว: '+actual,'success');
+      }catch(e){if(button)button.textContent='ออกรหัสไม่สำเร็จ: '+(e.message||String(e));reportCloudError(e);}
+      finally{aliasBusy30=false;}
     }
     function clearUploadCache26(){disposePreupload27();uploaded26.clear();registrationAttempt26=null;}
     // V27: consent-gated staging, shared bounded queue, no registration until confirmed.
@@ -3725,7 +3773,7 @@
 
       ctx.fillStyle = primary;
       ctx.font = 'bold 38px Prompt, monospace';
-      ctx.fillText(reg.refCode, 100, 330);
+      ctx.fillText(publicCode30(reg), 100, 330);
 
       const statusText = reg.status === 'approved' ? 'อนุมัติแล้ว' : (reg.status === 'rejected' ? 'ไม่อนุมัติ' : 'รอตรวจสอบเอกสาร');
       ctx.fillStyle = reg.status === 'approved' ? '#dcfce7' : '#fef3c7';
@@ -3790,7 +3838,7 @@
 
       canvas.toBlob(function (blob) {
         if (!blob) return;
-        triggerFileDownload(blob, `ใบยืนยันลงทะเบียน_${sanitizeDriveFileName(reg.fullName)}_${reg.refCode}.png`);
+        triggerFileDownload(blob, `ใบยืนยันลงทะเบียน_${sanitizeDriveFileName(reg.fullName)}_${publicCode30(reg)}.png`);
       }, 'image/png');
     }
 
@@ -3799,7 +3847,7 @@
       if (!reg) return;
       const ev = APP_STATE.events.find(e => e.id === reg.eventId);
       downloadRegistrationReceiptImage(reg, ev);
-      showToast(`กำลังดาวน์โหลดใบยืนยันรหัส ${reg.refCode}`, 'success');
+      showToast(`กำลังดาวน์โหลดใบยืนยันรหัส ${publicCode30(reg)}`, 'success');
     }
 
     // =========================================================================
@@ -3837,7 +3885,7 @@
       document.getElementById('edit-reg-id').value = r.id;
       document.getElementById('edit-reg-is-admin').value = isAdminMode ? 'true' : 'false';
       document.getElementById('edit-reg-subtitle').textContent =
-        `รหัสอ้างอิง: ${r.refCode} • ${isAdminMode ? 'โหมดผู้ดูแลระบบ (แก้ไขได้ทุกส่วน)' : 'วันเริ่มงาน: ' + formatThaiDate(ev.startDate)}`;
+        `รหัสอ้างอิง: ${publicCode30(r)} • ${isAdminMode ? 'โหมดผู้ดูแลระบบ (แก้ไขได้ทุกส่วน)' : 'วันเริ่มงาน: ' + formatThaiDate(ev.startDate)}`;
       document.getElementById('edit-reg-fullname').value = r.fullName || '';
       document.getElementById('edit-reg-department').value = r.department === '-' ? '' : (r.department || '');
       document.getElementById('edit-reg-phone').value = r.phone === '-' ? '' : (r.phone || '');
@@ -4126,7 +4174,7 @@
       const qLower = String(query || '').trim().toLowerCase();
       const phone = normalizePhone(qLower);
       const matches = APP_STATE.registrations.filter(r => !r.isAnonymized && qLower && (
-        String(r.refCode || '').toLowerCase() === qLower ||
+        codeMatches30(r,/^[0-9]{6}$/.test(qLower)?'REG-'+qLower:qLower) ||
         (/^[+0-9()\s-]+$/.test(qLower) && phone.length >= 9 && normalizePhone(r.phone) === phone)
       ));
 
@@ -4157,7 +4205,7 @@
           <div class="bg-white theme-card border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
               <div>
-                <span class="text-xs font-bold theme-text-primary">รหัสอ้างอิง: ${escapeHtml(r.refCode)}</span>
+                <span class="text-xs font-bold theme-text-primary">รหัสอ้างอิง: ${escapeHtml(publicCode30(r))}</span>
                 <h3 class="font-heading text-base font-bold text-slate-900">${escapeHtml(ev ? ev.title : 'กิจกรรม')}</h3>
               </div>
               ${statusBadge}
@@ -4362,7 +4410,7 @@
         if (evFilter !== 'ALL' && r.eventId !== evFilter) return false;
         if (stFilter !== 'ALL' && r.status !== stFilter) return false;
         if (searchQ) {
-          const hay = `${r.fullName} ${r.refCode} ${r.department} ${r.positionName}`.toLowerCase();
+          const hay = `${r.fullName} ${r.refCode} ${publicCode30(r)} ${r.department} ${r.positionName}`.toLowerCase();
           if (!hay.includes(searchQ)) return false;
         }
         return true;
@@ -4395,7 +4443,9 @@
                 }
                 <div>
                   <p class="font-bold text-slate-900">${escapeHtml(r.fullName)}</p>
-                  <p class="text-[11px] text-slate-500">${escapeHtml(r.refCode)} • ${escapeHtml(r.department)}</p>
+                  <p class="text-[11px] text-slate-500">${escapeHtml(publicCode30(r))} • ${escapeHtml(r.department)}</p>
+                  ${publicCode30(r)!==r.refCode?`<p class="text-[10px] text-slate-400">รหัสเดิม: ${escapeHtml(r.refCode)}</p>`:''}
+                  ${!r.isAnonymized&&!shortCode30(publicCode30(r))?`<button type="button" data-reg-id="${escapeHtml(r.id)}" onclick="issueShortCode30(this.dataset.regId)" class="mt-1 px-2 py-1 rounded-lg border border-emerald-300 text-emerald-800 text-[11px] font-bold">ออกรหัส 6 หลัก</button>`:''}
                 </div>
               </div>
             </td>
@@ -4445,7 +4495,7 @@
       const photoSrc = getApplicantPhotoSource(r);
 
       logAudit('VIEW_REGISTRATION_DETAIL', `เปิดตรวจสอบเอกสารผู้สมัคร ${r.refCode} (${r.fullName})`);
-      document.getElementById('review-reg-ref').textContent = `รหัสอ้างอิง: ${r.refCode} • ยื่นสมัครเมื่อ ${r.submittedAt}`;
+      document.getElementById('review-reg-ref').textContent = `รหัสอ้างอิง: ${publicCode30(r)}${publicCode30(r)!==r.refCode?' (เดิม: '+r.refCode+')':''} • ยื่นสมัครเมื่อ ${r.submittedAt}`;
 
       const customFieldDefs = (ev && Array.isArray(ev.customFields)) ? ev.customFields : [];
       const customRows = customFieldDefs.map(cf => `
@@ -4620,7 +4670,7 @@
 
       return `แจ้งผลการลงทะเบียนกิจกรรม ฝ่ายศาสนกิจ โรงพยาบาลกรุงเทพคริสเตียน\n` +
         `เรียนคุณ ${reg.fullName}\n` +
-        `รหัสอ้างอิง: ${reg.refCode}\n` +
+        `รหัสอ้างอิง: ${publicCode30(reg)}\n` +
         `กิจกรรม: ${ev ? ev.title : '-'}\n` +
         `ตำแหน่งที่สมัคร: ${reg.positionName}\n` +
         `สถานะ: ไม่ผ่านการอนุมัติ / ขอให้ตรวจสอบข้อมูลเพิ่มเติม\n` +
@@ -5773,7 +5823,7 @@
       const q = (input ? input.value : '').trim().toLowerCase();
       const matches = APP_STATE.registrations.filter(r => {
         if (!q) return true;
-        const hay = `${r.refCode} ${r.fullName} ${r.phone} ${r.department}`.toLowerCase();
+        const hay = `${r.refCode} ${publicCode30(r)} ${r.fullName} ${r.phone} ${r.department}`.toLowerCase();
         return hay.includes(q);
       });
 
