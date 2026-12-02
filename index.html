@@ -1436,7 +1436,7 @@
   <!-- FOOTER -->
   <footer class="bg-white border-t border-slate-200 py-5 mt-12 no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-      <p>© 2026 ฝ่ายศาสนกิจ โรงพยาบาลกรุงเทพคริสเตียน • CHAP V30</p>
+      <p>© 2026 ฝ่ายศาสนกิจ โรงพยาบาลกรุงเทพคริสเตียน • CHAP V30.1</p>
       <div class="flex items-center gap-4">
         <button type="button" onclick="openPdpaModal()" class="hover:underline theme-text-primary font-semibold">
           นโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA)
@@ -1836,7 +1836,7 @@
     };
 
     const RTDB_ROOT_PATH = 'bcc_chaplain_registration_v3';
-    const DATA_VERSION = '2026-12-02-v30-short-reference';
+    const DATA_VERSION = '2026-12-02-v30.1-deletion-queue';
 
     const GOOGLE_INTEGRATION = {
       SPREADSHEET_ID: '1-14X1ZNolOtB3UXvN2qTXsWD1d88FeVrP1j6igGNoOE',
@@ -1985,7 +1985,7 @@
     let diagnostic29='ยังไม่มีการทำรายการ';
     function recordDiagnostic29(operation,stage,code){
       if(!APP_STATE.isAdminAuthenticated)return;
-      diagnostic29=['CHAP V30',new Date().toISOString(),'Operation: '+operation,'Stage: '+stage,'Code: '+String(code||'OK').replace(/[^a-zA-Z0-9_./-]/g,'_').slice(0,120),'Connected: '+cloudConnected,'Loaded: '+[...loadedBranches25].join(', '),'Failed: '+[...failedBranches26].join(', ')].join('\n');
+      diagnostic29=['CHAP V30.1',new Date().toISOString(),'Operation: '+operation,'Stage: '+stage,'Code: '+String(code||'OK').replace(/[^a-zA-Z0-9_./-]/g,'_').slice(0,120),'Connected: '+cloudConnected,'Loaded: '+[...loadedBranches25].join(', '),'Failed: '+[...failedBranches26].join(', ')].join('\n');
       const el=document.getElementById('admin-operation-detail29');if(el)el.textContent=diagnostic29;
     }
     function copyDiagnostic29(){if(!APP_STATE.isAdminAuthenticated)return;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(diagnostic29).then(()=>showToast('คัดลอกผลตรวจสอบแล้ว','success')).catch(()=>prompt('คัดลอกผลตรวจสอบ',diagnostic29));else prompt('คัดลอกผลตรวจสอบ',diagnostic29);}
@@ -2459,7 +2459,7 @@
         const fresh = Number.isFinite(age) && age >= -60000 && age < 15*60*1000;
         const ok = s.ok === true && fresh;
         box.className = 'p-3 rounded-xl border text-xs ' + (ok ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-900');
-        box.textContent = `รอบล่าสุด: ${new Date(s.at).toLocaleString('th-TH')} | สำเร็จ ${Number(s.synced)||0}/${Number(s.total)||0} | ผิดพลาด ${Number(s.failed)||0} | รอรอบถัดไป ${Number(s.deferred)||0}` + (ok ? ' — รอบล่าสุดสำเร็จ' : ' — กรุณาตรวจสอบ Executions และคอลัมน์ Sync error ใน Sheet') + (!fresh ? ' (ผลซิงค์เก่าหรือไม่มีรอบใหม่)' : '');
+        box.textContent = `รอบล่าสุด: ${new Date(s.at).toLocaleString('th-TH')} | สำเร็จ ${Number(s.synced)||0}/${Number(s.total)||0} | ผิดพลาด ${Number(s.failed)||0} | รอรอบถัดไป ${Number(s.deferred)||0}` + (ok ? ' — รอบล่าสุดสำเร็จ' : ' — กรุณาตรวจสอบ Executions และคอลัมน์ Sync error ใน Sheet') + (!fresh ? ' (ผลซิงค์เก่าหรือไม่มีรอบใหม่)' : '') + (s.deletionMode ? ` | ลบค้าง ${Number(s.deletionPending)||0} | ลบรอบล่าสุด ${Number(s.deletionCompleted)||0} | ไฟล์เก่ารอตรวจ ${Number(s.legacyReview)||0} | โหมด ${s.deletionMode==='OWNER_REVIEW'?'เจ้าของตรวจและรัน':s.deletionMode==='AUTO'?'อัตโนมัติ':'เจ้าของรัน'}` : '');
       } catch (err) {
         box.className = 'p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800';
         box.textContent = 'ตรวจสอบสถานะไม่ได้: ' + (err.message || String(err));
@@ -4768,9 +4768,8 @@
     }
 
     async function deleteRegistrationPdpa(regId) {
-      if (!confirm('ยืนยันลบข้อมูลการสมัครนี้จาก Firebase? ไฟล์ภายนอกต้องตรวจสอบแยกต่างหาก')) return;
-      await eraseRegistration(regId, 'hard');
-      closeModal('modal-review-reg');
+      if (!confirm('ยืนยันลบข้อมูลการสมัครนี้จาก Firebase และส่งคำขอลบ Sheet / Drive?')) return;
+      if (await eraseRegistration(regId, 'hard')) closeModal('modal-review-reg');
     }
 
     // =========================================================================
@@ -5867,22 +5866,30 @@
       reg.isAnonymized = true;
     }
 
+    const erasureBusy31 = new Set();
     async function eraseRegistration(regId, mode, silent = false) {
+      if(erasureBusy31.has(regId))return false;
+      erasureBusy31.add(regId);
       try {
-        requireCloud(true);
+        requireCloud(true,['registrations']);
         const target = APP_STATE.registrations.find(r => r.id === regId);
         if (!target) throw new Error('ไม่พบข้อมูล');
+        const key=actualRecordKey29(regId);
+        const current=(await read29(cloudRef('registrations/'+key),'registrations/delete-read')).val();
+        if(!current||String(current.id||key)!==String(regId)||String(current.refCode)!==String(target.refCode))throw error29('DELETE_RECORD_CHANGED','รายการเปลี่ยนแปลง กรุณาเปิดข้อมูลล่าสุด');
         if (mode === 'hard') {
-          await cloudRef().update({['registrations/' + regId]: null, ['sheetDriveDeletions/' + regId]: {refCode: target.refCode, createdAt: Date.now()}});
+          // Use the actual Firebase key and atomic multi-location update. Keep the original ref for the backend.
+          await slowAck25(cloudRef().update({['registrations/' + key]: null, ['sheetDriveDeletions/' + key]: {refCode: current.refCode, createdAt: Date.now()}}),msg=>showToast(msg,'warning'));
           syncAfterCommit(target, 'DELETE_REGISTRATION');
         } else {
-          const saved = await mutateRegistration(regId, current => { anonymizeRegistrationRecord(current); current.rejectReason = ''; current.eventFolderUrl = ''; return current; }, true);
+          const saved = await slowAck25(mutateRegistration(regId, value => { anonymizeRegistrationRecord(value); value.rejectReason = ''; value.positionDetails = ''; value.eventFolderUrl = ''; value.personalFolderUrl = ''; value.personalFolderId = ''; return value; }, true),msg=>showToast(msg,'warning'));
           syncAfterCommit(saved);
         }
         logAudit('PDPA_ERASURE', `ดำเนินการใน Firebase: ${target.refCode}`);
-        if (!silent) showToast('ดำเนินการใน Firebase แล้ว — ยังต้องตรวจสอบและลบไฟล์จาก Storage / Sheet / Drive แยกต่างหาก', 'warning');
+        if (!silent) showToast('ดำเนินการใน Firebase แล้ว — รอเจ้าของ Apps Script ตรวจสอบและซิงค์การลบ Sheet / Drive (Storage และสำเนาสำรองต้องตรวจแยก)', 'warning');
         return true;
       } catch (err) { reportCloudError(err); return false; }
+      finally{erasureBusy31.delete(regId);}
     }
     async function executeIndividualErasure(regId) {
       const mode = document.getElementById('erasure-individual-mode')?.value || 'anonymize';
@@ -5902,7 +5909,7 @@
       for (const id of ids) if (await eraseRegistration(id, mode, true)) ok++;
       document.getElementById('erasure-admin-password').value = '';
       logAudit('PDPA_BULK', `กิจกรรม ${evId}: Firebase สำเร็จ ${ok}/${ids.length}`);
-      showToast(`Firebase สำเร็จ ${ok}/${ids.length} รายการ — ตรวจสอบการลบไฟล์ใน Storage, Sheet และ Drive แยกต่างหาก`, 'warning');
+      showToast(`Firebase สำเร็จ ${ok}/${ids.length} รายการ — รอเจ้าของ Script ตรวจและซิงค์การลบ Sheet / Drive; Storage และสำเนาสำรองตรวจแยก`, 'warning');
     }
 
     function applyThemeVariables(themeObj) {
