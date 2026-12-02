@@ -501,7 +501,7 @@
                 class="hidden w-24 h-24 rounded-xl object-cover border-2 border-emerald-500 shadow-sm shrink-0" />
               <div class="text-xs text-slate-600 space-y-1 flex-1">
                 <p id="reg-photo-status-text" class="font-semibold text-slate-700">สามารถถ่ายภาพสดผ่านกล้อง หรือเลือกรูปภาพจากอุปกรณ์ของท่าน</p>
-                <p class="text-slate-500">ระบบจะจัดเก็บในโฟลเดอร์ "รูปถ่าย" ภายใต้ชื่องานและตั้งชื่อไฟล์ตาม ชื่อ-นามสกุล ของท่านโดยอัตโนมัติ</p>
+                <p class="text-slate-500">ระบบจะจัดเก็บในโฟลเดอร์รายบุคคลภายใต้ชื่องานตามรอบซิงค์</p>
                 <button type="button" id="btn-clear-photo" onclick="clearSelectedPhoto()" class="hidden text-rose-600 hover:underline font-semibold mt-1">
                   <i class="fa-solid fa-trash-can mr-1"></i> ลบรูปภาพนี้
                 </button>
@@ -547,6 +547,7 @@
             </div>
           </div>
 
+          <p id="reg-save-progress" class="hidden" role="status" aria-live="polite"></p>
           <div class="pt-2 flex flex-col sm:flex-row items-center justify-end gap-3">
             <button type="button" onclick="resetRegistrationForm()"
               class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-sm font-semibold">
@@ -571,7 +572,7 @@
           </div>
           <div>
             <h2 class="font-heading text-lg font-bold text-slate-900">ตรวจสอบสถานะและแก้ไขข้อมูลการลงทะเบียน</h2>
-            <p class="text-xs text-slate-500">ค้นหาด้วยรหัสอ้างอิงการสมัคร (เช่น REG-XXXXXX) หรือเบอร์โทรศัพท์ เพื่อตรวจสอบสถานะหรือแก้ไขข้อมูล รูปภาพ และใบอนุญาต</p>
+            <p class="text-xs text-slate-500">ค้นหาด้วยรหัสอ้างอิงการสมัคร (REG-...) หรือเบอร์โทรศัพท์ เพื่อตรวจสอบสถานะหรือแก้ไขข้อมูล รูปภาพ และใบอนุญาต</p>
           </div>
         </div>
 
@@ -1438,7 +1439,7 @@
   <!-- FOOTER -->
   <footer class="bg-white border-t border-slate-200 py-5 mt-12 no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-      <p>© 2026 ฝ่ายศาสนกิจ โรงพยาบาลกรุงเทพคริสเตียน • สงวนลิขสิทธิ์</p>
+      <p>© 2026 ฝ่ายศาสนกิจ โรงพยาบาลกรุงเทพคริสเตียน • CHAP V25</p>
       <div class="flex items-center gap-4">
         <button type="button" onclick="openPdpaModal()" class="hover:underline theme-text-primary font-semibold">
           นโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA)
@@ -1594,7 +1595,7 @@
               class="hidden w-20 h-20 rounded-xl object-cover border-2 border-emerald-500 shrink-0" />
             <div class="text-xs text-slate-600 space-y-1 flex-1">
               <p id="edit-photo-status" class="font-semibold text-slate-700">สามารถเปลี่ยนรูปถ่ายใหม่หรือลบรูปเดิมได้</p>
-              <p class="text-[11px] text-slate-500">ระบบจะบันทึกไฟล์ในโฟลเดอร์ "รูปถ่าย" ของงานตามชื่อ-นามสกุลที่แก้ไข</p>
+              <p class="text-[11px] text-slate-500">ระบบจะซิงค์ไฟล์ไปยังโฟลเดอร์รายบุคคลของกิจกรรม</p>
               <button type="button" id="btn-edit-clear-photo" onclick="clearEditSelectedPhoto()" class="hidden text-rose-600 hover:underline font-bold">
                 <i class="fa-solid fa-trash-can mr-1"></i> ลบรูปภาพนี้
               </button>
@@ -1622,6 +1623,7 @@
           <div id="edit-reg-docs-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </div>
 
+        <p id="edit-save-progress" class="hidden" role="status" aria-live="polite"></p>
         <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
           <button type="button" onclick="closeEditRegistrationModal()"
             class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 font-bold text-xs hover:bg-slate-50">ยกเลิก</button>
@@ -1644,7 +1646,7 @@
             <i class="fa-solid fa-cloud-arrow-up" style="color: var(--theme-accent);"></i>
             <span>เชื่อมต่อ Google Sheets & Google Drive อัตโนมัติ</span>
           </h3>
-          <p class="text-xs opacity-90">แยกโฟลเดอร์ตามชื่องาน → แยกโฟลเดอร์ "รูปถ่าย" และ "ใบอนุญาตและเอกสาร"</p>
+          <p class="text-xs opacity-90">แยกตามชื่องาน → โฟลเดอร์รายบุคคล (V24)</p>
         </div>
         <button type="button" onclick="closeModal('modal-sheet-drive-sync')" class="text-white/80 hover:text-white text-lg">
           <i class="fa-solid fa-xmark"></i>
@@ -1672,7 +1674,7 @@
 
         <div class="space-y-2 text-xs text-slate-700">
           <p class="font-bold">ซิงค์อัตโนมัติจาก Firebase ด้วย Apps Script (ทุก 5 นาทีตามรอบ Trigger)</p>
-          <p>โครงสร้าง Drive: <strong>หน่วยบริการชุมชนและสังคม / [ชื่องาน] / รูปถ่าย</strong> และ <strong>หน่วยบริการชุมชนและสังคม / [ชื่องาน] / ใบอนุญาตและเอกสาร</strong></p>
+          <p>โครงสร้าง Drive: <strong>หน่วยบริการชุมชนและสังคม / [ชื่องาน] / [ผู้สมัคร] / รูปถ่ายและเอกสาร</strong></p>
           <div id="drive-connection-status-box" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs"></div>
           <p>หากต้องการซิงค์ทันที ให้เจ้าของ Apps Script รัน <code>syncAllFromFirebase</code> จากตัวแก้ไข Script โดยตรง ระบบไม่เปิดให้หน้าเว็บสั่งเขียนข้อมูลผ่าน Web App สาธารณะ</p>
         </div>
@@ -1834,7 +1836,7 @@
     };
 
     const RTDB_ROOT_PATH = 'bcc_chaplain_registration_v3';
-    const DATA_VERSION = '2026-12-02-v21-owner-pull-sheet-drive';
+    const DATA_VERSION = '2026-12-02-v25-stable';
 
     const GOOGLE_INTEGRATION = {
       SPREADSHEET_ID: '1-14X1ZNolOtB3UXvN2qTXsWD1d88FeVrP1j6igGNoOE',
@@ -1852,6 +1854,8 @@
       if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
       chapRtdb = firebase.database();
       chapStorage = firebase.storage();
+      chapStorage.setMaxUploadRetryTime(20000);
+      chapStorage.setMaxOperationRetryTime(12000);
       try {
         if (firebase.analytics && typeof firebase.analytics.isSupported === 'function') {
           firebase.analytics.isSupported().then(supported => {
@@ -1919,6 +1923,43 @@
       pendingCalendarRegId: null
     };
 
+    // V25: do not acknowledge a queued write as a successful save.
+    let activeWrites = 0;
+    const busyForms25 = new Set();
+    function progress25(id, message, kind = 'info') {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = message;
+      el.className = 'p-3 rounded-xl text-sm border ' + (kind === 'error' ? 'bg-rose-50 text-rose-800 border-rose-200' : kind === 'success' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-sky-50 text-sky-900 border-sky-200');
+    }
+    function slowAck25(promise, notify) {
+      activeWrites++;
+      const timer = setTimeout(() => notify('ยังไม่ได้รับการยืนยันจาก Firebase — ระบบจะส่งคำขอเดิมต่อเมื่อเชื่อมต่อใหม่ กรุณาอย่าปิดหน้าเว็บหรือส่งซ้ำ'), 15000);
+      return Promise.resolve(promise).finally(() => { clearTimeout(timer); activeWrites--; });
+    }
+    function secureHex25(bytes = 12) {
+      const a = new Uint8Array(bytes); crypto.getRandomValues(a);
+      return Array.from(a, n => n.toString(16).padStart(2, '0')).join('').toUpperCase();
+    }
+    function lockControls25(formId, locked, submitId) {
+      const form = document.getElementById(formId); if (!form) return;
+      for (const el of form.querySelectorAll('input,select,textarea,button')) {
+        if (el.id === submitId) continue;
+        if (locked) { if (!el.disabled) { el.dataset.chapLocked = '1'; el.disabled = true; } }
+        else if (el.dataset.chapLocked === '1') { el.disabled = false; delete el.dataset.chapLocked; }
+      }
+    }
+    async function saveAdmin25(formId,btnId,write) {
+      if(busyForms25.has(formId))throw new Error('กำลังบันทึกรายการเดิม');
+      const btn=document.getElementById(btnId), old=btn.innerHTML;
+      busyForms25.add(formId);btn.disabled=true;btn.textContent='กำลังบันทึก...';lockControls25(formId,true,btnId);
+      try{await slowAck25(write(),msg=>{btn.textContent='รอ Firebase ยืนยัน...';showToast(msg,'warning');});}
+      finally{busyForms25.delete(formId);btn.disabled=false;btn.innerHTML=old;lockControls25(formId,false,btnId);}
+    }
+    function userFields25(r) {
+      const {photoDriveUrl,docDriveUrls,eventFolderUrl,personalFolderUrl,personalFolderId,...rest} = normalizedReg(r);
+      return rest;
+    }
     let cloudConnected = false;
     let cloudLoaded = false;
     let editBaseline = null;
@@ -1949,27 +1990,36 @@
     async function mutateRegistration(id, change, admin = false) {
       requireCloud(admin);
       const ref = cloudRef('registrations/' + id);
+      const operationId25=secureHex25(12);
       const result = await ref.transaction(current => {
+        if(current && current.lastMutationId25===operationId25)return current;
         if (!current || current.isAnonymized) return;
         const next = change(normalizedReg(current));
         if (!next) return;
-        return { ...next, revision: regVersion(current) + 1, updatedAt: nowThai() };
+        return { ...next, revision: regVersion(current) + 1, updatedAt: nowThai(), lastMutationId25:operationId25 };
       }, undefined, false);
       if (!result.committed) throw new Error('ข้อมูลถูกแก้ไขหรือลบไปแล้ว กรุณาเปิดข้อมูลล่าสุดอีกครั้ง');
       return normalizedReg(result.snapshot.val());
     }
     async function createRegistration(reg) {
       requireCloud();
-      const ref = cloudRef('registrations');
-      let reason = '';
-      const result = await ref.transaction(current => {
-        const records = mapToArray(current);
-        if (records.some(r => r.refCode === reg.refCode || r.id === reg.id)) { reason = 'รหัสอ้างอิงซ้ำ กรุณาส่งใหม่'; return; }
-        if (reg.phone !== '-' && records.some(r => !r.isAnonymized && r.eventId === reg.eventId && r.positionId === reg.positionId && String(r.fullName).trim().toLowerCase() === reg.fullName.trim().toLowerCase() && normalizePhone(r.phone) === normalizePhone(reg.phone))) { reason = 'พบการสมัครชื่อและเบอร์โทรนี้ในตำแหน่งเดียวกันแล้ว กรุณาตรวจสอบสถานะ'; return; }
-        return { ...(current || {}), [reg.id]: reg };
+      // Only the new record is transacted. A cryptographically random ID and reference
+      // prevent practical key collisions. Cross-device semantic duplicate checking needs server enforcement.
+      const records = APP_STATE.registrations;
+      if (records.some(r => r.id !== reg.id && (r.refCode === reg.refCode || (reg.phone !== '-' && !r.isAnonymized && r.eventId === reg.eventId && r.positionId === reg.positionId && String(r.fullName).trim().toLowerCase() === reg.fullName.trim().toLowerCase() && normalizePhone(r.phone) === normalizePhone(reg.phone))))) {
+        throw new Error('พบรายการสมัครเดิม กรุณาตรวจสอบสถานะก่อนส่งใหม่');
+      }
+      const result = await cloudRef('registrations/' + reg.id).transaction(current => {
+        if (current === null) return reg;
+        // If the server already accepted this exact unique attempt but the acknowledgement was lost,
+        // acknowledge the existing record rather than creating a new registration or overwriting edits.
+        if (current.id === reg.id && current.refCode === reg.refCode) return current;
+        return undefined;
       }, undefined, false);
-      if (!result.committed) throw new Error(reason || 'บันทึกไม่สำเร็จ');
+      if (!result.committed) throw new Error('รหัสรายการมีอยู่แล้ว กรุณาตรวจสอบสถานะก่อนสมัครใหม่');
+      return normalizedReg(result.snapshot.val());
     }
+
     function normalizePhone(v) { return String(v || '').replace(/[^0-9]/g, '').replace(/^66(?=\d{9}$)/, '0'); }
     function reportCloudError(err) { console.error(err); showToast(err.message || 'บันทึกข้อมูลไม่สำเร็จ', 'error'); }
     function syncAfterCommit(reg, action = 'UPSERT_REGISTRATION') {
@@ -2468,59 +2518,57 @@
     }
 
     function withTimeout(promise, ms = 3000) {
-      return Promise.race([
-        promise,
-        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
-      ]);
+      let timer;
+      return Promise.race([promise, new Promise((_,reject) => {timer=setTimeout(() => reject(new Error('timeout')),ms);})]).finally(() => clearTimeout(timer));
     }
 
-    async function uploadRegistrationAssetsInBackground(reg) {
-      // Legacy name retained; callers await it BEFORE committing registration.
+    async function uploadRegistrationAssetsInBackground(reg, notify = () => {}) {
+      // Only stage new inline attachments; unchanged URL references need no upload.
       const next = cloneData(reg);
       const names = buildApplicantDriveFileNames(next.fullName, next.refCode, next.documents);
       const folder = `chap-form-assets/${next.id}/${generateId('asset')}`;
-      async function upload(data, filename) {
-        if (!data || !String(data).startsWith('data:')) return data || '';
-        if (!chapStorage) throw new Error('ไม่สามารถเชื่อมต่อ Firebase Storage');
-        const parsed = dataUrlToBlob(data);
-        if (!parsed || !parsed.blob.size || parsed.blob.size > 4 * 1024 * 1024) throw new Error('ไฟล์แนบไม่ถูกต้องหรือเกิน 4 MB');
-        const ref = chapStorage.ref(`${folder}/${filename}`);
-        // Never replace a failed upload with an empty string.
-        await ref.put(parsed.blob, {contentType: parsed.mime});
-        return await ref.getDownloadURL();
+      const jobs = [];
+      if (String(next.photoDataUrl || '').startsWith('data:')) jobs.push({obj:next,key:'photoDataUrl',filename:names.photoFileName});
+      for (let i=0; i<next.documents.length; i++) {
+        if (String(next.documents[i].dataUrl || '').startsWith('data:')) jobs.push({obj:next.documents[i],key:'dataUrl',filename:names.docFileNames[i]});
       }
-      // Keep inline data when Storage is unavailable, within a conservative RTDB payload limit.
-      // The original data stays in the form until the Firebase record is acknowledged.
-      try {
-        next.photoDataUrl = await upload(next.photoDataUrl, names.photoFileName);
-        for (let i = 0; i < next.documents.length; i++) {
-          const d = next.documents[i];
-          d.dataUrl = await upload(d.dataUrl, names.docFileNames[i]);
+      if (!jobs.length) return next;
+      let done=0, cursor=0, failures=[];
+      const progress = new Array(jobs.length).fill(0);
+      const show = () => notify(`กำลังส่งไฟล์ ${done}/${jobs.length} ไฟล์ (${Math.floor(progress.reduce((a,b)=>a+b,0)/jobs.length)}%)`);
+      show();
+      async function worker() {
+        while(cursor<jobs.length) {
+          const i=cursor++, job=jobs[i];
+          let task, timer;
+          try {
+            if (!chapStorage) throw new Error('Storage unavailable');
+            const parsed=dataUrlToBlob(job.obj[job.key]);
+            if (!parsed || !parsed.blob.size || parsed.blob.size>4*1024*1024) throw new Error('ไฟล์ไม่ถูกต้องหรือเกิน 4 MB');
+            const ref=chapStorage.ref(`${folder}/${job.filename}`);
+            task=ref.put(parsed.blob,{contentType:parsed.mime});
+            const uploaded=new Promise((resolve,reject)=>{
+              task.on('state_changed', snap=>{progress[i]=snap.totalBytes?100*snap.bytesTransferred/snap.totalBytes:0;show();}, reject, resolve);
+              timer=setTimeout(()=>{task.cancel();reject(new Error('STORAGE_TIMEOUT'));},45000);
+            });
+            await uploaded;
+            job.obj[job.key]=await withTimeout(ref.getDownloadURL(),12000);
+          } catch(err) {
+            failures.push(err.code || err.message || 'STORAGE_ERROR');
+            // Keep the original data; never silently drop the attachment.
+          } finally {clearTimeout(timer);progress[i]=100;done++;show();}
         }
-        return next;
-      } catch (err) {
-        console.warn('Storage upload failed; preserving original inline files', err);
-        if (new Blob([JSON.stringify(reg)]).size > 8 * 1024 * 1024) throw new Error('อัปโหลดไฟล์ไม่สำเร็จและข้อมูลมีขนาดใหญ่ กรุณาตรวจสอบ Storage หรือลดขนาดไฟล์');
-        return reg;
       }
-    }
-
-    let rtdbSyncTimer = null;
-    let rtdbSyncRunning = false;
-    let rtdbSyncQueued = false;
-
-    function saveStateToStorage() {
-      writeLocalCacheOnly();
-      if (!APP_STATE.isApplyingRemoteSnapshot) {
-        scheduleRtdbSync();
+      await Promise.all(Array.from({length:Math.min(3,jobs.length)},worker));
+      if (failures.length) {
+        const size=new Blob([JSON.stringify(next)]).size;
+        if (size>1024*1024) throw new Error('Firebase Storage ส่งไฟล์ไม่สำเร็จ ('+failures[0]+') ข้อมูลยังอยู่ในฟอร์ม กรุณาตรวจสิทธิ์ Storage หรือการเชื่อมต่อแล้วลองใหม่');
+        notify('Storage ส่งไฟล์บางส่วนไม่ได้ — จะเก็บไฟล์ที่เหลือใน Firebase Database (ไม่เกิน 1 MB ต่อรายการ)');
       }
+      return next;
     }
 
-    function scheduleRtdbSync() {
-      if (!chapFirebaseReady || !chapRtdb) return;
-      clearTimeout(rtdbSyncTimer);
-      rtdbSyncTimer = setTimeout(syncStateToRtdb, 200);
-    }
+
 
     function arrayToMapById(arr, prefix) {
       const map = {};
@@ -2536,152 +2584,43 @@
       return Object.entries(obj).filter(([,v]) => v && typeof v === 'object').map(([key,val]) => ({ ...val, id: val.id || key }));
     }
 
-    async function syncStateToRtdb() {
-      if (!chapFirebaseReady || !chapRtdb) return;
-      if (rtdbSyncRunning) {
-        rtdbSyncQueued = true;
-        return;
-      }
-      rtdbSyncRunning = true;
-      setSyncBadge('syncing', 'กำลังซิงค์...');
 
-      try {
-        const rootRef = chapRtdb.ref(RTDB_ROOT_PATH);
-        await withTimeout(rootRef.update({
-          theme: APP_STATE.theme,
-          dataVersion: DATA_VERSION,
-          updatedAt: Date.now()
-        }), 3500);
-        setSyncBadge('online', 'ซิงค์เรียลไทม์แล้ว');
-      } catch (error) {
-        console.error('RTDB config sync error:', error);
-        setSyncBadge('error', 'ออฟไลน์ / ติดสิทธิ์');
-      } finally {
-        rtdbSyncRunning = false;
-        if (rtdbSyncQueued) {
-          rtdbSyncQueued = false;
-          scheduleRtdbSync();
-        }
-      }
+
+    const branchListeners25 = [];
+    const requiredBranches25 = ['events','departments','registrations'];
+    const loadedBranches25 = new Set();
+    let refreshTimer25 = null;
+    function visible25(id) {const el=document.getElementById(id);return !!el&&!el.classList.contains('hidden');}
+    function queueRefresh25() {
+      if(refreshTimer25!==null)return;
+      refreshTimer25=setTimeout(()=>{refreshTimer25=null;try{refreshActiveViewsAfterDataUpdate();}catch(e){console.warn('UI refresh:',e.message);}},120);
     }
-
-    function applyRtdbSnapshotData(raw) {
-      if (!raw || typeof raw !== 'object') return;
-      APP_STATE.isApplyingRemoteSnapshot = true;
-      try {
-        if (raw.departments) {
-          const depts = Array.isArray(raw.departments) ? raw.departments.filter(Boolean) : mapToArray(raw.departments);
-          APP_STATE.departments = depts;
-        } else {
-          APP_STATE.departments = [];
-        }
-
-        if (raw.events) {
-          const evs = (Array.isArray(raw.events) ? raw.events.filter(Boolean) : mapToArray(raw.events))
-            .filter(ev => !recentlyDeletedIds.has(ev.id));
-          APP_STATE.events = evs.map(ev => ({
-            ...ev,
-            regCloseDate: ev.regCloseDate !== undefined && ev.regCloseDate !== null ? String(ev.regCloseDate) : '',
-            fieldReqs: { ...DEFAULT_FIELD_REQS, ...(ev.fieldReqs || {}) },
-            customFields: Array.isArray(ev.customFields) ? ev.customFields.filter(Boolean) : mapToArray(ev.customFields),
-            positions: (Array.isArray(ev.positions) ? ev.positions.filter(Boolean) : mapToArray(ev.positions)).map(p => ({
-              ...p,
-              details: p.details !== undefined && p.details !== null ? String(p.details) : ''
-            }))
-          }));
-        } else {
-          APP_STATE.events = [];
-        }
-
-        if (raw.registrations) {
-          const regs = (Array.isArray(raw.registrations) ? raw.registrations.filter(Boolean) : mapToArray(raw.registrations))
-            .filter(r => !recentlyDeletedIds.has(r.id));
-          regs.sort((a, b) => String(b.id || '').localeCompare(String(a.id || '')));
-          APP_STATE.registrations = regs.map(r => ({
-            ...r,
-            documents: Array.isArray(r.documents) ? r.documents.filter(Boolean) : mapToArray(r.documents),
-            customValues: (r.customValues && typeof r.customValues === 'object') ? r.customValues : {}
-          }));
-        } else {
-          APP_STATE.registrations = [];
-        }
-
-        APP_STATE.auditLogs = mapToArray(raw.auditLogs).sort((a,b) => (Number(b.createdAt)||0) - (Number(a.createdAt)||0)).slice(0,100);
-
-        if (raw.theme && typeof raw.theme === 'object') {
-          APP_STATE.theme = { ...APP_STATE.theme, ...raw.theme };
-        }
-
-        if (raw.settings && typeof raw.settings.gasWebhookUrl === 'string' && raw.settings.gasWebhookUrl.trim()) {
-          APP_STATE.gasWebhookUrl = raw.settings.gasWebhookUrl.trim();
-        }
-
-        writeLocalCacheOnly();
-        refreshActiveViewsAfterDataUpdate();
-      } finally {
-        APP_STATE.isApplyingRemoteSnapshot = false;
-      }
+    function applyBranch25(name, raw) {
+      if(name==='events') APP_STATE.events=mapToArray(raw).filter(ev=>!recentlyDeletedIds.has(ev.id)).map(ev=>({...ev,regCloseDate:String(ev.regCloseDate||''),fieldReqs:{...DEFAULT_FIELD_REQS,...(ev.fieldReqs||{})},customFields:mapToArray(ev.customFields),positions:mapToArray(ev.positions).map(p=>({...p,details:String(p.details||'')}))}));
+      if(name==='departments') APP_STATE.departments=mapToArray(raw);
+      if(name==='registrations') APP_STATE.registrations=mapToArray(raw).filter(r=>!recentlyDeletedIds.has(r.id)).map(normalizedReg).sort((a,b)=>String(b.id).localeCompare(String(a.id)));
+      if(name==='theme' && raw && typeof raw==='object') APP_STATE.theme={...APP_STATE.theme,...raw};
+      if(name==='auditLogs') {APP_STATE.auditLogs=mapToArray(raw).sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0)).slice(0,100);if(APP_STATE.isAdminAuthenticated&&visible25('admin-tab-audit'))renderAuditLogs();return;}
+      if(name!=='registrations') writeLocalCacheOnly();
+      loadedBranches25.add(name);cloudLoaded=requiredBranches25.every(n=>loadedBranches25.has(n));
+      setSyncBadge(cloudConnected&&cloudLoaded?'online':'syncing',cloudConnected&&cloudLoaded?'ซิงค์เรียลไทม์แล้ว':'กำลังโหลดข้อมูล');
+      queueRefresh25();
     }
-
-    let rtdbListenerAttached = false;
     function startRealtimeFirebaseSync() {
-      if (!chapFirebaseReady || !chapRtdb) {
-        setSyncBadge('error', 'แคชในเครื่อง');
-        return;
-      }
-      const rootRef = chapRtdb.ref(RTDB_ROOT_PATH);
-      if (rtdbListenerAttached) {
-        rootRef.off();
-      }
-      rtdbListenerAttached = true;
-      rootRef.on('value', (snapshot) => {
-        cloudLoaded = true;
-        setSyncBadge(cloudConnected ? 'online' : 'error', cloudConnected ? 'ซิงค์เรียลไทม์แล้ว' : 'ออฟไลน์');
-        if (!snapshot.exists()) {
-          applyRtdbSnapshotData({
-            departments: [],
-            events: [],
-            registrations: [],
-            auditLogs: []
-          });
-          return;
-        }
-        applyRtdbSnapshotData(snapshot.val() || {});
-      }, (error) => {
-        cloudLoaded = false;
-        console.error('RTDB listener error:', error);
-        setSyncBadge('error', 'เชื่อมต่อขัดข้อง');
-      });
-    }
-
-    async function loadStateFromFirebase() {
-      if (!chapFirebaseReady || !chapRtdb) return 'error';
-      try {
-        const snap = await withTimeout(chapRtdb.ref(RTDB_ROOT_PATH).get(), 3500);
-        cloudLoaded = true;
-        if (!snap.exists()) { applyRtdbSnapshotData({}); return 'empty'; }
-        applyRtdbSnapshotData(snap.val() || {});
-        setSyncBadge('online', 'ซิงค์เรียลไทม์แล้ว');
-        return 'loaded';
-      } catch (error) {
-        console.error('RTDB initial load error:', error);
-        setSyncBadge('error', 'ตรวจสอบ Rules');
-        return 'error';
+      if (!chapFirebaseReady || !chapRtdb) return;
+      branchListeners25.forEach(({ref,cb})=>ref.off('value',cb));branchListeners25.length=0;
+      loadedBranches25.clear();cloudLoaded=false;
+      for(const name of [...requiredBranches25,'theme','auditLogs']) {
+        const ref=name==='auditLogs'?cloudRef(name).limitToLast(100):cloudRef(name);
+        const cb=snap=>applyBranch25(name,snap.val());
+        branchListeners25.push({ref,cb});
+        ref.on('value',cb,err=>{loadedBranches25.delete(name);if(requiredBranches25.includes(name))cloudLoaded=false;setSyncBadge('error','Firebase: ตรวจสอบสิทธิ์');console.warn('Firebase branch',name,err.code);queueRefresh25();});
       }
     }
-
     async function forceFreshCloudSync() {
-      if (!APP_STATE.isAdminAuthenticated) return;
-      setSyncBadge('syncing', 'กำลังล้างแคช...');
-      const status = await loadStateFromFirebase();
+      if(!APP_STATE.isAdminAuthenticated)return;
       startRealtimeFirebaseSync();
-      if (status === 'loaded') {
-        showToast('ล้างแคชและซิงค์ข้อมูลล่าสุดจาก Firebase เรียบร้อยแล้ว', 'success');
-      } else if (status === 'empty') {
-        showToast('ซิงค์เรียบร้อย (ปัจจุบันยังไม่มีข้อมูลบน Cloud)', 'info');
-      } else {
-        showToast('ไม่สามารถดึงข้อมูลจาก Cloud ได้ กรุณาตรวจสอบอินเทอร์เน็ตหรือ Rules', 'error');
-      }
+      showToast('กำลังเชื่อมต่อและโหลดข้อมูลล่าสุดจาก Firebase ใหม่','info');
     }
 
     function getSeedData() {
@@ -2745,8 +2684,6 @@
 
         const savedDepts = JSON.parse(localStorage.getItem(STORAGE_KEYS.DEPARTMENTS) || 'null');
         const savedEvents = JSON.parse(localStorage.getItem(STORAGE_KEYS.EVENTS) || 'null');
-        const savedRegs = JSON.parse(localStorage.getItem(STORAGE_KEYS.REGISTRATIONS) || 'null');
-        const savedLogs = JSON.parse(localStorage.getItem(STORAGE_KEYS.AUDIT_LOGS) || 'null');
         const savedTheme = JSON.parse(localStorage.getItem(STORAGE_KEYS.THEME) || 'null');
         const savedWebhook = localStorage.getItem(STORAGE_KEYS.GAS_WEBHOOK) || '';
         const seed = getSeedData();
@@ -2775,9 +2712,9 @@
 
     function refreshActiveViewsAfterDataUpdate() {
       applyThemeVariables(APP_STATE.theme);
-      renderUserEventsGrid();
+      if(visible25('view-register'))renderUserEventsGrid();
 
-      if (APP_STATE.selectedEventId) {
+      if (APP_STATE.selectedEventId && !APP_STATE.isSubmittingRegistration) {
         const ev = APP_STATE.events.find(e => e.id === APP_STATE.selectedEventId);
         if (ev && isEventRegistrationOpen(ev)) {
           const posSelect = document.getElementById('reg-position');
@@ -2816,17 +2753,13 @@
         renderStatusSearchResults(statusQ);
       }
 
-      if (APP_STATE.isAdminAuthenticated) {
-        populateFilterEventSelect();
-        renderAdminRegistrationsTable();
-        populateEventDepartmentDropdown();
-        renderAdminEventsList();
-        renderAdminDepartmentsList();
-        populateReportEventSelect();
-        renderReportPreview();
-        populateErasureEventSelect();
-        renderErasureSearchList();
-        renderAuditLogs();
+      if (APP_STATE.isAdminAuthenticated && visible25('view-admin')) {
+        if(visible25('admin-tab-registrations')) {populateFilterEventSelect();renderAdminRegistrationsTable();}
+        if(visible25('admin-tab-events')) {populateEventDepartmentDropdown();renderAdminEventsList();}
+        if(visible25('admin-tab-departments')) renderAdminDepartmentsList();
+        if(visible25('admin-tab-reports')) {populateReportEventSelect();renderReportPreview();}
+        if(visible25('admin-tab-erasure')) {populateErasureEventSelect();renderErasureSearchList();}
+        if(visible25('admin-tab-audit')) renderAuditLogs();
       }
     }
 
@@ -2834,6 +2767,7 @@
     // VIEW & TAB NAVIGATION
     // =========================================================================
     function switchView(viewName) {
+      if (APP_STATE.isSubmittingRegistration && viewName !== 'register') {showToast('กำลังบันทึกข้อมูล กรุณารอการยืนยันก่อนเปลี่ยนหน้า','warning');return;}
       if (viewName !== 'register') stopLiveCamera();
       ['register', 'status', 'admin'].forEach(v => {
         const el = document.getElementById('view-' + v);
@@ -2896,7 +2830,7 @@
       const countLabel = document.getElementById('open-events-count');
       if (!grid || !countLabel) return;
       const openEvents = APP_STATE.events.filter(ev => isEventRegistrationOpen(ev));
-      countLabel.textContent = `เปิดรับสมัครทั้งหมด ${openEvents.length} กิจกรรม`;
+      countLabel.textContent = cloudLoaded ? `เปิดรับสมัครทั้งหมด ${openEvents.length} กิจกรรม` : 'กำลังตรวจสอบข้อมูล Firebase (ยังไม่พร้อมบันทึก)';
 
       if (openEvents.length === 0) {
         grid.innerHTML = `
@@ -2986,6 +2920,7 @@
     }
 
     function clearSelectedEvent() {
+      if (APP_STATE.isSubmittingRegistration) return;
       formGeneration++;
       APP_STATE.selectedEventId = null;
       stopLiveCamera();
@@ -3273,6 +3208,7 @@
     function resetRegistrationForm() {
       if (APP_STATE.isSubmittingRegistration) return;
       formGeneration++;
+      document.getElementById('reg-save-progress').className='hidden';
       stopLiveCamera();
       const form = document.getElementById('user-registration-form');
       if (form) form.reset();
@@ -3284,6 +3220,7 @@
 
     function setRegistrationSubmitBusy(busy) {
       APP_STATE.isSubmittingRegistration = busy;
+      lockControls25('user-registration-form',busy,'btn-submit-registration');
       const btn = document.getElementById('btn-submit-registration');
       if (!btn) return;
       btn.disabled = busy;
@@ -3295,6 +3232,7 @@
     async function handleRegistrationSubmit(event) {
       event.preventDefault();
       if (APP_STATE.isSubmittingRegistration) return;
+      let committedReg25=null;
 
       try {
         requireCloud();
@@ -3377,7 +3315,7 @@
 
         setRegistrationSubmitBusy(true);
 
-        const refCode = 'REG-' + Math.floor(100000 + Math.random() * 900000);
+        const refCode = 'REG-' + secureHex25(8);
         const { docFileNames } = buildApplicantDriveFileNames(fullName, refCode, APP_STATE.uploadedDocs);
 
         const safeDocs = (reqs.documents === 'hidden' && (!pos.docPolicy || pos.docPolicy === 'default') ? [] : APP_STATE.uploadedDocs || []).map((d, idx) => ({
@@ -3388,7 +3326,7 @@
 
         const nowFormatted = new Date().toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
         const newReg = {
-          id: generateId('reg'),
+          id: 'reg_' + secureHex25(16),
           refCode,
           eventId: String(ev.id),
           eventTitle: String(ev.title),
@@ -3412,17 +3350,20 @@
           submittedAt: nowFormatted
         };
 
-        const savedReg = await uploadRegistrationAssetsInBackground(newReg);
+        progress25('reg-save-progress','กำลังเตรียมและส่งไฟล์แนบ...');
+        const savedReg = await uploadRegistrationAssetsInBackground(newReg,msg=>progress25('reg-save-progress',msg));
         requireCloud();
         const liveEvent = APP_STATE.events.find(e => e.id === ev.id);
         if (!isEventRegistrationOpen(liveEvent) || !(liveEvent.positions || []).some(p => p.id === pos.id)) throw new Error('กิจกรรมหรือตำแหน่งถูกเปลี่ยน กรุณาตรวจสอบอีกครั้ง');
-        await createRegistration(savedReg);
+        progress25('reg-save-progress','กำลังบันทึกข้อมูลและรอ Firebase ยืนยัน — รหัส '+refCode);
+        committedReg25=await slowAck25(createRegistration(savedReg),msg=>progress25('reg-save-progress',msg+' | รหัส '+refCode));
         // RTDB acknowledgement comes before receipt, success message, or external sync.
         if (!APP_STATE.registrations.some(r => r.id === savedReg.id)) APP_STATE.registrations.unshift(savedReg);
         syncAfterCommit(savedReg);
 
         setRegistrationSubmitBusy(false);
         resetRegistrationForm();
+        progress25('reg-save-progress','Firebase ยืนยันการบันทึกแล้ว — '+refCode,'success');
         showToast(`ส่งข้อมูลลงทะเบียนเข้า Firebase แล้ว (${refCode}) — Sheet/Drive ซิงค์ตามรอบอัตโนมัติ`, 'success');
 
         try {
@@ -3445,6 +3386,14 @@
       } catch (err) {
         console.error('Registration submit error:', err);
         setRegistrationSubmitBusy(false);
+        if(committedReg25){
+          // A rendering/download error after commit is not a database failure.
+          try{resetRegistrationForm();}catch(_){}
+          progress25('reg-save-progress','บันทึกสำเร็จแล้ว — '+committedReg25.refCode+' แต่การแสดงใบยืนยันมีปัญหา กรุณาตรวจสอบสถานะด้วยรหัสนี้','success');
+          showToast('บันทึกสำเร็จแล้ว รหัส '+committedReg25.refCode+' กรุณาอย่าสมัครซ้ำ','success');
+          return;
+        }
+        progress25('reg-save-progress','ยังบันทึกไม่สำเร็จ: '+(err.message||err)+' — ข้อมูลยังอยู่ในฟอร์ม','error');
         showToast(`เกิดข้อผิดพลาดระหว่างบันทึกข้อมูล: ${err.message || err}`, 'error');
       }
     }
@@ -3612,6 +3561,7 @@
 
       if (r.isAnonymized) return;
       editBaseline = cloneData(r);
+      document.getElementById('edit-save-progress').className='hidden';
       document.getElementById('edit-reg-id').value = r.id;
       document.getElementById('edit-reg-is-admin').value = isAdminMode ? 'true' : 'false';
       document.getElementById('edit-reg-subtitle').textContent =
@@ -3673,6 +3623,7 @@
     }
 
     function closeEditRegistrationModal() {
+      if(editBusy)return;
       editGeneration++;
       stopEditLiveCamera();
       closeModal('modal-edit-registration');
@@ -3861,17 +3812,23 @@
         customValues: nextCustomValues, photoDataUrl: req.photo === 'hidden' ? '' : APP_STATE.editPhotoDataUrl || '',
         documents: req.documents === 'hidden' && (!pos.docPolicy || pos.docPolicy === 'default') ? [] : updatedDocs};
       editBusy = true;
+      const editBtn=document.getElementById('btn-save-edit-reg');editBtn.disabled=true;
+      lockControls25('user-edit-reg-form',true,'btn-save-edit-reg');
+      progress25('edit-save-progress','กำลังเตรียมข้อมูลและไฟล์แนบ...');
       let saved;
       try {
-        const staged = await uploadRegistrationAssetsInBackground({...baseline, ...changes});
-        saved = await mutateRegistration(regId, current => {
-          if (regVersion(current) !== regVersion(baseline) || !sameData(current, baseline)) return;
+        const staged = await uploadRegistrationAssetsInBackground({...baseline, ...changes},msg=>progress25('edit-save-progress',msg));
+        progress25('edit-save-progress','กำลังรอ Firebase ยืนยันการบันทึก...');
+        saved = await slowAck25(mutateRegistration(regId, current => {
+          if (regVersion(current) !== regVersion(baseline) || !sameData(userFields25(current), userFields25(baseline))) return;
           return {...current, ...changes, photoDataUrl: staged.photoDataUrl, documents: staged.documents,
-            photoDriveUrl: '', docDriveUrls: [], editCount: (Number(current.editCount)||0)+1,
+            photoDriveUrl: current.photoDataUrl === staged.photoDataUrl ? current.photoDriveUrl || '' : '', docDriveUrls: sameData(current.documents,staged.documents) ? current.docDriveUrls || [] : [], editCount: (Number(current.editCount)||0)+1,
             status: (!isAdminMode && current.status === 'rejected') || current.positionId !== pos.id ? 'pending' : current.status,
             rejectReason: (!isAdminMode && current.status === 'rejected') || current.positionId !== pos.id ? '' : current.rejectReason || ''};
-        }, isAdminMode);
-      } catch (err) { reportCloudError(err); return; } finally { editBusy = false; }
+        }, isAdminMode),msg=>progress25('edit-save-progress',msg));
+      } catch (err) { progress25('edit-save-progress',err.message||String(err),'error'); reportCloudError(err); return; } finally { editBusy = false;editBtn.disabled=false;lockControls25('user-edit-reg-form',false,'btn-save-edit-reg'); }
+      const savedIndex=APP_STATE.registrations.findIndex(x=>x.id===saved.id);if(savedIndex>=0)APP_STATE.registrations[savedIndex]=saved;
+      progress25('edit-save-progress','Firebase ยืนยันการบันทึกแล้ว','success');
       syncAfterCommit(saved);
       logAudit(
         isAdminMode ? 'ADMIN_EDIT_REGISTRATION' : 'USER_EDIT_REGISTRATION',
@@ -3891,6 +3848,7 @@
 
     function renderStatusSearchResults(query) {
       const container = document.getElementById('status-results-container');
+      if(!cloudLoaded){container.textContent='ยังโหลดข้อมูลจาก Firebase ไม่เสร็จ กรุณาตรวจสอบการเชื่อมต่อ';return;}
       const qLower = String(query || '').trim().toLowerCase();
       const phone = normalizePhone(qLower);
       const matches = APP_STATE.registrations.filter(r => !r.isAnonymized && qLower && (
@@ -4773,6 +4731,7 @@
 
     async function handleSaveEvent(event) {
       event.preventDefault();
+      if(busyForms25.has('admin-event-form'))return;
       const editId = document.getElementById('edit-event-id').value.trim();
       const title = document.getElementById('ev-title').value.trim();
       const departmentId = document.getElementById('ev-department').value;
@@ -4834,7 +4793,7 @@
         updatedAt: Date.now()
       };
 
-      try { requireCloud(true); await cloudRef('events/' + payload.id).set(payload); } catch (err) { reportCloudError(err); return; }
+      try { requireCloud(true); await saveAdmin25('admin-event-form','btn-save-event',()=>cloudRef('events/' + payload.id).set(payload)); } catch (err) { reportCloudError(err); return; }
             logAudit(
         editId ? 'UPDATE_EVENT' : 'CREATE_EVENT',
         `${editId ? 'แก้ไข' : 'สร้าง'}กิจกรรม "${title}" (ปิดรับสมัคร: ${regCloseDate ? formatThaiDate(regCloseDate) : 'ตามสถานะ'})`
@@ -5042,6 +5001,7 @@
     // =========================================================================
     async function handleSaveDepartment(event) {
       event.preventDefault();
+      if(busyForms25.has('admin-dept-form'))return;
       const editId = document.getElementById('edit-dept-id').value.trim();
       const name = document.getElementById('dept-name').value.trim();
       const coordinator = document.getElementById('dept-coordinator').value.trim();
@@ -5061,7 +5021,7 @@
         active
       };
 
-      try { requireCloud(true); await cloudRef('departments/' + deptPayload.id).set(deptPayload); } catch (err) { reportCloudError(err); return; }
+      try { requireCloud(true); await saveAdmin25('admin-dept-form','btn-save-dept',()=>cloudRef('departments/' + deptPayload.id).set(deptPayload)); } catch (err) { reportCloudError(err); return; }
       resetDepartmentForm();
             logAudit(
         editId ? 'UPDATE_DEPARTMENT' : 'CREATE_DEPARTMENT',
@@ -5672,11 +5632,12 @@
       if (el) el.classList.add('hidden');
     }
 
-    window.addEventListener('beforeunload', () => {
+    window.addEventListener('beforeunload', (event) => {
+      if (activeWrites || APP_STATE.isSubmittingRegistration || editBusy) {event.preventDefault();event.returnValue='';return;}
       stopLiveCamera();
       stopEditLiveCamera();
       if (chapFirebaseReady && chapRtdb) {
-        try { chapRtdb.ref(RTDB_ROOT_PATH).off(); } catch (_) {}
+        try { branchListeners25.forEach(({ref,cb})=>ref.off('value',cb)); } catch (_) {}
       }
     });
 
@@ -5688,20 +5649,11 @@
       if (chapFirebaseReady && chapRtdb) {
         chapRtdb.ref('.info/connected').on('value', snap => {
           cloudConnected = snap.val() === true;
-          if (!cloudConnected) setSyncBadge('error', 'ออฟไลน์ — ยังไม่ยืนยันการบันทึก');
+          setSyncBadge(cloudConnected && cloudLoaded ? 'online' : 'error', cloudConnected && cloudLoaded ? 'ซิงค์เรียลไทม์แล้ว' : 'ยังไม่พร้อมบันทึก');
         });
       }
-      await loadStateFromFirebase();
       startRealtimeFirebaseSync();
-      if (cloudLoaded) {
-        try {
-          const oldRows = JSON.parse(localStorage.getItem(STORAGE_KEYS.REGISTRATIONS) || '[]');
-          if (Array.isArray(oldRows) && oldRows.some(r => r && !APP_STATE.registrations.some(x => x.id === r.id))) {
-            console.warn('Legacy cache contains records not present in Firebase. Review privately before clearing; do not automatically restore erased data.');
-            showToast('พบข้อมูลเก่าในแคชที่ไม่ตรงกับ Firebase กรุณาให้ผู้ดูแลตรวจสอบก่อนล้างแคช', 'warning');
-          }
-        } catch (_) {}
-      }
+
     });
   </script>
 </body>
