@@ -111,7 +111,7 @@
       filter: brightness(1.06);
     }
     .theme-btn-primary:disabled {
-      opacity: 0.55;
+      opacity: 0.6;
       cursor: not-allowed;
     }
 
@@ -1852,7 +1852,7 @@
     };
 
     const RTDB_ROOT_PATH = 'bcc_chaplain_registration_v3';
-    const DATA_VERSION = '2026-12-02-v21-approved-quota-lock-and-full-index';
+    const DATA_VERSION = '2026-12-02-v20-full-stable-unified';
 
     const GOOGLE_INTEGRATION = {
       SPREADSHEET_ID: '1-14X1ZNolOtB3UXvN2qTXsWD1d88FeVrP1j6igGNoOE',
@@ -2941,7 +2941,12 @@
             : '';
           if (posSelect) {
             posSelect.innerHTML = `<option value="">-- กรุณาเลือกตำแหน่งที่ต้องการสมัคร --</option>` +
-              (ev.positions || []).map(p => buildPositionOptionHtml(ev.id, p)).join('');
+              (ev.positions || []).map(p => {
+                const approved = getApprovedCountForPosition(ev.id, p.id);
+                const rem = Math.max(0, (Number(p.quota) || 0) - approved);
+                const detailTag = p.details ? ` — ${p.details}` : '';
+                return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (ว่าง ${rem}/${p.quota} ตำแหน่ง)${escapeHtml(detailTag)}</option>`;
+              }).join('');
             if (prevPos && Array.from(posSelect.options).some(o => o.value === prevPos)) {
               posSelect.value = prevPos;
             }
@@ -3021,7 +3026,7 @@
     }
 
     // =========================================================================
-    // USER REGISTRATION FLOW (APPROVED-ONLY QUOTA & FULL POSITION LOCK)
+    // USER REGISTRATION FLOW
     // =========================================================================
     function getDepartmentById(deptId) {
       return APP_STATE.departments.find(d => d.id === deptId) || null;
@@ -3029,29 +3034,8 @@
 
     function getApprovedCountForPosition(eventId, positionId) {
       return APP_STATE.registrations.filter(r =>
-        r.eventId === eventId &&
-        r.positionId === positionId &&
-        r.status === 'approved'
+        r.eventId === eventId && r.positionId === positionId && r.status === 'approved'
       ).length;
-    }
-
-    function getRemainingQuotaForPosition(eventId, pos) {
-      if (!pos) return 0;
-      const quota = Math.max(0, Number(pos.quota) || 0);
-      const approved = getApprovedCountForPosition(eventId, pos.id);
-      return Math.max(0, quota - approved);
-    }
-
-    function buildPositionOptionHtml(eventId, pos) {
-      const quota = Math.max(0, Number(pos.quota) || 0);
-      const approved = getApprovedCountForPosition(eventId, pos.id);
-      const rem = Math.max(0, quota - approved);
-      const isFull = rem <= 0;
-      const detailTag = pos.details ? ` — ${pos.details}` : '';
-      const statusText = isFull
-        ? `(เต็มแล้ว 0/${quota} ตำแหน่ง)`
-        : `(ว่าง ${rem}/${quota} ตำแหน่ง)`;
-      return `<option value="${escapeHtml(pos.id)}" ${isFull ? 'disabled' : ''}>${escapeHtml(pos.name)} ${statusText}${escapeHtml(detailTag)}</option>`;
     }
 
     function renderUserEventsGrid() {
@@ -3086,7 +3070,7 @@
                   ${escapeHtml(dept ? dept.name : 'ฝ่ายศาสนกิจ')}
                 </span>
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${remaining > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">
-                  ${remaining > 0 ? `ว่าง ${remaining}/${totalQuota} ตำแหน่ง` : `เต็มแล้ว 0/${totalQuota}`}
+                  ว่าง ${remaining}/${totalQuota} ตำแหน่ง
                 </span>
               </div>
 
@@ -3103,10 +3087,8 @@
             </div>
 
             <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-              <span class="text-xs font-bold ${remaining > 0 ? 'theme-text-primary' : 'text-rose-600'}">
-                ${remaining > 0 ? 'คลิกเพื่อเลือกกิจกรรมนี้' : 'ทุกตำแหน่งเต็มแล้ว'}
-              </span>
-              <i class="fa-solid fa-arrow-right text-xs ${remaining > 0 ? 'theme-text-primary' : 'text-rose-600'}"></i>
+              <span class="text-xs font-bold theme-text-primary">คลิกเพื่อเลือกกิจกรรมนี้</span>
+              <i class="fa-solid fa-arrow-right text-xs theme-text-primary"></i>
             </div>
           </div>`;
       }).join('');
@@ -3119,12 +3101,6 @@
         renderUserEventsGrid();
         return;
       }
-
-      const totalRemaining = (ev.positions || []).reduce((sum, p) => sum + getRemainingQuotaForPosition(ev.id, p), 0);
-      if (totalRemaining <= 0) {
-        showToast('กิจกรรมนี้ทุกตำแหน่งเต็มแล้ว (อนุมัติครบตามจำนวนรับแล้ว)', 'warning');
-      }
-
       APP_STATE.selectedEventId = eventId;
       renderUserEventsGrid();
 
@@ -3141,7 +3117,12 @@
 
       const posSelect = document.getElementById('reg-position');
       posSelect.innerHTML = `<option value="">-- กรุณาเลือกตำแหน่งที่ต้องการสมัคร --</option>` +
-        (ev.positions || []).map(p => buildPositionOptionHtml(ev.id, p)).join('');
+        (ev.positions || []).map(p => {
+          const approved = getApprovedCountForPosition(ev.id, p.id);
+          const rem = Math.max(0, (Number(p.quota) || 0) - approved);
+          const detailTag = p.details ? ` — ${p.details}` : '';
+          return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (ว่าง ${rem}/${p.quota} ตำแหน่ง)${escapeHtml(detailTag)}</option>`;
+        }).join('');
 
       handlePositionChange();
       applyEventFieldRequirementsToForm(ev);
@@ -3191,37 +3172,14 @@
     function handlePositionChange() {
       const ev = APP_STATE.events.find(e => e.id === APP_STATE.selectedEventId);
       if (!ev) return;
-      const posSelect = document.getElementById('reg-position');
-      const posId = posSelect ? posSelect.value : '';
+      const posId = document.getElementById('reg-position').value;
       const pos = (ev.positions || []).find(p => p.id === posId);
       const detailsHint = document.getElementById('selected-position-details-hint');
       const exemptNotice = document.getElementById('position-doc-exempt-notice');
       const docsSection = document.getElementById('section-reg-docs');
       const docsBadge = document.getElementById('badge-req-docs');
-      const submitBtn = document.getElementById('btn-submit-registration');
-
-      if (pos) {
-        const rem = getRemainingQuotaForPosition(ev.id, pos);
-        if (rem <= 0) {
-          if (detailsHint) {
-            detailsHint.className = 'mt-1.5 text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 font-semibold';
-            detailsHint.innerHTML = `<i class="fa-solid fa-circle-exclamation text-rose-600 mr-1"></i>ตำแหน่ง "${escapeHtml(pos.name)}" เต็มแล้ว (อนุมัติครบ ${pos.quota} ตำแหน่งแล้ว) กรุณาเลือกตำแหน่งอื่น`;
-            detailsHint.classList.remove('hidden');
-          }
-          if (submitBtn && !APP_STATE.isSubmittingRegistration) {
-            submitBtn.disabled = true;
-          }
-          showToast(`ตำแหน่ง "${pos.name}" เต็มแล้ว ไม่สามารถสมัครตำแหน่งนี้ได้`, 'warning');
-          return;
-        }
-      }
-
-      if (submitBtn && !APP_STATE.isSubmittingRegistration) {
-        submitBtn.disabled = false;
-      }
 
       if (detailsHint) {
-        detailsHint.className = 'hidden mt-1.5 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2';
         if (pos && pos.details && String(pos.details).trim()) {
           detailsHint.innerHTML = `<i class="fa-solid fa-circle-info theme-text-secondary mr-1"></i><strong>รายละเอียดตำแหน่ง:</strong> ${escapeHtml(pos.details)}`;
           detailsHint.classList.remove('hidden');
@@ -3513,14 +3471,6 @@
         const pos = (ev.positions || []).find(p => p.id === posId);
         if (!pos) {
           showToast('กรุณาเลือกตำแหน่งที่ต้องการสมัคร', 'error');
-          return;
-        }
-
-        // ตรวจสอบจำนวนตำแหน่งว่างจากสถานะ "อนุมัติแล้ว" (approved) เท่านั้น
-        const remainingInPos = getRemainingQuotaForPosition(ev.id, pos);
-        if (remainingInPos <= 0) {
-          showToast(`ตำแหน่ง "${pos.name}" เต็มแล้ว (อนุมัติครบ ${pos.quota} ตำแหน่งแล้ว) กรุณาเลือกตำแหน่งอื่น`, 'error');
-          handlePositionChange();
           return;
         }
 
@@ -3832,13 +3782,9 @@
       document.getElementById('edit-reg-email').value = r.email === '-' ? '' : (r.email || '');
 
       const posSelect = document.getElementById('edit-reg-position');
-      posSelect.innerHTML = (ev.positions || []).map(p => {
-        const rem = getRemainingQuotaForPosition(ev.id, p);
-        const isCurrent = p.id === r.positionId;
-        const isFull = !isAdminMode && !isCurrent && rem <= 0;
-        const statusTag = rem <= 0 ? ' (เต็มแล้ว)' : ` (ว่าง ${rem}/${p.quota})`;
-        return `<option value="${escapeHtml(p.id)}" ${isCurrent ? 'selected' : ''} ${isFull ? 'disabled' : ''}>${escapeHtml(p.name)}${statusTag}</option>`;
-      }).join('');
+      posSelect.innerHTML = (ev.positions || []).map(p =>
+        `<option value="${escapeHtml(p.id)}" ${p.id === r.positionId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`
+      ).join('');
 
       const customDefs = Array.isArray(ev.customFields) ? ev.customFields : [];
       document.getElementById('edit-reg-custom-fields').innerHTML = customDefs.map(cf => {
@@ -4062,14 +4008,6 @@
 
       const posId = document.getElementById('edit-reg-position').value;
       const pos = (ev.positions || []).find(p => p.id === posId);
-      if (pos && pos.id !== r.positionId && !isAdminMode) {
-        const remNewPos = getRemainingQuotaForPosition(ev.id, pos);
-        if (remNewPos <= 0) {
-          showToast(`ไม่สามารถเปลี่ยนเป็นตำแหน่ง "${pos.name}" ได้ เนื่องจากตำแหน่งนี้เต็มแล้ว`, 'error');
-          return;
-        }
-      }
-
       const department = document.getElementById('edit-reg-department').value.trim();
       const phone = document.getElementById('edit-reg-phone').value.trim();
       const email = document.getElementById('edit-reg-email').value.trim();
@@ -5243,10 +5181,9 @@
       list.innerHTML = APP_STATE.events.map(ev => {
         const dept = getDepartmentById(ev.departmentId);
         const cfCount = (ev.customFields || []).length;
-        const posSummary = (ev.positions || []).map((p, idx) => {
-          const rem = getRemainingQuotaForPosition(ev.id, p);
-          return `${idx + 1}. ${p.name} (ว่าง ${rem}/${p.quota})${p.details ? ` [${p.details}]` : ''}`;
-        }).join(' • ');
+        const posSummary = (ev.positions || []).map((p, idx) =>
+          `${idx + 1}. ${p.name} (${p.quota})${p.details ? ` [${p.details}]` : ''}`
+        ).join(' • ');
         const isOpen = isEventRegistrationOpen(ev);
         const closedByDate = ev.status === 'open' && ev.regCloseDate && getTodayIsoDate() >= String(ev.regCloseDate);
 
