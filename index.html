@@ -14,28 +14,14 @@
       const isAndroid = /Android/i.test(ua);
       const isIOS = /iPhone|iPad|iPod/i.test(ua);
 
-      if (isLine) {
-        const url = new URL(window.location.href);
-        if (url.searchParams.get('openExternalBrowser') !== '1') {
-          url.searchParams.set('openExternalBrowser', '1');
-          window.location.replace(url.toString());
-          return;
-        }
-      }
-
-      if (isOtherInApp && isAndroid && window.location.protocol.startsWith('http')) {
-        const cleanUrl = window.location.href.replace(/^https?:\/\//i, '');
-        const scheme = window.location.protocol.replace(':', '');
-        window.location.replace(`intent://${cleanUrl}#Intent;scheme=${scheme};package=com.android.chrome;end`);
-        return;
-      }
-
-      if (isOtherInApp && isIOS) {
+      // Avoid automatic intent/redirect loops on mobile. Show a manual browser option.
+      if (isLine || isOtherInApp) {
         window.addEventListener('DOMContentLoaded', function () {
           const banner = document.getElementById('inapp-browser-banner');
           if (banner) banner.classList.remove('hidden');
         });
       }
+
     })();
 
     function copyCurrentUrlForBrowser() {
@@ -260,7 +246,7 @@
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
         <i class="fa-solid fa-up-right-from-square"></i>
-        <span>เพื่อรองรับการถ่ายภาพและดาวน์โหลดใบยืนยัน กรุณาแตะปุ่ม <strong>⋯</strong> แล้วเลือก <strong>เปิดใน Safari</strong></span>
+        <span>เพื่อรองรับการถ่ายภาพและดาวน์โหลดใบยืนยัน กรุณาแตะปุ่ม <strong>⋯</strong> แล้วเลือก <strong>เปิดใน Safari หรือ Chrome</strong></span>
       </div>
       <div class="flex items-center gap-2">
         <button type="button" onclick="copyCurrentUrlForBrowser()" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">
@@ -294,9 +280,9 @@
         <nav class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
           <button type="button" id="db-sync-badge" onclick="forceFreshCloudSync()"
             class="hidden px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white items-center gap-1.5 transition-all"
-            title="คลิกเพื่อล้างแคชและดึงข้อมูลล่าสุดจาก Firebase Realtime Database">
+            title="แตะเพื่อเชื่อมต่อ Firebase ใหม่โดยไม่ล้างแบบฟอร์ม" aria-label="อัปเดตข้อมูลล่าสุด">
             <span id="db-sync-dot" class="w-2 h-2 rounded-full bg-amber-300"></span>
-            <span id="db-sync-text">กำลังเชื่อมต่อ...</span>
+            <span id="db-sync-text">กำลังเชื่อมต่อ...</span><i class="fa-solid fa-rotate" aria-hidden="true"></i>
           </button>
 
           <button type="button" id="nav-btn-register" onclick="switchView('register')"
@@ -1439,7 +1425,7 @@
   <!-- FOOTER -->
   <footer class="bg-white border-t border-slate-200 py-5 mt-12 no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-      <p>© 2026 ฝ่ายศาสนกิจ โรงพยาบาลกรุงเทพคริสเตียน • CHAP V25</p>
+      <p>© 2026 ฝ่ายศาสนกิจ โรงพยาบาลกรุงเทพคริสเตียน • CHAP V26</p>
       <div class="flex items-center gap-4">
         <button type="button" onclick="openPdpaModal()" class="hover:underline theme-text-primary font-semibold">
           นโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA)
@@ -1818,11 +1804,13 @@
 
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
+  <div id="chap-connection-notice" role="status" aria-live="polite" class="hidden fixed bottom-20 left-3 right-3 z-40 mx-auto max-w-lg rounded-xl border border-amber-300 bg-amber-50 text-amber-900 shadow-md px-4 py-3 text-xs"></div>
+
   <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
+  <!-- Analytics omitted: not required for registration or realtime data. -->
   <script>
     const firebaseConfig = {
       apiKey: "AIzaSyDNb8cbn786rPybkEawjzmWEs5ZFxpYgdI",
@@ -1836,7 +1824,7 @@
     };
 
     const RTDB_ROOT_PATH = 'bcc_chaplain_registration_v3';
-    const DATA_VERSION = '2026-12-02-v25-stable';
+    const DATA_VERSION = '2026-12-02-v26-mobile-sync';
 
     const GOOGLE_INTEGRATION = {
       SPREADSHEET_ID: '1-14X1ZNolOtB3UXvN2qTXsWD1d88FeVrP1j6igGNoOE',
@@ -1853,17 +1841,14 @@
     try {
       if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
       chapRtdb = firebase.database();
-      chapStorage = firebase.storage();
-      chapStorage.setMaxUploadRetryTime(20000);
-      chapStorage.setMaxOperationRetryTime(12000);
-      try {
-        if (firebase.analytics && typeof firebase.analytics.isSupported === 'function') {
-          firebase.analytics.isSupported().then(supported => {
-            if (supported) firebase.analytics();
-          }).catch(() => {});
-        }
-      } catch (_) {}
       chapFirebaseReady = true;
+      // Storage failures must not disable database reads or mobile refresh.
+      try {
+        chapStorage = firebase.storage();
+        chapStorage.setMaxUploadRetryTime(15000);
+        chapStorage.setMaxOperationRetryTime(10000);
+      } catch (storageError) { console.warn('Storage initialization unavailable:', storageError.code || storageError.message); }
+
     } catch (firebaseError) {
       console.error('Firebase initialization failed:', firebaseError);
     }
@@ -1969,6 +1954,7 @@
     const recentlyDeletedIds = new Set();
 
     function requireCloud(admin = false) {
+      flushRegs26();
       if (admin && !APP_STATE.isAdminAuthenticated) throw new Error('กรุณาเข้าสู่ระบบผู้ดูแล');
       if (!chapFirebaseReady || !chapRtdb || !cloudLoaded || !cloudConnected) {
         throw new Error('ยังไม่ได้เชื่อมต่อ Firebase กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่ ข้อมูลในฟอร์มยังคงอยู่');
@@ -2087,27 +2073,15 @@
 
     function updateSyncBadgeVisibility() {
       const badge = document.getElementById('db-sync-badge');
-      if (!badge) return;
-      if (APP_STATE.isAdminAuthenticated) {
-        badge.classList.remove('hidden');
-        badge.classList.add('inline-flex');
-      } else {
-        badge.classList.add('hidden');
-        badge.classList.remove('inline-flex');
-      }
+      if (badge) { badge.classList.remove('hidden'); badge.classList.add('inline-flex'); }
     }
-
     function setSyncBadge(status, label) {
       updateSyncBadgeVisibility();
-      const dot = document.getElementById('db-sync-dot');
-      const text = document.getElementById('db-sync-text');
-      if (!dot || !text) return;
-      text.textContent = label;
-      dot.className = 'w-2 h-2 rounded-full ' + (
-        status === 'online' ? 'bg-emerald-300' :
-        status === 'syncing' ? 'bg-sky-300 animate-ping' :
-        'bg-rose-400'
-      );
+      const dot = document.getElementById('db-sync-dot'), text = document.getElementById('db-sync-text');
+      if (dot) dot.className = 'w-2 h-2 rounded-full ' + (status === 'online' ? 'bg-emerald-300' : status === 'syncing' ? 'bg-sky-300 animate-ping' : 'bg-rose-400');
+      if (text) text.textContent = label;
+      const notice = document.getElementById('chap-connection-notice');
+      if(notice){ notice.classList.toggle('hidden',status!=='error'); notice.textContent=status==='error'?label+' — แตะปุ่มอัปเดตด้านบน ข้อมูลที่กำลังกรอกจะไม่ถูกล้าง':''; }
     }
 
     function escapeHtml(str) {
@@ -2505,16 +2479,8 @@
     // FIREBASE REALTIME DATABASE + STORAGE SYNC
     // =========================================================================
     function writeLocalCacheOnly() {
-      try {
-        localStorage.setItem(STORAGE_KEYS.VERSION, DATA_VERSION);
-        localStorage.setItem(STORAGE_KEYS.EVENTS, JSON.stringify(APP_STATE.events));
-        localStorage.setItem(STORAGE_KEYS.DEPARTMENTS, JSON.stringify(APP_STATE.departments));
-        // ไม่เขียนข้อมูลส่วนบุคคลหรือเอกสารลง localStorage ใหม่
-        localStorage.setItem(STORAGE_KEYS.THEME, JSON.stringify(APP_STATE.theme));
-        localStorage.setItem(STORAGE_KEYS.GAS_WEBHOOK, APP_STATE.gasWebhookUrl || '');
-      } catch (e) {
-        console.warn('Storage save warning:', e);
-      }
+      // No synchronous large config writes after every audit or data update.
+      try {localStorage.setItem(STORAGE_KEYS.VERSION,DATA_VERSION);localStorage.setItem(STORAGE_KEYS.THEME,JSON.stringify(APP_STATE.theme));}catch(_){}
     }
 
     function withTimeout(promise, ms = 3000) {
@@ -2522,53 +2488,68 @@
       return Promise.race([promise, new Promise((_,reject) => {timer=setTimeout(() => reject(new Error('timeout')),ms);})]).finally(() => clearTimeout(timer));
     }
 
-    async function uploadRegistrationAssetsInBackground(reg, notify = () => {}) {
-      // Only stage new inline attachments; unchanged URL references need no upload.
-      const next = cloneData(reg);
-      const names = buildApplicantDriveFileNames(next.fullName, next.refCode, next.documents);
-      const folder = `chap-form-assets/${next.id}/${generateId('asset')}`;
-      const jobs = [];
-      if (String(next.photoDataUrl || '').startsWith('data:')) jobs.push({obj:next,key:'photoDataUrl',filename:names.photoFileName});
-      for (let i=0; i<next.documents.length; i++) {
-        if (String(next.documents[i].dataUrl || '').startsWith('data:')) jobs.push({obj:next.documents[i],key:'dataUrl',filename:names.docFileNames[i]});
+    // V26: avoid re-uploading already acknowledged files when retrying the same form.
+    const uploaded26 = new Map();
+    let registrationAttempt26 = null;
+    function attempt26(eventId, positionId) {
+      if (!registrationAttempt26 || registrationAttempt26.generation!==formGeneration || registrationAttempt26.eventId!==eventId || registrationAttempt26.positionId!==positionId) {
+        uploaded26.clear();
+        registrationAttempt26={generation:formGeneration,eventId,positionId,id:'reg_'+secureHex25(16),refCode:'REG-'+secureHex25(8)};
       }
-      if (!jobs.length) return next;
-      let done=0, cursor=0, failures=[];
-      const progress = new Array(jobs.length).fill(0);
-      const show = () => notify(`กำลังส่งไฟล์ ${done}/${jobs.length} ไฟล์ (${Math.floor(progress.reduce((a,b)=>a+b,0)/jobs.length)}%)`);
-      show();
-      async function worker() {
-        while(cursor<jobs.length) {
-          const i=cursor++, job=jobs[i];
-          let task, timer;
-          try {
-            if (!chapStorage) throw new Error('Storage unavailable');
-            const parsed=dataUrlToBlob(job.obj[job.key]);
-            if (!parsed || !parsed.blob.size || parsed.blob.size>4*1024*1024) throw new Error('ไฟล์ไม่ถูกต้องหรือเกิน 4 MB');
-            const ref=chapStorage.ref(`${folder}/${job.filename}`);
+      return registrationAttempt26;
+    }
+    function clearUploadCache26(){uploaded26.clear();registrationAttempt26=null;}
+    async function uploadRegistrationAssetsInBackground(reg, notify = () => {}) {
+      const next={...reg,documents:(reg.documents||[]).map(d=>({...d}))};
+      const names=buildApplicantDriveFileNames(next.fullName,next.refCode,next.documents);
+      const jobs=[];
+      if(String(next.photoDataUrl||'').startsWith('data:'))jobs.push({obj:next,key:'photoDataUrl',filename:names.photoFileName,slot:'photo'});
+      next.documents.forEach((d,i)=>{if(String(d.dataUrl||'').startsWith('data:'))jobs.push({obj:d,key:'dataUrl',filename:names.docFileNames[i],slot:'doc'+i});});
+      if(!jobs.length)return next;
+      let done=0,cursor=0,lastPaint=0;const failures=[];
+      const progress=jobs.map(()=>0), sizes=jobs.map(j=>j.obj[j.key].length);
+      const total=sizes.reduce((a,b)=>a+b,0);
+      function show(force=false){const now=Date.now();if(!force&&now-lastPaint<150)return;lastPaint=now;notify(`กำลังเตรียมไฟล์ ${done}/${jobs.length} ไฟล์ (${Math.floor(progress.reduce((a,b,i)=>a+b*sizes[i],0)/total)}%)`);}
+      show(true);
+      async function worker(){
+        while(cursor<jobs.length){
+          const i=cursor++,job=jobs[i],data=job.obj[job.key];
+          const cacheKey=reg.id+'|'+job.slot;
+          let task,timer,hardTimer,unsubscribe;
+          try{
+            const cached=uploaded26.get(cacheKey);
+            if(cached&&cached.data===data){job.obj[job.key]=cached.url;continue;}
+            if(!chapStorage)throw new Error('STORAGE_UNAVAILABLE');
+            const parsed=dataUrlToBlob(data);
+            if(!parsed||!parsed.blob.size||parsed.blob.size>4*1024*1024)throw new Error('ไฟล์ไม่ถูกต้องหรือเกิน 4 MB');
+            // Unique immutable path: never overwrite a committed attachment on edit.
+            const ref=chapStorage.ref(`chap-form-assets/${reg.id}/${generateId('asset')}/${job.filename}`);
             task=ref.put(parsed.blob,{contentType:parsed.mime});
-            const uploaded=new Promise((resolve,reject)=>{
-              task.on('state_changed', snap=>{progress[i]=snap.totalBytes?100*snap.bytesTransferred/snap.totalBytes:0;show();}, reject, resolve);
-              timer=setTimeout(()=>{task.cancel();reject(new Error('STORAGE_TIMEOUT'));},45000);
+            await new Promise((resolve,reject)=>{
+              const timeout=()=>{reject(new Error('STORAGE_TIMEOUT'));try{task.cancel();}catch(_){}};
+              let lastBytes=-1;const arm=()=>{clearTimeout(timer);timer=setTimeout(timeout,25000);};
+              arm();hardTimer=setTimeout(timeout,120000);
+              unsubscribe=task.on('state_changed',snap=>{if(snap.bytesTransferred>lastBytes){lastBytes=snap.bytesTransferred;arm();}progress[i]=snap.totalBytes?100*snap.bytesTransferred/snap.totalBytes:0;show();},reject,resolve);
             });
-            await uploaded;
-            job.obj[job.key]=await withTimeout(ref.getDownloadURL(),12000);
-          } catch(err) {
-            failures.push(err.code || err.message || 'STORAGE_ERROR');
-            // Keep the original data; never silently drop the attachment.
-          } finally {clearTimeout(timer);progress[i]=100;done++;show();}
+            clearTimeout(timer);clearTimeout(hardTimer);
+            const url=await withTimeout(ref.getDownloadURL(),10000);
+            if(!url)throw new Error('STORAGE_URL_MISSING');
+            job.obj[job.key]=url;
+            uploaded26.set(cacheKey,{data,url});
+            while(uploaded26.size>12)uploaded26.delete(uploaded26.keys().next().value);
+          }catch(err){failures.push(err.code||err.message||'STORAGE_ERROR');}
+          finally{clearTimeout(timer);clearTimeout(hardTimer);if(typeof unsubscribe==='function')unsubscribe();progress[i]=100;done++;show(true);}
         }
       }
-      await Promise.all(Array.from({length:Math.min(3,jobs.length)},worker));
-      if (failures.length) {
-        const size=new Blob([JSON.stringify(next)]).size;
-        if (size>1024*1024) throw new Error('Firebase Storage ส่งไฟล์ไม่สำเร็จ ('+failures[0]+') ข้อมูลยังอยู่ในฟอร์ม กรุณาตรวจสิทธิ์ Storage หรือการเชื่อมต่อแล้วลองใหม่');
-        notify('Storage ส่งไฟล์บางส่วนไม่ได้ — จะเก็บไฟล์ที่เหลือใน Firebase Database (ไม่เกิน 1 MB ต่อรายการ)');
+      const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+      const limit=connection&&(connection.saveData||/^(slow-2g|2g|3g)$/.test(connection.effectiveType||''))?2:4;
+      await Promise.all(Array.from({length:Math.min(limit,jobs.length)},worker));
+      if(failures.length){
+        if(new Blob([JSON.stringify(next)]).size>1024*1024)throw new Error('ส่งไฟล์ไม่สำเร็จ ('+failures[0]+') ข้อมูลยังอยู่ในฟอร์ม กดส่งอีกครั้งจะใช้ไฟล์ที่ส่งสำเร็จแล้ว');
+        notify('Storage ขัดข้อง — ใช้ทางสำรองสำหรับรายการขนาดไม่เกิน 1 MB');
       }
       return next;
     }
-
-
 
     function arrayToMapById(arr, prefix) {
       const map = {};
@@ -2586,41 +2567,115 @@
 
 
 
-    const branchListeners25 = [];
-    const requiredBranches25 = ['events','departments','registrations'];
-    const loadedBranches25 = new Set();
-    let refreshTimer25 = null;
-    function visible25(id) {const el=document.getElementById(id);return !!el&&!el.classList.contains('hidden');}
-    function queueRefresh25() {
-      if(refreshTimer25!==null)return;
-      refreshTimer25=setTimeout(()=>{refreshTimer25=null;try{refreshActiveViewsAfterDataUpdate();}catch(e){console.warn('UI refresh:',e.message);}},120);
+    const branchListeners25=[];
+    const requiredBranches25=['events','departments','registrations'];
+    const loadedBranches25=new Set(), failedBranches26=new Set();
+    const regs26=new Map();
+    let listenerEpoch26=0,refreshTimer25=null,registrationDirty26=false,hiddenAt26=0,lastWake26=0,retryTimer26=null,retryDelay26=2000,connectionSeen26=false,awaitingReconnect26=false;
+    let reasons26=new Set();
+    function visible25(id){const el=document.getElementById(id);return !!el&&!el.classList.contains('hidden');}
+    function busy26(){return activeWrites||APP_STATE.isSubmittingRegistration||editBusy||busyForms25.size;}
+    function updateCloudBadge26(){
+      cloudLoaded=requiredBranches25.every(n=>loadedBranches25.has(n)&&!failedBranches26.has(n));
+      if(!chapFirebaseReady||!chapRtdb){setSyncBadge('error','โหลด Firebase ไม่สำเร็จ');return;}
+      if(failedBranches26.size&&requiredBranches25.some(n=>failedBranches26.has(n))){setSyncBadge('error','Firebase ปฏิเสธสิทธิ์หรืออ่านข้อมูลไม่ได้');return;}
+      if(!cloudConnected){setSyncBadge(connectionSeen26?'error':'syncing',connectionSeen26?'ออฟไลน์ / กำลังเชื่อมต่อใหม่':'กำลังเชื่อมต่อ Firebase');return;}
+      setSyncBadge(cloudLoaded?'online':'syncing',cloudLoaded?'ออนไลน์ • อัปเดตอัตโนมัติ':'กำลังโหลดข้อมูลล่าสุด');
     }
-    function applyBranch25(name, raw) {
-      if(name==='events') APP_STATE.events=mapToArray(raw).filter(ev=>!recentlyDeletedIds.has(ev.id)).map(ev=>({...ev,regCloseDate:String(ev.regCloseDate||''),fieldReqs:{...DEFAULT_FIELD_REQS,...(ev.fieldReqs||{})},customFields:mapToArray(ev.customFields),positions:mapToArray(ev.positions).map(p=>({...p,details:String(p.details||'')}))}));
-      if(name==='departments') APP_STATE.departments=mapToArray(raw);
-      if(name==='registrations') APP_STATE.registrations=mapToArray(raw).filter(r=>!recentlyDeletedIds.has(r.id)).map(normalizedReg).sort((a,b)=>String(b.id).localeCompare(String(a.id)));
-      if(name==='theme' && raw && typeof raw==='object') APP_STATE.theme={...APP_STATE.theme,...raw};
-      if(name==='auditLogs') {APP_STATE.auditLogs=mapToArray(raw).sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0)).slice(0,100);if(APP_STATE.isAdminAuthenticated&&visible25('admin-tab-audit'))renderAuditLogs();return;}
-      if(name!=='registrations') writeLocalCacheOnly();
-      loadedBranches25.add(name);cloudLoaded=requiredBranches25.every(n=>loadedBranches25.has(n));
-      setSyncBadge(cloudConnected&&cloudLoaded?'online':'syncing',cloudConnected&&cloudLoaded?'ซิงค์เรียลไทม์แล้ว':'กำลังโหลดข้อมูล');
-      queueRefresh25();
+    function flushRegs26(){
+      if(!registrationDirty26)return;registrationDirty26=false;
+      APP_STATE.registrations=Array.from(regs26.values()).filter(r=>!recentlyDeletedIds.has(r.id)).sort((a,b)=>String(b.id).localeCompare(String(a.id)));
     }
-    function startRealtimeFirebaseSync() {
-      if (!chapFirebaseReady || !chapRtdb) return;
-      branchListeners25.forEach(({ref,cb})=>ref.off('value',cb));branchListeners25.length=0;
-      loadedBranches25.clear();cloudLoaded=false;
-      for(const name of [...requiredBranches25,'theme','auditLogs']) {
-        const ref=name==='auditLogs'?cloudRef(name).limitToLast(100):cloudRef(name);
-        const cb=snap=>applyBranch25(name,snap.val());
-        branchListeners25.push({ref,cb});
-        ref.on('value',cb,err=>{loadedBranches25.delete(name);if(requiredBranches25.includes(name))cloudLoaded=false;setSyncBadge('error','Firebase: ตรวจสอบสิทธิ์');console.warn('Firebase branch',name,err.code);queueRefresh25();});
+    function queueRefresh25(reason='all'){
+      reasons26.add(reason);if(refreshTimer25!==null)return;
+      refreshTimer25=setTimeout(()=>{refreshTimer25=null;flushRegs26();const reasons=reasons26;reasons26=new Set();try{refreshActiveViewsAfterDataUpdate(reasons);}catch(e){console.warn('UI refresh:',e.message);}},80);
+    }
+    function markLoaded26(name){loadedBranches25.add(name);failedBranches26.delete(name);if(!failedBranches26.size)retryDelay26=2000;updateCloudBadge26();}
+    function applyBranch25(name,raw){
+      if(name==='events')APP_STATE.events=mapToArray(raw).filter(ev=>!recentlyDeletedIds.has(ev.id)).map(ev=>({...ev,regCloseDate:String(ev.regCloseDate||''),fieldReqs:{...DEFAULT_FIELD_REQS,...(ev.fieldReqs||{})},customFields:mapToArray(ev.customFields),positions:mapToArray(ev.positions).map(p=>({...p,details:String(p.details||'')}))}));
+      if(name==='departments')APP_STATE.departments=mapToArray(raw);
+      if(name==='theme'){APP_STATE.theme={primary:'#0f4c3a',secondary:'#0e7490',accent:'#d4af37',bg:'#f4f7f6',radius:'16px',tagline:'โรงพยาบาลกรุงเทพคริสเตียน • มาตรฐานคุ้มครองข้อมูลส่วนบุคคล PDPA พ.ศ. 2562',...(raw||{})};writeLocalCacheOnly();}
+      if(name==='auditLogs'){APP_STATE.auditLogs=mapToArray(raw).sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0)).slice(0,100);}
+      markLoaded26(name);queueRefresh25(name);
+    }
+    function retryBranches26(){
+      if(retryTimer26!==null||!requiredBranches25.some(n=>failedBranches26.has(n)))return;
+      retryTimer26=setTimeout(()=>{retryTimer26=null;if(document.visibilityState==='hidden'||!navigator.onLine||busy26()){retryBranches26();return;}startRealtimeFirebaseSync();},retryDelay26);
+      retryDelay26=Math.min(retryDelay26*2,60000);
+    }
+    function startRealtimeFirebaseSync(){
+      if(!chapFirebaseReady||!chapRtdb){updateCloudBadge26();return;}
+      const epoch=++listenerEpoch26;
+      branchListeners25.forEach(({ref,event,cb})=>ref.off(event,cb));branchListeners25.length=0;
+      loadedBranches25.clear();failedBranches26.clear();cloudLoaded=false;regs26.clear();registrationDirty26=false;updateCloudBadge26();
+      function listen(ref,event,name,fn){
+        const cb=snap=>{if(epoch===listenerEpoch26)fn(snap);};
+        const err=e=>{if(epoch!==listenerEpoch26)return;loadedBranches25.delete(name);failedBranches26.add(name);updateCloudBadge26();console.warn('Firebase branch',name,e.code);queueRefresh25('all');retryBranches26();};
+        branchListeners25.push({ref,event,cb});ref.on(event,cb,err);return cb;
       }
+      for(const name of ['events','departments','theme','auditLogs']){
+        const ref=name==='auditLogs'?cloudRef(name).limitToLast(100):cloudRef(name);
+        listen(ref,'value',name,snap=>applyBranch25(name,snap.val()));
+      }
+      const ref=cloudRef('registrations');
+      const change=(snap,removed=false)=>{
+        const old=regs26.get(snap.key),v=snap.val();
+        const next=removed||!v||typeof v!=='object'?null:normalizedReg({...v,id:v.id||snap.key});
+        if(next)regs26.set(snap.key,next);else regs26.delete(snap.key);
+        registrationDirty26=true;
+        // Do not rebuild registration form for every Drive URL update or pending applicant.
+        const quotaKey=r=>r&&r.status==='approved'?r.eventId+'|'+r.positionId:'';
+        const quotaChanged=quotaKey(old)!==quotaKey(next);
+        if(loadedBranches25.has('registrations'))queueRefresh25(quotaChanged?'quota':'registrations');
+      };
+      listen(ref,'child_added','registrations',snap=>change(snap));
+      listen(ref,'child_changed','registrations',snap=>change(snap));
+      listen(ref,'child_removed','registrations',snap=>change(snap,true));
+      // Initial value barrier also handles an empty list. Child listeners remain attached.
+      // Use the initial authoritative snapshot to seed the map; don't keep processing full-list value events.
+      let initialCb,initialDone=false;
+      const init=snap=>{
+        if(initialDone)return;initialDone=true;
+        if(initialCb)ref.off('value',initialCb);
+        regs26.clear();snap.forEach(child=>{const v=child.val();if(v&&typeof v==='object')regs26.set(child.key,normalizedReg({...v,id:v.id||child.key}));});
+        registrationDirty26=true;flushRegs26();markLoaded26('registrations');queueRefresh25('quota');
+      };
+      initialCb=listen(ref,'value','registrations',init);
+      if(initialDone)ref.off('value',initialCb);
     }
-    async function forceFreshCloudSync() {
-      if(!APP_STATE.isAdminAuthenticated)return;
+    function forceFreshCloudSync(){wakeFirebase26(true);}
+    function wakeFirebase26(manual=false){
+      if(!chapFirebaseReady||!chapRtdb){updateCloudBadge26();if(manual)showToast('โหลด Firebase SDK ไม่สำเร็จ กรุณาเปิดหน้าเว็บใหม่','error');return;}
+      if(!manual&&document.visibilityState==='hidden')return;
+      const now=Date.now(),slept=hiddenAt26?now-hiddenAt26:0;
+      if(!manual&&now-lastWake26<2500)return;
+      lastWake26=now;hiddenAt26=0;
+      if(!navigator.onLine){cloudConnected=false;connectionSeen26=true;updateCloudBadge26();return;}
+      if(busy26()){chapRtdb.goOnline();if(manual)showToast('กำลังบันทึกคำขอเดิม ระบบจะเชื่อมต่อใหม่โดยไม่ส่งซ้ำ','info');return;}
+      if(manual||slept>20000||!cloudConnected||requiredBranches25.some(n=>failedBranches26.has(n))){
+        // Restart the transport on a deliberate refresh or long mobile suspension.
+        // No page reload, no localStorage deletion, and never interrupt a known pending save.
+        awaitingReconnect26=true;cloudConnected=false;connectionSeen26=false;
+        chapRtdb.goOffline();startRealtimeFirebaseSync();chapRtdb.goOnline();
+        if(manual)showToast('กำลังอัปเดตข้อมูลจาก Firebase โดยไม่ล้างฟอร์ม','info');
+      }else{chapRtdb.goOnline();queueRefresh25('all');}
+    }
+    function installMobileSync26(){
+      if(!chapFirebaseReady||!chapRtdb){updateCloudBadge26();return;}
+      chapRtdb.ref('.info/connected').on('value',snap=>{
+        cloudConnected=snap.val()===true;
+        if(cloudConnected){connectionSeen26=true;awaitingReconnect26=false;if(!branchListeners25.length)startRealtimeFirebaseSync();if(failedBranches26.size)retryBranches26();}
+        else if(!awaitingReconnect26)connectionSeen26=true;
+        updateCloudBadge26();queueRefresh25('connection');
+      });
+      document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hiddenAt26=Date.now();else wakeFirebase26();});
+      window.addEventListener('pageshow',e=>{if(e.persisted)wakeFirebase26(true);});
+      window.addEventListener('online',()=>wakeFirebase26(true));
+      window.addEventListener('offline',()=>{cloudConnected=false;connectionSeen26=true;updateCloudBadge26();queueRefresh25('connection');});
+      window.addEventListener('focus',()=>wakeFirebase26());
+      setInterval(()=>{if(document.visibilityState!=='hidden'&&navigator.onLine&&!cloudConnected){if(!busy26()&&Date.now()-lastWake26>25000)wakeFirebase26();else chapRtdb.goOnline();updateCloudBadge26();}},15000);
       startRealtimeFirebaseSync();
-      showToast('กำลังเชื่อมต่อและโหลดข้อมูลล่าสุดจาก Firebase ใหม่','info');
+      setTimeout(()=>{if(!cloudConnected||!cloudLoaded){connectionSeen26=true;if(!cloudConnected)setSyncBadge('error','ยังเชื่อมต่อ Firebase ไม่สำเร็จ');else if(!cloudLoaded)setSyncBadge('error','เชื่อมต่อแล้วแต่ข้อมูลยังโหลดไม่ครบ');}},12000);
     }
 
     function getSeedData() {
@@ -2677,44 +2732,18 @@
     }
 
     function loadStateFromStorage() {
-      try {
-        const storedVer = localStorage.getItem(STORAGE_KEYS.VERSION);
-        const urlParams = new URLSearchParams(window.location.search);
-        // Keep legacy local cache intact for manual recovery; never clear on version changes.
-
-        const savedDepts = JSON.parse(localStorage.getItem(STORAGE_KEYS.DEPARTMENTS) || 'null');
-        const savedEvents = JSON.parse(localStorage.getItem(STORAGE_KEYS.EVENTS) || 'null');
-        const savedTheme = JSON.parse(localStorage.getItem(STORAGE_KEYS.THEME) || 'null');
-        const savedWebhook = localStorage.getItem(STORAGE_KEYS.GAS_WEBHOOK) || '';
-        const seed = getSeedData();
-
-        APP_STATE.gasWebhookUrl = savedWebhook || GOOGLE_INTEGRATION.DEFAULT_GAS_WEBHOOK_URL;
-        if (savedTheme) APP_STATE.theme = { ...APP_STATE.theme, ...savedTheme };
-        APP_STATE.departments = Array.isArray(savedDepts) ? savedDepts : [];
-        APP_STATE.events = Array.isArray(savedEvents)
-          ? savedEvents.map(ev => ({
-              ...ev,
-              regCloseDate: ev.regCloseDate !== undefined && ev.regCloseDate !== null ? String(ev.regCloseDate) : '',
-              fieldReqs: { ...DEFAULT_FIELD_REQS, ...(ev.fieldReqs || {}) },
-              customFields: Array.isArray(ev.customFields) ? ev.customFields : [],
-              positions: (Array.isArray(ev.positions) ? ev.positions : []).map(p => ({
-                ...p,
-                details: p.details !== undefined && p.details !== null ? String(p.details) : ''
-              }))
-            }))
-          : [];
-        APP_STATE.registrations = [];
-        APP_STATE.auditLogs = [];
-      } catch (err) {
-        console.error('Error loading state:', err);
-      }
+      // Only decorative theme may come from cache; activity/registration data always from Firebase.
+      try {const saved=JSON.parse(localStorage.getItem(STORAGE_KEYS.THEME)||'null');if(saved&&typeof saved==='object')APP_STATE.theme={...APP_STATE.theme,...saved};}catch(_){}
     }
 
-    function refreshActiveViewsAfterDataUpdate() {
-      applyThemeVariables(APP_STATE.theme);
-      if(visible25('view-register'))renderUserEventsGrid();
+    function refreshActiveViewsAfterDataUpdate(reasons=null) {
+      flushRegs26();
+      const changed=(...names)=>!reasons||reasons.has('all')||names.some(n=>reasons.has(n));
+      if(changed('theme'))applyThemeVariables(APP_STATE.theme);
+      const publicChange=changed('events','departments','quota','connection');
+      if(visible25('view-register')&&publicChange)renderUserEventsGrid();
 
-      if (APP_STATE.selectedEventId && !APP_STATE.isSubmittingRegistration) {
+      if (changed('events','departments','quota') && loadedBranches25.has('events') && APP_STATE.selectedEventId && !APP_STATE.isSubmittingRegistration) {
         const ev = APP_STATE.events.find(e => e.id === APP_STATE.selectedEventId);
         if (ev && isEventRegistrationOpen(ev)) {
           const posSelect = document.getElementById('reg-position');
@@ -2749,17 +2778,17 @@
       }
 
       const statusQ = document.getElementById('status-search-input')?.value.trim();
-      if (statusQ && !document.getElementById('view-status')?.classList.contains('hidden')) {
+      if (changed('registrations','quota','events','connection') && statusQ && !document.getElementById('view-status')?.classList.contains('hidden')) {
         renderStatusSearchResults(statusQ);
       }
 
       if (APP_STATE.isAdminAuthenticated && visible25('view-admin')) {
-        if(visible25('admin-tab-registrations')) {populateFilterEventSelect();renderAdminRegistrationsTable();}
-        if(visible25('admin-tab-events')) {populateEventDepartmentDropdown();renderAdminEventsList();}
-        if(visible25('admin-tab-departments')) renderAdminDepartmentsList();
-        if(visible25('admin-tab-reports')) {populateReportEventSelect();renderReportPreview();}
-        if(visible25('admin-tab-erasure')) {populateErasureEventSelect();renderErasureSearchList();}
-        if(visible25('admin-tab-audit')) renderAuditLogs();
+        if(visible25('admin-tab-registrations')&&changed('registrations','quota','events','departments')) {populateFilterEventSelect();renderAdminRegistrationsTable();}
+        if(visible25('admin-tab-events')&&changed('events','departments','quota')) {if(!busyForms25.has('admin-event-form'))populateEventDepartmentDropdown();renderAdminEventsList();}
+        if(visible25('admin-tab-departments')&&changed('departments')) renderAdminDepartmentsList();
+        if(visible25('admin-tab-reports')&&changed('registrations','quota','events','departments')) {populateReportEventSelect();renderReportPreview();}
+        if(visible25('admin-tab-erasure')&&changed('registrations','quota','events')) {populateErasureEventSelect();renderErasureSearchList();}
+        if(visible25('admin-tab-audit')&&changed('auditLogs')) renderAuditLogs();
       }
     }
 
@@ -2786,6 +2815,7 @@
 
       if (viewName === 'register') renderUserEventsGrid();
       else if (viewName === 'admin') renderAdminViewState();
+      else if(viewName==='status'){const q=document.getElementById('status-search-input')?.value.trim();if(q)renderStatusSearchResults(q);}
     }
 
     function switchAdminTab(tabName) {
@@ -2830,8 +2860,9 @@
       const countLabel = document.getElementById('open-events-count');
       if (!grid || !countLabel) return;
       const openEvents = APP_STATE.events.filter(ev => isEventRegistrationOpen(ev));
-      countLabel.textContent = cloudLoaded ? `เปิดรับสมัครทั้งหมด ${openEvents.length} กิจกรรม` : 'กำลังตรวจสอบข้อมูล Firebase (ยังไม่พร้อมบันทึก)';
+      countLabel.textContent = cloudLoaded && cloudConnected ? `เปิดรับสมัครทั้งหมด ${openEvents.length} กิจกรรม` : loadedBranches25.has('events') ? 'ข้อมูลล่าสุดที่ได้รับ • กำลังตรวจสอบการเชื่อมต่อ/จำนวนที่ว่าง' : 'กำลังโหลดกิจกรรมจาก Firebase';
 
+      if (!loadedBranches25.has('events') && !APP_STATE.events.length) {grid.innerHTML='<div class="col-span-full bg-white theme-card border p-6 text-center text-slate-600">กำลังโหลดกิจกรรมจาก Firebase หากโหลดไม่ได้ให้แตะปุ่มอัปเดตด้านบน</div>';return;}
       if (openEvents.length === 0) {
         grid.innerHTML = `
           <div class="col-span-full bg-white theme-card border border-slate-200 p-8 text-center text-slate-500">
@@ -3125,9 +3156,12 @@
       return new Promise((resolve,reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reader.onabort = () => reject(new Error('อ่านไฟล์ไม่สำเร็จ')); reader.readAsDataURL(file); });
     }
     async function readImageFile(file, maxDim, quality) {
-      const data = await readFileData(file);
-      return new Promise((resolve,reject) => { const img = new Image(); img.onload = () => { try { resolve(compressImageToDataUrl(img,img.width,img.height,maxDim,quality)); } catch (e) { reject(e); } }; img.onerror = () => reject(new Error('ไม่สามารถอ่านรูปภาพ')); img.src = data; });
+      const url=URL.createObjectURL(file);
+      try {
+        return await new Promise((resolve,reject)=>{ const img=new Image(); img.onload=()=>{try{resolve(compressImageToDataUrl(img,img.naturalWidth,img.naturalHeight,maxDim,quality));}catch(e){reject(e);}};img.onerror=()=>reject(new Error('ไม่สามารถอ่านรูปภาพ'));img.src=url; });
+      } finally {URL.revokeObjectURL(url);}
     }
+
     async function handlePhotoFileUpload(event) {
       const file = event.target.files?.[0]; event.target.value = ''; if (!file) return;
       const generation = formGeneration; pendingRegFiles++;
@@ -3208,6 +3242,7 @@
     function resetRegistrationForm() {
       if (APP_STATE.isSubmittingRegistration) return;
       formGeneration++;
+      clearUploadCache26();
       document.getElementById('reg-save-progress').className='hidden';
       stopLiveCamera();
       const form = document.getElementById('user-registration-form');
@@ -3315,7 +3350,8 @@
 
         setRegistrationSubmitBusy(true);
 
-        const refCode = 'REG-' + secureHex25(8);
+        const attempt = attempt26(ev.id,pos.id);
+        const refCode = attempt.refCode;
         const { docFileNames } = buildApplicantDriveFileNames(fullName, refCode, APP_STATE.uploadedDocs);
 
         const safeDocs = (reqs.documents === 'hidden' && (!pos.docPolicy || pos.docPolicy === 'default') ? [] : APP_STATE.uploadedDocs || []).map((d, idx) => ({
@@ -3326,7 +3362,7 @@
 
         const nowFormatted = new Date().toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
         const newReg = {
-          id: 'reg_' + secureHex25(16),
+          id: attempt.id,
           refCode,
           eventId: String(ev.id),
           eventTitle: String(ev.title),
@@ -3358,8 +3394,8 @@
         progress25('reg-save-progress','กำลังบันทึกข้อมูลและรอ Firebase ยืนยัน — รหัส '+refCode);
         committedReg25=await slowAck25(createRegistration(savedReg),msg=>progress25('reg-save-progress',msg+' | รหัส '+refCode));
         // RTDB acknowledgement comes before receipt, success message, or external sync.
-        if (!APP_STATE.registrations.some(r => r.id === savedReg.id)) APP_STATE.registrations.unshift(savedReg);
-        syncAfterCommit(savedReg);
+        if (!APP_STATE.registrations.some(r => r.id === committedReg25.id)) APP_STATE.registrations.unshift(committedReg25);
+        syncAfterCommit(committedReg25);
 
         setRegistrationSubmitBusy(false);
         resetRegistrationForm();
@@ -3367,7 +3403,7 @@
         showToast(`ส่งข้อมูลลงทะเบียนเข้า Firebase แล้ว (${refCode}) — Sheet/Drive ซิงค์ตามรอบอัตโนมัติ`, 'success');
 
         try {
-          downloadRegistrationReceiptImage(newReg, ev);
+          downloadRegistrationReceiptImage(committedReg25, ev);
         } catch (receiptErr) {
           console.warn('Receipt image warning:', receiptErr);
         }
@@ -3377,7 +3413,7 @@
         renderStatusSearchResults(refCode);
 
         setTimeout(() => {
-          openCalendarPromptModal(newReg, ev);
+          openCalendarPromptModal(committedReg25, ev);
         }, 350);
 
         setTimeout(() => {
@@ -3827,6 +3863,7 @@
             rejectReason: (!isAdminMode && current.status === 'rejected') || current.positionId !== pos.id ? '' : current.rejectReason || ''};
         }, isAdminMode),msg=>progress25('edit-save-progress',msg));
       } catch (err) { progress25('edit-save-progress',err.message||String(err),'error'); reportCloudError(err); return; } finally { editBusy = false;editBtn.disabled=false;lockControls25('user-edit-reg-form',false,'btn-save-edit-reg'); }
+      for(const key of uploaded26.keys())if(key.startsWith(regId+'|'))uploaded26.delete(key);
       const savedIndex=APP_STATE.registrations.findIndex(x=>x.id===saved.id);if(savedIndex>=0)APP_STATE.registrations[savedIndex]=saved;
       progress25('edit-save-progress','Firebase ยืนยันการบันทึกแล้ว','success');
       syncAfterCommit(saved);
@@ -3848,7 +3885,8 @@
 
     function renderStatusSearchResults(query) {
       const container = document.getElementById('status-results-container');
-      if(!cloudLoaded){container.textContent='ยังโหลดข้อมูลจาก Firebase ไม่เสร็จ กรุณาตรวจสอบการเชื่อมต่อ';return;}
+      flushRegs26();
+      if(!cloudLoaded||!cloudConnected){container.textContent='กำลังตรวจสอบข้อมูลล่าสุดจาก Firebase กรุณาเชื่อมต่ออินเทอร์เน็ตหรือแตะปุ่มอัปเดตด้านบน';return;}
       const qLower = String(query || '').trim().toLowerCase();
       const phone = normalizePhone(qLower);
       const matches = APP_STATE.registrations.filter(r => !r.isAnonymized && qLower && (
@@ -5632,29 +5670,13 @@
       if (el) el.classList.add('hidden');
     }
 
-    window.addEventListener('beforeunload', (event) => {
-      if (activeWrites || APP_STATE.isSubmittingRegistration || editBusy) {event.preventDefault();event.returnValue='';return;}
-      stopLiveCamera();
-      stopEditLiveCamera();
-      if (chapFirebaseReady && chapRtdb) {
-        try { branchListeners25.forEach(({ref,cb})=>ref.off('value',cb)); } catch (_) {}
-      }
+    // Only guard actual writes; do not detach listeners when Safari uses back/forward cache.
+    window.addEventListener('beforeunload',event=>{if(busy26()){event.preventDefault();event.returnValue='';}});
+    window.addEventListener('pagehide',()=>{hiddenAt26=Date.now();stopLiveCamera();stopEditLiveCamera();});
+    window.addEventListener('DOMContentLoaded',()=>{
+      updateSyncBadgeVisibility();loadStateFromStorage();refreshActiveViewsAfterDataUpdate();installMobileSync26();
     });
 
-    window.addEventListener('DOMContentLoaded', async () => {
-      updateSyncBadgeVisibility();
-      loadStateFromStorage();
-      refreshActiveViewsAfterDataUpdate();
-
-      if (chapFirebaseReady && chapRtdb) {
-        chapRtdb.ref('.info/connected').on('value', snap => {
-          cloudConnected = snap.val() === true;
-          setSyncBadge(cloudConnected && cloudLoaded ? 'online' : 'error', cloudConnected && cloudLoaded ? 'ซิงค์เรียลไทม์แล้ว' : 'ยังไม่พร้อมบันทึก');
-        });
-      }
-      startRealtimeFirebaseSync();
-
-    });
   </script>
 </body>
 </html>
