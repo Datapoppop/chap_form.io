@@ -638,6 +638,11 @@
           </div>
         </div>
 
+        <details class="bg-white border border-slate-200 rounded-xl p-3 text-xs">
+          <summary class="cursor-pointer font-semibold text-slate-700">ตรวจสอบการทำรายการ Firebase (Admin)</summary>
+          <pre id="admin-operation-detail29" class="mt-2 whitespace-pre-wrap break-words text-slate-700" aria-live="polite">ยังไม่มีการทำรายการ</pre>
+          <button type="button" onclick="copyDiagnostic29()" class="mt-2 px-3 py-1.5 rounded-lg border border-slate-300 font-semibold">คัดลอกผลตรวจสอบ</button>
+        </details>
         <div class="flex items-center gap-2 overflow-x-auto pb-1 no-print">
           <button type="button" id="admin-tab-btn-registrations" data-admintab="registrations" onclick="switchAdminTab('registrations')"
             class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all theme-tab-active flex items-center gap-2">
@@ -1427,7 +1432,7 @@
   <!-- FOOTER -->
   <footer class="bg-white border-t border-slate-200 py-5 mt-12 no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-      <p>© 2026 ฝ่ายศาสนกิจ โรงพยาบาลกรุงเทพคริสเตียน • CHAP V28</p>
+      <p>© 2026 ฝ่ายศาสนกิจ โรงพยาบาลกรุงเทพคริสเตียน • CHAP V29</p>
       <div class="flex items-center gap-4">
         <button type="button" onclick="openPdpaModal()" class="hover:underline theme-text-primary font-semibold">
           นโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA)
@@ -1687,6 +1692,7 @@
         </button>
       </div>
       <div id="review-reg-body" class="p-6 overflow-y-auto space-y-5 text-xs sm:text-sm"></div>
+      <div id="review-operation-result29" class="hidden mx-6 my-2 text-xs" role="alert" aria-live="polite"></div>
       <div id="review-reg-footer" class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2"></div>
     </div>
   </div>
@@ -1826,7 +1832,7 @@
     };
 
     const RTDB_ROOT_PATH = 'bcc_chaplain_registration_v3';
-    const DATA_VERSION = '2026-12-02-v28-approval-reg6';
+    const DATA_VERSION = '2026-12-02-v29-scoped-approval';
 
     const GOOGLE_INTEGRATION = {
       SPREADSHEET_ID: '1-14X1ZNolOtB3UXvN2qTXsWD1d88FeVrP1j6igGNoOE',
@@ -1944,8 +1950,12 @@
       finally{busyForms25.delete(formId);btn.disabled=false;btn.innerHTML=old;lockControls25(formId,false,btnId);}
     }
     function userFields25(r) {
-      const {photoDriveUrl,docDriveUrls,eventFolderUrl,personalFolderUrl,personalFolderId,...rest} = normalizedReg(r);
-      return rest;
+      const n=normalizedReg(r);
+      // Only applicant-editable fields; Drive writebacks and unrelated metadata must not conflict.
+      const keys=['fullName','department','phone','email','positionId','positionName','positionDetails','photoDataUrl','status','rejectReason','editCount'];
+      const out={};for(const k of keys)out[k]=String(n[k]??'');
+      out.documents=n.documents.map(d=>({name:String(d.name||''),type:String(d.type||''),dataUrl:String(d.dataUrl||'')}));
+      out.customValues=n.customValues||{};return out;
     }
     let cloudConnected = false;
     let cloudLoaded = false;
@@ -1955,12 +1965,42 @@
     let pendingRegFiles = 0, pendingEditFiles = 0;
     const recentlyDeletedIds = new Set();
 
-    function requireCloud(admin = false) {
+    function requireCloud(admin = false, branches = admin ? ['events','departments','registrations'] : ['events','registrations']) {
       flushRegs26();
-      if (admin && !APP_STATE.isAdminAuthenticated) throw new Error('กรุณาเข้าสู่ระบบผู้ดูแล');
-      if (!chapFirebaseReady || !chapRtdb || !cloudLoaded || !cloudConnected) {
-        throw new Error('ยังไม่ได้เชื่อมต่อ Firebase กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่ ข้อมูลในฟอร์มยังคงอยู่');
-      }
+      if (admin && !APP_STATE.isAdminAuthenticated) throw error29('ADMIN_SESSION_REQUIRED','กรุณาเข้าสู่ระบบผู้ดูแล');
+      if (!chapFirebaseReady || !chapRtdb) throw error29('SDK_UNAVAILABLE','โหลด Firebase ไม่สำเร็จ กรุณาเปิดหน้าเว็บใหม่');
+      if (!cloudConnected) throw error29('OFFLINE','ยังไม่ได้เชื่อมต่อ Firebase กรุณาตรวจสอบอินเทอร์เน็ต ข้อมูลในฟอร์มยังคงอยู่');
+      const denied=branches.filter(n=>failedBranches26.has(n));
+      if(denied.length)throw error29('BRANCH_READ_FAILED','ไม่สามารถอ่านข้อมูล Firebase: '+denied.join(', '));
+      const missing=branches.filter(n=>!loadedBranches25.has(n));
+      if(missing.length)throw error29('BRANCH_LOADING','กำลังโหลดข้อมูล กรุณาลองอีกครั้ง: '+missing.join(', '));
+    }
+    function error29(code,message){const e=new Error(message);e.code=code;return e;}
+    function permission29(e){return /permission[-_ .]?denied|unauthorized/i.test(String(e?.code||'')+' '+String(e?.message||''));}
+    function stageError29(e,stage){const out=error29(String(e?.code||'UNKNOWN_ERROR'),permission29(e)?'Firebase ปฏิเสธสิทธิ์ในขั้นตอน '+stage+' — กรุณาตรวจสอบ Rules':String(e?.message||e));out.stage29=stage;return out;}
+    let diagnostic29='ยังไม่มีการทำรายการ';
+    function recordDiagnostic29(operation,stage,code){
+      if(!APP_STATE.isAdminAuthenticated)return;
+      diagnostic29=['CHAP V29',new Date().toISOString(),'Operation: '+operation,'Stage: '+stage,'Code: '+String(code||'OK').replace(/[^a-zA-Z0-9_./-]/g,'_').slice(0,120),'Connected: '+cloudConnected,'Loaded: '+[...loadedBranches25].join(', '),'Failed: '+[...failedBranches26].join(', ')].join('\n');
+      const el=document.getElementById('admin-operation-detail29');if(el)el.textContent=diagnostic29;
+    }
+    function copyDiagnostic29(){if(!APP_STATE.isAdminAuthenticated)return;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(diagnostic29).then(()=>showToast('คัดลอกผลตรวจสอบแล้ว','success')).catch(()=>prompt('คัดลอกผลตรวจสอบ',diagnostic29));else prompt('คัดลอกผลตรวจสอบ',diagnostic29);}
+    function reviewResult29(message,kind='info'){progress25('review-operation-result29',message,kind);}
+    async function read29(ref,stage){try{return await withTimeout(ref.get(),12000);}catch(e){throw stageError29(e.message==='timeout'?error29('READ_TIMEOUT','อ่านข้อมูล Firebase เกินเวลาที่กำหนด กรุณาลองใหม่'):e,stage);}}
+    // Keep a complete value listener during a transaction. The callback always proposes a no-op
+    // on a rejected business condition; an out-of-date cache is then checked by the server.
+    async function transaction29(ref,change,stage){
+      let latest,subscribed=false,initial;
+      const cb=snap=>{latest=snap;};
+      try{
+        await read29(ref,stage+'/read');
+        initial=new Promise((resolve,reject)=>{const on=snap=>{cb(snap);resolve(snap);};subscribed=on;ref.on('value',on,reject);});
+        await withTimeout(initial,12000);
+        let decision;
+        const result=await ref.transaction(current=>{decision=change(current);return decision.value;},undefined,false);
+        return {result,decision};
+      }catch(e){throw stageError29(e.message==='timeout'?error29('READ_TIMEOUT','อ่านข้อมูล Firebase เกินเวลาที่กำหนด กรุณาลองใหม่'):e,e.stage29||stage);}
+      finally{if(subscribed)ref.off('value',subscribed);}
     }
     function cloudRef(path = '') { return chapRtdb.ref(RTDB_ROOT_PATH + (path ? '/' + path : '')); }
     function cloneData(v) { return JSON.parse(JSON.stringify(v)); }
@@ -1975,42 +2015,61 @@
     }
     function regVersion(r) { return Number(r.revision) || 0; }
     function nowThai() { return new Date().toLocaleString('th-TH', {dateStyle:'medium', timeStyle:'short'}); }
+    function actualRecordKey29(id){
+      const exact=regs26.get(id);if(exact&&String(exact.id)===String(id))return id;
+      const matches=[...regs26.entries()].filter(([,r])=>String(r.id)===String(id));
+      if(matches.length>1)throw error29('DUPLICATE_INTERNAL_ID','พบรหัสภายในซ้ำ กรุณาตรวจสอบข้อมูลเดิม');
+      return matches.length===1?matches[0][0]:id;
+    }
     async function mutateRegistration(id, change, admin = false) {
-      requireCloud(admin);
-      const ref = cloudRef('registrations/' + id);
+      requireCloud(admin,['registrations']);
+      const ref = cloudRef('registrations/' + actualRecordKey29(id));
       const operationId25=secureHex25(12);
-      const result = await ref.transaction(current => {
-        if(current && current.lastMutationId25===operationId25)return current;
-        if (current === null) return null; // cold cache: allow the server to supply the real value
-        if (!current || current.isAnonymized) return;
-        const next = change(normalizedReg(current));
-        if (!next) return;
-        return { ...next, revision: regVersion(current) + 1, updatedAt: nowThai(), lastMutationId25:operationId25 };
-      }, undefined, false);
-      if (!result.committed || result.snapshot.val()?.lastMutationId25 !== operationId25) throw new Error('ข้อมูลถูกแก้ไขหรือลบไปแล้ว กรุณาเปิดข้อมูลล่าสุดอีกครั้ง');
+      const {result,decision}=await transaction29(ref,current=>{
+        if(current?.lastMutationId25===operationId25)return {value:current};
+        if(!current||current.isAnonymized)return {value:current,reason:'ไม่พบรายการหรือรายการถูกทำลายข้อมูลแล้ว'};
+        const next=change(normalizedReg({...current,id:current.id||id}));
+        if(!next)return {value:current,reason:'ข้อมูลถูกแก้ไขจากอุปกรณ์อื่น กรุณาเปิดข้อมูลล่าสุด'};
+        return {value:{...next,revision:regVersion(current)+1,updatedAt:nowThai(),lastMutationId25:operationId25}};
+      },'registrations/record');
+      if(!result.committed||result.snapshot.val()?.lastMutationId25!==operationId25)throw error29('RECORD_NOT_CHANGED',decision?.reason||'ไม่สามารถยืนยันการแก้ไขได้');
       return normalizedReg(result.snapshot.val());
+    }
+    function duplicateRegistration29(records,reg){return records.some(r=>r.id!==reg.id&&(String(r.refCode||'').toUpperCase()===reg.refCode||(reg.phone!=='-'&&!r.isAnonymized&&String(r.eventId)===reg.eventId&&String(r.positionId)===reg.positionId&&String(r.fullName||'').trim().toLowerCase()===reg.fullName.trim().toLowerCase()&&normalizePhone(r.phone)===normalizePhone(reg.phone))));}
+    function insertRegistration29(current,reg){
+      const existing=findEntry28(current,reg.id);
+      if(existing){return existing[1].refCode===reg.refCode?{value:current,key:existing[0]}:{value:current,reason:'รหัสภายในซ้ำ'};}
+      if(duplicateRegistration29(mapToArray(current),reg))return {value:current,reason:'พบรหัส REG หรือรายการสมัครเดิมใน Firebase'};
+      // The previous collection may be an array from a legacy import. Convert to a keyed map
+      // without dropping numeric keys or changing existing values.
+      return {value:{...(current||{}),[reg.id]:reg},key:reg.id};
     }
     async function createRegistration(reg) {
       requireCloud();
-      // Only the new record is transacted. A cryptographically random ID and reference
-      // prevent practical key collisions. Cross-device semantic duplicate checking needs server enforcement.
-      const records = APP_STATE.registrations;
-      if (records.some(r => r.id !== reg.id && (r.refCode === reg.refCode || (reg.phone !== '-' && !r.isAnonymized && r.eventId === reg.eventId && r.positionId === reg.positionId && String(r.fullName).trim().toLowerCase() === reg.fullName.trim().toLowerCase() && normalizePhone(r.phone) === normalizePhone(reg.phone))))) {
-        throw new Error('พบรายการสมัครเดิม กรุณาตรวจสอบสถานะก่อนส่งใหม่');
+      const attempt=registrationAttempt26;
+      if(duplicateRegistration29(APP_STATE.registrations,reg))throw error29('DUPLICATE_REGISTRATION','พบรายการสมัครเดิม กรุณาตรวจสอบสถานะก่อนส่งใหม่');
+      if(attempt?.claimFallback29){
+        const {result,decision}=await transaction29(cloudRef('registrations'),current=>insertRegistration29(current,reg),'registrations/reserve-and-create');
+        const saved=findEntry28(result.snapshot.val(),reg.id)?.[1];
+        if(!result.committed||!saved||saved.refCode!==reg.refCode){
+          if(attempt){attempt.refCode='';attempt.candidate28='';}
+          throw error29('REGISTRATION_CONFLICT',decision?.reason||'ไม่สามารถจองรหัสและบันทึก กรุณาลองใหม่');
+        }
+        return normalizedReg({...saved,id:saved.id||reg.id});
       }
-      const result = await cloudRef('registrations/' + reg.id).transaction(current => {
-        if (current === null) return reg;
-        // If the server already accepted this exact unique attempt but the acknowledgement was lost,
-        // acknowledge the existing record rather than creating a new registration or overwriting edits.
-        if (current.id === reg.id && current.refCode === reg.refCode) return current;
+      let result;
+      try{result=await cloudRef('registrations/' + reg.id).transaction(current=>{
+        if(current===null)return reg;
+        if(current.id===reg.id&&current.refCode===reg.refCode)return current;
         return undefined;
-      }, undefined, false);
-      if (!result.committed) throw new Error('รหัสรายการมีอยู่แล้ว กรุณาตรวจสอบสถานะก่อนสมัครใหม่');
-      return normalizedReg(result.snapshot.val());
+      },undefined,false);}catch(e){throw stageError29(e,'registrations/new-record');}
+      const saved=result.snapshot.val();
+      if(!result.committed||saved?.id!==reg.id||saved?.refCode!==reg.refCode)throw error29('REGISTRATION_CONFLICT','รหัสรายการมีอยู่แล้ว กรุณาตรวจสอบสถานะก่อนสมัครใหม่');
+      return normalizedReg(saved);
     }
 
     function normalizePhone(v) { return String(v || '').replace(/[^0-9]/g, '').replace(/^66(?=\d{9}$)/, '0'); }
-    function reportCloudError(err) { console.error(err); const msg=String(err?.code||'')+' '+String(err?.message||''); showToast(/permission.denied|permission_denied/i.test(msg)?'Firebase ปฏิเสธสิทธิ์บันทึก กรุณาให้ผู้ดูแลตรวจสอบ Security Rules และสิทธิ์บัญชี':(err.message || 'บันทึกข้อมูลไม่สำเร็จ'), 'error'); }
+    function reportCloudError(err) { console.error('CHAP operation failed',err?.code,err?.stage29);recordDiagnostic29('WRITE',err?.stage29||'unknown',err?.code||'UNKNOWN_ERROR');showToast(permission29(err)?'Firebase ปฏิเสธสิทธิ์ — '+(err.stage29||'ตรวจสอบ Security Rules'):(err.message||'บันทึกข้อมูลไม่สำเร็จ'),'error'); }
     function syncAfterCommit(reg, action = 'UPSERT_REGISTRATION') {
       // The Apps Script owner trigger reads committed Firebase records; no browser POST.
       // Do not claim that Google Sheet/Drive has completed until the trigger confirms it.
@@ -2524,6 +2583,7 @@
     async function reserveRegCode28(attempt){
       requireCloud();
       if(attempt.refCode)return attempt.refCode;
+      if(attempt.claimFallback29){flushRegs26();for(let i=0;i<30;i++){const code=randomRegCode28();if(!APP_STATE.registrations.some(r=>String(r.refCode||'').toUpperCase()===code)){attempt.refCode=code;return code;}}throw error29('REG_CODE_EXHAUSTED','ไม่สามารถเลือกรหัสได้');}
       for(let n=0;n<30;n++){
         flushRegs26();
         const code=attempt.candidate28||randomRegCode28();
@@ -2532,11 +2592,17 @@
           attempt.candidate28='';continue;
         }
         // Keep the candidate across transport errors so an uncertain claim can be retried safely.
-        const result=await cloudRef('registrationRefCodes/'+code).transaction(current=>{
+        let result;
+        try{result=await cloudRef('registrationRefCodes/'+code).transaction(current=>{
           if(current===null)return attempt.id;
           if(current===attempt.id)return current;
           return undefined;
-        },undefined,false);
+        },undefined,false);}catch(e){
+          if(!permission29(e))throw stageError29(e,'registrationRefCodes/claim');
+          // Legacy rules may not permit this new branch. Do not loosen them; use the existing
+          // registrations collection to reserve the code and write the record atomically.
+          attempt.claimFallback29=true;attempt.refCode=code;return code;
+        }
         if(result.committed&&result.snapshot.val()===attempt.id){attempt.refCode=code;return code;}
         attempt.candidate28='';
       }
@@ -3599,7 +3665,8 @@
           return;
         }
         progress25('reg-save-progress','ยังบันทึกไม่สำเร็จ: '+(/permission.denied|permission_denied/i.test(String(err?.code||'')+' '+String(err?.message||''))?'Firebase ปฏิเสธสิทธิ์การบันทึก กรุณาแจ้งผู้ดูแลระบบ':(err.message||err))+' — ข้อมูลยังอยู่ในฟอร์ม','error');
-        showToast(`เกิดข้อผิดพลาดระหว่างบันทึกข้อมูล: ${err.message || err}`, 'error');
+        recordDiagnostic29('REGISTER',err.stage29||'registration',err.code||'UNKNOWN_ERROR');
+        showToast(`บันทึกไม่สำเร็จ: ${permission29(err)?'Firebase ปฏิเสธสิทธิ์ กรุณาแจ้งผู้ดูแลระบบ':(err.message||err)}`, 'error');
       }
     }
 
@@ -4369,6 +4436,9 @@
     }
 
     function openReviewRegistrationModal(regId) {
+      flushRegs26();
+      if(!APP_STATE.isAdminAuthenticated)return;
+      const errBox=document.getElementById('review-operation-result29');if(errBox){errBox.className='hidden';errBox.textContent='';}
       const r = APP_STATE.registrations.find(item => item.id === regId);
       if (!r) return;
       const ev = APP_STATE.events.find(e => e.id === r.eventId);
@@ -4476,47 +4546,50 @@
       const matches=Object.entries(collection).filter(([,v])=>v&&typeof v==='object'&&String(v.id||'')===String(id));
       return matches.length===1?matches[0]:null;
     }
-    function approvalChange28(root,regId,operationId){
-      // Returning undefined on a cold cache aborts immediately, even if the server has data.
-      // Null proposes a no-op at an empty path: a nonempty server value forces a retry.
-      if(root===null)return {value:null,reason:'ไม่พบข้อมูลใน Firebase'};
-      const entry=findEntry28(root?.registrations,regId);
-      if(!entry)return {reason:'ไม่พบรายการผู้สมัครใน Firebase กรุณาเปิดข้อมูลล่าสุด'};
+    function approvalChange29(records,events,regId,operationId){
+      const reject=(code,reason)=>({value:records,code,reason});
+      const entry=findEntry28(records,regId);
+      if(!entry)return reject('RECORD_NOT_FOUND','ไม่พบรายการผู้สมัครใน Firebase');
       const [key,r]=entry;
-      if(r.isAnonymized)return {reason:'รายการนี้ถูกทำลายข้อมูลแล้ว'};
-      if(r.status==='approved')return {value:root,key,already:true};
-      const ev=findEntry28(root.events,r.eventId)?.[1];
-      if(!ev)return {reason:'ไม่พบกิจกรรมของผู้สมัคร กรุณาตรวจสอบกิจกรรมเดิม'};
+      if(r.isAnonymized)return reject('RECORD_ANONYMIZED','รายการนี้ถูกทำลายข้อมูลแล้ว');
+      if(r.status==='approved')return {value:records,key,already:true};
+      const ev=findEntry28(events,r.eventId)?.[1];
+      if(!ev)return reject('EVENT_NOT_FOUND','ไม่พบกิจกรรมของผู้สมัคร กรุณาตรวจสอบกิจกรรมเดิม');
       const pos=findEntry28(ev.positions,r.positionId)?.[1];
-      if(!pos)return {reason:'ไม่พบตำแหน่งของผู้สมัคร กรุณาตรวจสอบตำแหน่งเดิม'};
+      if(!pos)return reject('POSITION_NOT_FOUND','ไม่พบตำแหน่งของผู้สมัคร กรุณาตรวจสอบตำแหน่งเดิม');
       const quota=Number(pos.quota);
-      if(!Number.isInteger(quota)||quota<1)return {reason:'จำนวนรับของตำแหน่งไม่ถูกต้อง กรุณาตั้งค่าโควตา'};
-      const approved=Object.entries(root.registrations).filter(([k,x])=>k!==String(key)&&x&&x.eventId===r.eventId&&x.positionId===r.positionId&&x.status==='approved').length;
-      if(approved>=quota)return {reason:`ตำแหน่งเต็มโควตาแล้ว (${approved}/${quota})`};
-      const records=Array.isArray(root.registrations)?root.registrations.slice():{...root.registrations};
-      records[key]={...r,status:'approved',rejectReason:'',updatedAt:nowThai(),revision:regVersion(r)+1,lastMutationId25:operationId};
-      return {value:{...root,registrations:records},key,already:false};
+      if(!Number.isInteger(quota)||quota<1)return reject('INVALID_QUOTA','จำนวนรับของตำแหน่งไม่ถูกต้อง กรุณาตั้งค่าโควตา');
+      const approved=Object.entries(records).filter(([k,x])=>k!==String(key)&&x&&String(x.eventId)===String(r.eventId)&&String(x.positionId)===String(r.positionId)&&x.status==='approved').length;
+      if(approved>=quota)return reject('QUOTA_FULL',`ตำแหน่งเต็มโควตาแล้ว (${approved}/${quota})`);
+      const next=Array.isArray(records)?records.slice():{...records};
+      next[key]={...r,status:'approved',rejectReason:'',updatedAt:nowThai(),revision:regVersion(r)+1,lastMutationId25:operationId};
+      return {value:next,key,already:false};
     }
-    async function approveRegistration(regId) {
+    async function approveRegistration(regId){
       if(pendingApprovals28.has(regId))return;
       pendingApprovals28.add(regId);
-      const btn=document.getElementById('btn-approve-reg28');
-      const old=btn?.innerHTML;
+      const btn=document.getElementById('btn-approve-reg28'),old=btn?.innerHTML;
       if(btn){btn.disabled=true;btn.textContent='กำลังอนุมัติ...';}
-      try {
-        requireCloud(true);
+      let stage='precheck';
+      try{
+        requireCloud(true,['events','registrations']);
+        recordDiagnostic29('APPROVE',stage,'STARTED');reviewResult29('กำลังตรวจสอบกิจกรรมและโควตา...');
         const operationId=secureHex25(12);
-        let decision;
-        const result=await slowAck25(cloudRef().transaction(root=>{
-          decision=approvalChange28(root,regId,operationId);
-          return decision.value;
-        },undefined,false),msg=>{if(btn)btn.textContent='รอ Firebase ยืนยัน...';showToast(msg,'warning');});
-        const saved=findEntry28(result.snapshot.val()?.registrations,regId)?.[1];
-        if(!result.committed||!saved||saved.isAnonymized||saved.status!=='approved')throw new Error(decision?.reason||'ไม่สามารถยืนยันการอนุมัติได้ กรุณาเปิดข้อมูลล่าสุด');
+        stage='events/read';const eventSnap=await read29(cloudRef('events'),stage);
+        stage='registrations/approve';reviewResult29('กำลังยืนยันสถานะกับ Firebase...');
+        const {result,decision}=await slowAck25(transaction29(cloudRef('registrations'),records=>approvalChange29(records,eventSnap.val(),regId,operationId),stage),msg=>{
+          if(btn)btn.textContent='รอ Firebase ยืนยัน...';reviewResult29(msg);recordDiagnostic29('APPROVE',stage,'WAITING_ACK');
+        });
+        const saved=findEntry28(result.snapshot.val(),regId)?.[1];
+        if(!result.committed||!saved||saved.isAnonymized||saved.status!=='approved')throw error29(decision?.code||'APPROVAL_NOT_CONFIRMED',decision?.reason||'ไม่สามารถยืนยันการอนุมัติได้');
         if(saved.lastMutationId25===operationId){syncAfterCommit(normalizedReg(saved));logAudit('APPROVE_REGISTRATION',`อนุมัติผู้ลงทะเบียน ${saved.refCode}`);}
+        // The server acknowledgement is authoritative even before child_changed refreshes the UI.
+        const key=decision?.key||actualRecordKey29(regId);
+        regs26.set(key,normalizedReg({...saved,id:saved.id||regId}));registrationDirty26=true;flushRegs26();queueRefresh25('quota');
+        recordDiagnostic29('APPROVE',stage,'OK');reviewResult29('Firebase ยืนยันการอนุมัติแล้ว','success');
         if(document.getElementById('btn-approve-reg28')===btn)closeModal('modal-review-reg');
         showToast(decision?.already?'รายการนี้ได้รับอนุมัติแล้ว':'อนุมัติการลงทะเบียนเรียบร้อยแล้ว','success');
-      }catch(err){reportCloudError(err);}
+      }catch(e){const code=e?.code||'UNKNOWN_ERROR';recordDiagnostic29('APPROVE',e.stage29||stage,code);reviewResult29((e.message||'อนุมัติไม่สำเร็จ')+' ['+code+']','error');showToast(e.message||'อนุมัติไม่สำเร็จ','error');}
       finally{pendingApprovals28.delete(regId);if(btn){btn.disabled=false;btn.innerHTML=old;}}
     }
 
@@ -4635,7 +4708,8 @@
       const reason = document.getElementById('reject-reason-input').value.trim();
       if (!reason) { showToast('กรุณาระบุเหตุผล', 'warning'); return; }
       try {
-        const saved = await mutateRegistration(regId, r => ({...r,status:'rejected',rejectReason:reason}), true);
+        const saved = await slowAck25(mutateRegistration(regId, r => ({...r,status:'rejected',rejectReason:reason}), true),msg=>showToast(msg,'warning'));
+        recordDiagnostic29('REJECT','registrations/record','OK');
         syncAfterCommit(saved);
         logAudit('REJECT_REGISTRATION', `ไม่อนุมัติ ${saved.refCode}`);
         closeModal('modal-reject-notify');
