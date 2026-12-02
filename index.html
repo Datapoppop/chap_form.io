@@ -738,6 +738,16 @@
                 placeholder="พิมพ์คำค้นหา..."
                 class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm theme-focus" />
             </div>
+            <div class="sm:col-span-3 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs text-slate-500">
+                เลือกกิจกรรมในช่อง <strong>กรองตามกิจกรรม</strong> แล้วกดปุ่มด้านขวาเพื่อดาวน์โหลดรูปถ่ายผู้สมัครทั้งหมดในงาน
+              </span>
+              <button type="button" id="btn-download-event-photos" onclick="downloadAllPhotosForSelectedEvent()"
+                class="px-4 py-2 rounded-xl theme-btn-secondary text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-images"></i>
+                <span>ดาวน์โหลดรูปถ่ายทั้งงาน</span>
+              </button>
+            </div>
           </div>
 
           <div class="bg-white theme-card border border-slate-200 shadow-sm overflow-hidden">
@@ -1842,7 +1852,7 @@
     };
 
     const RTDB_ROOT_PATH = 'bcc_chaplain_registration_v3';
-    const DATA_VERSION = '2026-12-02-v19-drive-folder-hierarchy-license-sync';
+    const DATA_VERSION = '2026-12-02-v20-full-stable-unified';
 
     const GOOGLE_INTEGRATION = {
       SPREADSHEET_ID: '1-14X1ZNolOtB3UXvN2qTXsWD1d88FeVrP1j6igGNoOE',
@@ -2170,7 +2180,7 @@
     }
 
     // =========================================================================
-    // ADMIN PHOTO DOWNLOAD & GOOGLE DRIVE CONNECTION CHECK
+    // ADMIN PHOTO DOWNLOAD (SINGLE & BATCH) & GOOGLE DRIVE CHECK
     // =========================================================================
     function getApplicantPhotoSource(reg) {
       if (!reg) return '';
@@ -2215,6 +2225,74 @@
 
       logAudit('ADMIN_DOWNLOAD_PHOTO', `ดาวน์โหลดรูปภาพผู้สมัคร ${r.fullName} (${r.refCode})`);
       showToast(`กำลังดาวน์โหลดรูปภาพ ${photoFileName}`, 'success');
+    }
+
+    async function downloadAllPhotosForSelectedEvent() {
+      const evFilter = document.getElementById('filter-reg-event')?.value || 'ALL';
+      const stFilter = document.getElementById('filter-reg-status')?.value || 'ALL';
+      const searchQ = (document.getElementById('filter-reg-search')?.value || '').trim().toLowerCase();
+
+      if (evFilter === 'ALL') {
+        showToast('กรุณาเลือกกิจกรรมในช่อง "กรองตามกิจกรรม" ก่อนดาวน์โหลดรูปทั้งงาน', 'warning');
+        return;
+      }
+
+      const ev = APP_STATE.events.find(e => e.id === evFilter);
+      const targets = APP_STATE.registrations.filter(r => {
+        if (r.eventId !== evFilter) return false;
+        if (stFilter !== 'ALL' && r.status !== stFilter) return false;
+        if (searchQ) {
+          const hay = `${r.fullName} ${r.refCode} ${r.department} ${r.positionName}`.toLowerCase();
+          if (!hay.includes(searchQ)) return false;
+        }
+        return Boolean(getApplicantPhotoSource(r));
+      });
+
+      if (targets.length === 0) {
+        showToast('ไม่พบรูปถ่ายผู้สมัครในกิจกรรมและเงื่อนไขที่เลือก', 'warning');
+        return;
+      }
+
+      showToast(`เริ่มดาวน์โหลดรูปถ่ายผู้สมัครจำนวน ${targets.length} รูป...`, 'info');
+
+      let downloadedCount = 0;
+      for (let i = 0; i < targets.length; i++) {
+        const r = targets[i];
+        const photoSrc = getApplicantPhotoSource(r);
+        if (!photoSrc) continue;
+
+        const { photoFileName } = buildApplicantDriveFileNames(r.fullName, r.refCode, []);
+
+        if (/^data:image\//i.test(photoSrc)) {
+          const parsed = dataUrlToBlob(photoSrc, 'image/jpeg');
+          if (parsed && parsed.blob) {
+            triggerFileDownload(parsed.blob, photoFileName);
+            downloadedCount++;
+          }
+        } else {
+          const driveMatch = photoSrc.match(/\/file\/d\/([^\/?#]+)/i) || photoSrc.match(/[?&]id=([^&#]+)/i);
+          const downloadUrl = driveMatch
+            ? `https://drive.google.com/uc?export=download&id=${driveMatch[1]}`
+            : photoSrc;
+          const a = document.createElement('a');
+          a.href = downloadUrl;
+          a.download = photoFileName;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => a.remove(), 250);
+          downloadedCount++;
+        }
+
+        await new Promise(resolve => setTimeout(resolve, 260));
+      }
+
+      logAudit(
+        'ADMIN_BATCH_DOWNLOAD_PHOTOS',
+        `ดาวน์โหลดรูปถ่ายผู้สมัครทั้งงาน "${ev ? ev.title : 'กิจกรรม'}" จำนวน ${downloadedCount} รูป`
+      );
+      showToast(`ดาวน์โหลดรูปถ่ายครบ ${downloadedCount} รูปเรียบร้อยแล้ว`, 'success');
     }
 
     async function checkGoogleDriveConnection() {
@@ -3492,7 +3570,6 @@
         APP_STATE.registrations.unshift(newReg);
         writeLocalCacheOnly();
 
-        // ซิงค์ขึ้น Google Sheet & Drive ก่อน (ส่ง Base64 ตรงเข้าโฟลเดอร์ชื่องาน -> รูปถ่าย / ใบอนุญาตและเอกสาร)
         syncRegistrationToGoogleSheetAndDrive(newReg, 'UPSERT_REGISTRATION');
 
         if (chapFirebaseReady && chapRtdb) {
@@ -5221,9 +5298,9 @@
     }
 
     // =========================================================================
-    // ADMIN TAB 6: DEPARTMENTS
+    // ADMIN TAB 6: DEPARTMENTS (IMMEDIATE RTDB SAVE - NO RACE CONDITION)
     // =========================================================================
-    function handleSaveDepartment(event) {
+    async function handleSaveDepartment(event) {
       event.preventDefault();
       const editId = document.getElementById('edit-dept-id').value.trim();
       const name = document.getElementById('dept-name').value.trim();
@@ -5236,24 +5313,50 @@
         return;
       }
 
+      const deptPayload = {
+        id: editId || generateId('dept'),
+        name,
+        coordinator,
+        contact,
+        active
+      };
+
       if (editId) {
         const idx = APP_STATE.departments.findIndex(d => d.id === editId);
-        if (idx !== -1) {
-          APP_STATE.departments[idx] = { id: editId, name, coordinator, contact, active };
-          logAudit('UPDATE_DEPARTMENT', `แก้ไขข้อมูลหน่วยงาน "${name}" (ผู้ประสานงาน: ${coordinator})`);
-          showToast('บันทึกการแก้ไขหน่วยงานเรียบร้อยแล้ว', 'success');
-        }
+        if (idx !== -1) APP_STATE.departments[idx] = deptPayload;
+        else APP_STATE.departments.push(deptPayload);
       } else {
-        APP_STATE.departments.push({ id: generateId('dept'), name, coordinator, contact, active });
-        logAudit('CREATE_DEPARTMENT', `เพิ่มหน่วยงานใหม่ "${name}"`);
-        showToast('เพิ่มหน่วยงานที่รับผิดชอบเรียบร้อยแล้ว', 'success');
+        APP_STATE.departments.push(deptPayload);
       }
 
-      saveStateToStorage();
+      writeLocalCacheOnly();
       resetDepartmentForm();
       renderAdminDepartmentsList();
       populateEventDepartmentDropdown();
       renderUserEventsGrid();
+
+      if (chapFirebaseReady && chapRtdb) {
+        setSyncBadge('syncing', 'กำลังบันทึกหน่วยงาน...');
+        try {
+          await chapRtdb.ref(`${RTDB_ROOT_PATH}/departments/${deptPayload.id}`).set(deptPayload);
+          setSyncBadge('online', 'ซิงค์เรียลไทม์แล้ว');
+        } catch (err) {
+          console.error('Save department RTDB error:', err);
+          setSyncBadge('error', 'บันทึกคลาวด์ไม่สำเร็จ');
+          showToast('บันทึกในเครื่องแล้ว แต่ส่งขึ้น Firebase ไม่สำเร็จ กรุณาตรวจสอบ Rules', 'warning');
+        }
+      }
+
+      logAudit(
+        editId ? 'UPDATE_DEPARTMENT' : 'CREATE_DEPARTMENT',
+        editId
+          ? `แก้ไขข้อมูลหน่วยงาน "${name}" (ผู้ประสานงาน: ${coordinator})`
+          : `เพิ่มหน่วยงานใหม่ "${name}"`
+      );
+      showToast(
+        editId ? 'บันทึกการแก้ไขหน่วยงานเรียบร้อยแล้ว' : 'เพิ่มหน่วยงานที่รับผิดชอบเรียบร้อยแล้ว',
+        'success'
+      );
     }
 
     window.editDepartmentById = function (deptId) {
@@ -5269,14 +5372,23 @@
       document.getElementById('admin-dept-form').scrollIntoView({ behavior: 'smooth' });
     };
 
-    window.toggleDepartmentActive = function (deptId) {
+    window.toggleDepartmentActive = async function (deptId) {
       const dept = APP_STATE.departments.find(d => d.id === deptId);
       if (!dept) return;
       dept.active = dept.active === false ? true : false;
-      saveStateToStorage();
-      logAudit('TOGGLE_DEPARTMENT_STATUS', `เปลี่ยนสถานะหน่วยงาน "${dept.name}" เป็น ${dept.active ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}`);
+      writeLocalCacheOnly();
       renderAdminDepartmentsList();
       populateEventDepartmentDropdown();
+
+      if (chapFirebaseReady && chapRtdb) {
+        try {
+          await chapRtdb.ref(`${RTDB_ROOT_PATH}/departments/${dept.id}/active`).set(dept.active);
+        } catch (err) {
+          console.error('Toggle department RTDB error:', err);
+        }
+      }
+
+      logAudit('TOGGLE_DEPARTMENT_STATUS', `เปลี่ยนสถานะหน่วยงาน "${dept.name}" เป็น ${dept.active ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}`);
       showToast(`เปลี่ยนสถานะหน่วยงานเป็น "${dept.active ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}" แล้ว`, 'info');
     };
 
@@ -5925,4 +6037,3 @@
   </script>
 </body>
 </html>
-
