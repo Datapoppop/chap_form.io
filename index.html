@@ -66,12 +66,12 @@
     :root {
       --theme-primary: #0f4c3a;
       --theme-primary-hover: #135d47;
-      --theme-primary-soft: rgba(15, 76, 58, 0.09);
-      --theme-primary-border: rgba(15, 76, 58, 0.24);
+      --theme-primary-soft: rgba(15, 76, 58, 0.10);
+      --theme-primary-border: rgba(15, 76, 58, 0.28);
       --theme-secondary: #0e7490;
-      --theme-secondary-soft: rgba(14, 116, 144, 0.1);
+      --theme-secondary-soft: rgba(14, 116, 144, 0.10);
       --theme-accent: #d4af37;
-      --theme-accent-soft: rgba(212, 175, 55, 0.14);
+      --theme-accent-soft: rgba(212, 175, 55, 0.16);
       --theme-bg: #f4f7f6;
       --theme-radius: 16px;
       --theme-on-primary: #ffffff;
@@ -82,6 +82,7 @@
       background-color: var(--theme-bg);
       color: #1e293b;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease;
     }
 
     h1, h2, h3, h4, .font-heading {
@@ -108,10 +109,10 @@
     }
     .theme-btn-primary:hover:not(:disabled) {
       background-color: var(--theme-primary-hover);
-      filter: brightness(1.06);
+      filter: brightness(1.07);
     }
     .theme-btn-primary:disabled {
-      opacity: 0.6;
+      opacity: 0.55;
       cursor: not-allowed;
     }
 
@@ -135,7 +136,7 @@
     .theme-badge-accent {
       background-color: var(--theme-accent-soft);
       color: #785908;
-      border: 1px solid rgba(212, 175, 55, 0.42);
+      border: 1px solid var(--theme-accent);
     }
 
     .theme-ring-selected {
@@ -144,8 +145,9 @@
     }
 
     .theme-tab-active {
-      background-color: var(--theme-primary);
-      color: var(--theme-on-primary);
+      background-color: var(--theme-primary) !important;
+      color: var(--theme-on-primary) !important;
+      border-color: var(--theme-primary) !important;
       box-shadow: 0 4px 12px var(--theme-primary-soft);
     }
 
@@ -205,14 +207,14 @@
     .export-format-card.active {
       border-color: var(--theme-primary);
       background-color: var(--theme-primary-soft);
-      box-shadow: 0 4px 12px rgba(15, 76, 58, 0.08);
+      box-shadow: 0 4px 12px var(--theme-primary-soft);
     }
 
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .animate-fade { animation: fadeSlideUp 0.25s ease-out; }
+    .animate-fade { animation: fadeSlideUp 0.22s ease-out; }
 
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
@@ -299,7 +301,7 @@
           </button>
 
           <button type="button" id="nav-btn-register" onclick="switchView('register')"
-            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-white/20 text-white hover:bg-white/30">
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 bg-white/25 ring-1 ring-white/40 text-white hover:bg-white/30">
             <i class="fa-solid fa-file-signature"></i>
             <span>ลงทะเบียนกิจกรรม</span>
           </button>
@@ -1311,7 +1313,7 @@
                   class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-600 hover:bg-slate-50">
                   คืนค่าเริ่มต้น
                 </button>
-                <button type="button" onclick="saveThemeSettings()"
+                <button type="button" id="btn-save-theme" onclick="saveThemeSettings()"
                   class="px-5 py-2.5 rounded-xl theme-btn-primary text-xs sm:text-sm font-bold shadow-sm">
                   <i class="fa-solid fa-check mr-1.5"></i> บันทึกธีมใช้งานจริง
                 </button>
@@ -1852,7 +1854,7 @@
     };
 
     const RTDB_ROOT_PATH = 'bcc_chaplain_registration_v3';
-    const DATA_VERSION = '2026-12-02-v20-full-stable-unified';
+    const DATA_VERSION = '2026-12-02-v22-theme-realtime-stability-fix';
 
     const GOOGLE_INTEGRATION = {
       SPREADSHEET_ID: '1-14X1ZNolOtB3UXvN2qTXsWD1d88FeVrP1j6igGNoOE',
@@ -2568,7 +2570,7 @@
     }
 
     // =========================================================================
-    // FIREBASE REALTIME DATABASE + STORAGE SYNC
+    // FIREBASE REALTIME DATABASE + STORAGE SYNC (STABLE & ISOLATED)
     // =========================================================================
     function writeLocalCacheOnly() {
       try {
@@ -2584,7 +2586,7 @@
       }
     }
 
-    function withTimeout(promise, ms = 3000) {
+    function withTimeout(promise, ms = 5000) {
       return Promise.race([
         promise,
         new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
@@ -2606,8 +2608,8 @@
           const parsed = dataUrlToBlob(updated.photoDataUrl);
           if (parsed && parsed.blob.size <= 2 * 1024 * 1024) {
             const ref = chapStorage.ref(`chap-form-assets/${photoFileName}`);
-            await withTimeout(ref.put(parsed.blob, { contentType: parsed.mime }), 4000);
-            updated.photoDataUrl = await withTimeout(ref.getDownloadURL(), 2500);
+            await withTimeout(ref.put(parsed.blob, { contentType: parsed.mime }), 5000);
+            updated.photoDataUrl = await withTimeout(ref.getDownloadURL(), 3000);
             changed = true;
           }
         }
@@ -2621,8 +2623,8 @@
               const parsed = dataUrlToBlob(d.dataUrl);
               if (parsed && parsed.blob.size <= 3 * 1024 * 1024) {
                 const ref = chapStorage.ref(`chap-form-assets/${targetFileName}`);
-                await withTimeout(ref.put(parsed.blob, { contentType: parsed.mime }), 4000);
-                const url = await withTimeout(ref.getDownloadURL(), 2500);
+                await withTimeout(ref.put(parsed.blob, { contentType: parsed.mime }), 5000);
+                const url = await withTimeout(ref.getDownloadURL(), 3000);
                 nextDocs.push({ ...d, name: targetFileName, dataUrl: url });
                 changed = true;
               } else {
@@ -2698,7 +2700,7 @@
           theme: APP_STATE.theme,
           dataVersion: DATA_VERSION,
           updatedAt: Date.now()
-        }), 3500);
+        }), 5000);
         setSyncBadge('online', 'ซิงค์เรียลไทม์แล้ว');
       } catch (error) {
         console.error('RTDB config sync error:', error);
@@ -2806,7 +2808,7 @@
     async function loadStateFromFirebase() {
       if (!chapFirebaseReady || !chapRtdb) return 'error';
       try {
-        const snap = await withTimeout(chapRtdb.ref(RTDB_ROOT_PATH).get(), 3500);
+        const snap = await withTimeout(chapRtdb.ref(RTDB_ROOT_PATH).get(), 5000);
         if (!snap.exists()) return 'empty';
         applyRtdbSnapshotData(snap.val() || {});
         setSyncBadge('online', 'ซิงค์เรียลไทม์แล้ว');
@@ -2924,56 +2926,60 @@
     }
 
     function refreshActiveViewsAfterDataUpdate() {
-      applyThemeVariables(APP_STATE.theme);
-      renderUserEventsGrid();
+      try { applyThemeVariables(APP_STATE.theme); } catch (e) { console.warn(e); }
+      try { renderUserEventsGrid(); } catch (e) { console.warn(e); }
 
       if (APP_STATE.selectedEventId) {
-        const ev = APP_STATE.events.find(e => e.id === APP_STATE.selectedEventId);
-        if (ev && isEventRegistrationOpen(ev)) {
-          const posSelect = document.getElementById('reg-position');
-          const prevPos = posSelect ? posSelect.value : '';
-          const dept = getDepartmentById(ev.departmentId);
-          document.getElementById('selected-event-title').textContent = ev.title;
-          document.getElementById('selected-event-meta').textContent =
-            `${formatDateRange(ev.startDate, ev.endDate)} • สถานที่: ${ev.location}${ev.regCloseDate ? ' • ปิดรับสมัคร: ' + formatThaiDate(ev.regCloseDate) : ''}`;
-          document.getElementById('selected-event-coordinator').textContent = dept
-            ? `หน่วยงานรับผิดชอบ: ${dept.name} | ผู้ประสานงานหลัก: ${dept.coordinator || '-'} (${dept.contact || '-'})`
-            : '';
-          if (posSelect) {
-            posSelect.innerHTML = `<option value="">-- กรุณาเลือกตำแหน่งที่ต้องการสมัคร --</option>` +
-              (ev.positions || []).map(p => {
-                const approved = getApprovedCountForPosition(ev.id, p.id);
-                const rem = Math.max(0, (Number(p.quota) || 0) - approved);
-                const detailTag = p.details ? ` — ${p.details}` : '';
-                return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (ว่าง ${rem}/${p.quota} ตำแหน่ง)${escapeHtml(detailTag)}</option>`;
-              }).join('');
-            if (prevPos && Array.from(posSelect.options).some(o => o.value === prevPos)) {
-              posSelect.value = prevPos;
+        try {
+          const ev = APP_STATE.events.find(e => e.id === APP_STATE.selectedEventId);
+          if (ev && isEventRegistrationOpen(ev)) {
+            const posSelect = document.getElementById('reg-position');
+            const prevPos = posSelect ? posSelect.value : '';
+            const dept = getDepartmentById(ev.departmentId);
+            const titleEl = document.getElementById('selected-event-title');
+            const metaEl = document.getElementById('selected-event-meta');
+            const coordEl = document.getElementById('selected-event-coordinator');
+            if (titleEl) titleEl.textContent = ev.title;
+            if (metaEl) metaEl.textContent = `${formatDateRange(ev.startDate, ev.endDate)} • สถานที่: ${ev.location}${ev.regCloseDate ? ' • ปิดรับสมัคร: ' + formatThaiDate(ev.regCloseDate) : ''}`;
+            if (coordEl) coordEl.textContent = dept ? `หน่วยงานรับผิดชอบ: ${dept.name} | ผู้ประสานงานหลัก: ${dept.coordinator || '-'} (${dept.contact || '-'})` : '';
+            if (posSelect) {
+              posSelect.innerHTML = `<option value="">-- กรุณาเลือกตำแหน่งที่ต้องการสมัคร --</option>` +
+                (ev.positions || []).map(p => buildPositionOptionHtml(ev.id, p)).join('');
+              if (prevPos && Array.from(posSelect.options).some(o => o.value === prevPos)) {
+                posSelect.value = prevPos;
+              }
             }
+            handlePositionChange();
+            applyEventFieldRequirementsToForm(ev);
+          } else {
+            clearSelectedEvent();
           }
-          handlePositionChange();
-          applyEventFieldRequirementsToForm(ev);
-        } else {
-          clearSelectedEvent();
-        }
+        } catch (e) { console.warn(e); }
       }
 
-      const statusQ = document.getElementById('status-search-input')?.value.trim();
-      if (statusQ && !document.getElementById('view-status')?.classList.contains('hidden')) {
-        renderStatusSearchResults(statusQ);
-      }
+      try {
+        const statusQ = document.getElementById('status-search-input')?.value.trim();
+        if (statusQ && !document.getElementById('view-status')?.classList.contains('hidden')) {
+          renderStatusSearchResults(statusQ);
+        }
+      } catch (e) { console.warn(e); }
 
       if (APP_STATE.isAdminAuthenticated) {
-        populateFilterEventSelect();
-        renderAdminRegistrationsTable();
-        populateEventDepartmentDropdown();
-        renderAdminEventsList();
-        renderAdminDepartmentsList();
-        populateReportEventSelect();
-        renderReportPreview();
-        populateErasureEventSelect();
-        renderErasureSearchList();
-        renderAuditLogs();
+        try { populateFilterEventSelect(); } catch (e) {}
+        try { renderAdminRegistrationsTable(); } catch (e) {}
+        try { populateEventDepartmentDropdown(); } catch (e) {}
+        try { renderAdminEventsList(); } catch (e) {}
+        try { renderAdminDepartmentsList(); } catch (e) {}
+        try { populateReportEventSelect(); } catch (e) {}
+        try { renderReportPreview(); } catch (e) {}
+        try { populateErasureEventSelect(); } catch (e) {}
+        try { renderErasureSearchList(); } catch (e) {}
+        try { renderAuditLogs(); } catch (e) {}
+        try {
+          if (!document.getElementById('admin-tab-theme')?.classList.contains('hidden')) {
+            syncThemeInputsFromState();
+          }
+        } catch (e) {}
       }
     }
 
@@ -3026,7 +3032,7 @@
     }
 
     // =========================================================================
-    // USER REGISTRATION FLOW
+    // USER REGISTRATION FLOW (APPROVED-ONLY QUOTA & FULL POSITION LOCK)
     // =========================================================================
     function getDepartmentById(deptId) {
       return APP_STATE.departments.find(d => d.id === deptId) || null;
@@ -3034,8 +3040,29 @@
 
     function getApprovedCountForPosition(eventId, positionId) {
       return APP_STATE.registrations.filter(r =>
-        r.eventId === eventId && r.positionId === positionId && r.status === 'approved'
+        r.eventId === eventId &&
+        r.positionId === positionId &&
+        r.status === 'approved'
       ).length;
+    }
+
+    function getRemainingQuotaForPosition(eventId, pos) {
+      if (!pos) return 0;
+      const quota = Math.max(0, Number(pos.quota) || 0);
+      const approved = getApprovedCountForPosition(eventId, pos.id);
+      return Math.max(0, quota - approved);
+    }
+
+    function buildPositionOptionHtml(eventId, pos) {
+      const quota = Math.max(0, Number(pos.quota) || 0);
+      const approved = getApprovedCountForPosition(eventId, pos.id);
+      const rem = Math.max(0, quota - approved);
+      const isFull = rem <= 0;
+      const detailTag = pos.details ? ` — ${pos.details}` : '';
+      const statusText = isFull
+        ? `(เต็มแล้ว 0/${quota} ตำแหน่ง)`
+        : `(ว่าง ${rem}/${quota} ตำแหน่ง)`;
+      return `<option value="${escapeHtml(pos.id)}" ${isFull ? 'disabled' : ''}>${escapeHtml(pos.name)} ${statusText}${escapeHtml(detailTag)}</option>`;
     }
 
     function renderUserEventsGrid() {
@@ -3070,7 +3097,7 @@
                   ${escapeHtml(dept ? dept.name : 'ฝ่ายศาสนกิจ')}
                 </span>
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${remaining > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">
-                  ว่าง ${remaining}/${totalQuota} ตำแหน่ง
+                  ${remaining > 0 ? `ว่าง ${remaining}/${totalQuota} ตำแหน่ง` : `เต็มแล้ว 0/${totalQuota}`}
                 </span>
               </div>
 
@@ -3087,8 +3114,10 @@
             </div>
 
             <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-              <span class="text-xs font-bold theme-text-primary">คลิกเพื่อเลือกกิจกรรมนี้</span>
-              <i class="fa-solid fa-arrow-right text-xs theme-text-primary"></i>
+              <span class="text-xs font-bold ${remaining > 0 ? 'theme-text-primary' : 'text-rose-600'}">
+                ${remaining > 0 ? 'คลิกเพื่อเลือกกิจกรรมนี้' : 'ทุกตำแหน่งเต็มแล้ว'}
+              </span>
+              <i class="fa-solid fa-arrow-right text-xs ${remaining > 0 ? 'theme-text-primary' : 'text-rose-600'}"></i>
             </div>
           </div>`;
       }).join('');
@@ -3101,6 +3130,12 @@
         renderUserEventsGrid();
         return;
       }
+
+      const totalRemaining = (ev.positions || []).reduce((sum, p) => sum + getRemainingQuotaForPosition(ev.id, p), 0);
+      if (totalRemaining <= 0) {
+        showToast('กิจกรรมนี้ทุกตำแหน่งเต็มแล้ว (อนุมัติครบตามจำนวนรับแล้ว)', 'warning');
+      }
+
       APP_STATE.selectedEventId = eventId;
       renderUserEventsGrid();
 
@@ -3117,12 +3152,7 @@
 
       const posSelect = document.getElementById('reg-position');
       posSelect.innerHTML = `<option value="">-- กรุณาเลือกตำแหน่งที่ต้องการสมัคร --</option>` +
-        (ev.positions || []).map(p => {
-          const approved = getApprovedCountForPosition(ev.id, p.id);
-          const rem = Math.max(0, (Number(p.quota) || 0) - approved);
-          const detailTag = p.details ? ` — ${p.details}` : '';
-          return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (ว่าง ${rem}/${p.quota} ตำแหน่ง)${escapeHtml(detailTag)}</option>`;
-        }).join('');
+        (ev.positions || []).map(p => buildPositionOptionHtml(ev.id, p)).join('');
 
       handlePositionChange();
       applyEventFieldRequirementsToForm(ev);
@@ -3172,14 +3202,37 @@
     function handlePositionChange() {
       const ev = APP_STATE.events.find(e => e.id === APP_STATE.selectedEventId);
       if (!ev) return;
-      const posId = document.getElementById('reg-position').value;
+      const posSelect = document.getElementById('reg-position');
+      const posId = posSelect ? posSelect.value : '';
       const pos = (ev.positions || []).find(p => p.id === posId);
       const detailsHint = document.getElementById('selected-position-details-hint');
       const exemptNotice = document.getElementById('position-doc-exempt-notice');
       const docsSection = document.getElementById('section-reg-docs');
       const docsBadge = document.getElementById('badge-req-docs');
+      const submitBtn = document.getElementById('btn-submit-registration');
+
+      if (pos) {
+        const rem = getRemainingQuotaForPosition(ev.id, pos);
+        if (rem <= 0) {
+          if (detailsHint) {
+            detailsHint.className = 'mt-1.5 text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 font-semibold';
+            detailsHint.innerHTML = `<i class="fa-solid fa-circle-exclamation text-rose-600 mr-1"></i>ตำแหน่ง "${escapeHtml(pos.name)}" เต็มแล้ว (อนุมัติครบ ${pos.quota} ตำแหน่งแล้ว) กรุณาเลือกตำแหน่งอื่น`;
+            detailsHint.classList.remove('hidden');
+          }
+          if (submitBtn && !APP_STATE.isSubmittingRegistration) {
+            submitBtn.disabled = true;
+          }
+          showToast(`ตำแหน่ง "${pos.name}" เต็มแล้ว ไม่สามารถสมัครตำแหน่งนี้ได้`, 'warning');
+          return;
+        }
+      }
+
+      if (submitBtn && !APP_STATE.isSubmittingRegistration) {
+        submitBtn.disabled = false;
+      }
 
       if (detailsHint) {
+        detailsHint.className = 'hidden mt-1.5 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2';
         if (pos && pos.details && String(pos.details).trim()) {
           detailsHint.innerHTML = `<i class="fa-solid fa-circle-info theme-text-secondary mr-1"></i><strong>รายละเอียดตำแหน่ง:</strong> ${escapeHtml(pos.details)}`;
           detailsHint.classList.remove('hidden');
@@ -3471,6 +3524,13 @@
         const pos = (ev.positions || []).find(p => p.id === posId);
         if (!pos) {
           showToast('กรุณาเลือกตำแหน่งที่ต้องการสมัคร', 'error');
+          return;
+        }
+
+        const remainingInPos = getRemainingQuotaForPosition(ev.id, pos);
+        if (remainingInPos <= 0) {
+          showToast(`ตำแหน่ง "${pos.name}" เต็มแล้ว (อนุมัติครบ ${pos.quota} ตำแหน่งแล้ว) กรุณาเลือกตำแหน่งอื่น`, 'error');
+          handlePositionChange();
           return;
         }
 
@@ -3782,9 +3842,13 @@
       document.getElementById('edit-reg-email').value = r.email === '-' ? '' : (r.email || '');
 
       const posSelect = document.getElementById('edit-reg-position');
-      posSelect.innerHTML = (ev.positions || []).map(p =>
-        `<option value="${escapeHtml(p.id)}" ${p.id === r.positionId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`
-      ).join('');
+      posSelect.innerHTML = (ev.positions || []).map(p => {
+        const rem = getRemainingQuotaForPosition(ev.id, p);
+        const isCurrent = p.id === r.positionId;
+        const isFull = !isAdminMode && !isCurrent && rem <= 0;
+        const statusTag = rem <= 0 ? ' (เต็มแล้ว)' : ` (ว่าง ${rem}/${p.quota})`;
+        return `<option value="${escapeHtml(p.id)}" ${isCurrent ? 'selected' : ''} ${isFull ? 'disabled' : ''}>${escapeHtml(p.name)}${statusTag}</option>`;
+      }).join('');
 
       const customDefs = Array.isArray(ev.customFields) ? ev.customFields : [];
       document.getElementById('edit-reg-custom-fields').innerHTML = customDefs.map(cf => {
@@ -4008,6 +4072,14 @@
 
       const posId = document.getElementById('edit-reg-position').value;
       const pos = (ev.positions || []).find(p => p.id === posId);
+      if (pos && pos.id !== r.positionId && !isAdminMode) {
+        const remNewPos = getRemainingQuotaForPosition(ev.id, pos);
+        if (remNewPos <= 0) {
+          showToast(`ไม่สามารถเปลี่ยนเป็นตำแหน่ง "${pos.name}" ได้ เนื่องจากตำแหน่งนี้เต็มแล้ว`, 'error');
+          return;
+        }
+      }
+
       const department = document.getElementById('edit-reg-department').value.trim();
       const phone = document.getElementById('edit-reg-phone').value.trim();
       const email = document.getElementById('edit-reg-email').value.trim();
@@ -5181,9 +5253,10 @@
       list.innerHTML = APP_STATE.events.map(ev => {
         const dept = getDepartmentById(ev.departmentId);
         const cfCount = (ev.customFields || []).length;
-        const posSummary = (ev.positions || []).map((p, idx) =>
-          `${idx + 1}. ${p.name} (${p.quota})${p.details ? ` [${p.details}]` : ''}`
-        ).join(' • ');
+        const posSummary = (ev.positions || []).map((p, idx) => {
+          const rem = getRemainingQuotaForPosition(ev.id, p);
+          return `${idx + 1}. ${p.name} (ว่าง ${rem}/${p.quota})${p.details ? ` [${p.details}]` : ''}`;
+        }).join(' • ');
         const isOpen = isEventRegistrationOpen(ev);
         const closedByDate = ev.status === 'open' && ev.regCloseDate && getTodayIsoDate() >= String(ev.regCloseDate);
 
@@ -5732,7 +5805,7 @@
     }
 
     // =========================================================================
-    // AUDIT LOGS, PDPA ERASURE & THEME CUSTOMIZER
+    // AUDIT LOGS, PDPA ERASURE & THEME CUSTOMIZER (STABLE & IMMEDIATE SYNC)
     // =========================================================================
     function renderAuditLogs() {
       const tbody = document.getElementById('admin-audit-tbody');
@@ -5933,25 +6006,64 @@
       showToast(`ทำลายข้อมูลผู้ลงทะเบียนทั้งกิจกรรมจำนวน ${targetRegs.length} รายการเรียบร้อยแล้ว`, 'success');
     }
 
+    function hexToRgb(hex) {
+      const clean = String(hex || '#0f4c3a').replace('#', '').trim();
+      const full = clean.length === 3
+        ? clean.split('').map(c => c + c).join('')
+        : clean.padEnd(6, '0').slice(0, 6);
+      const num = parseInt(full, 16);
+      if (Number.isNaN(num)) return { r: 15, g: 76, b: 58 };
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+
+    function adjustHexBrightness(hex, amount) {
+      const { r, g, b } = hexToRgb(hex);
+      const clamp = (v) => Math.max(0, Math.min(255, Math.round(v + amount)));
+      const toHex = (v) => clamp(v).toString(16).padStart(2, '0');
+      return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+    }
+
     function applyThemeVariables(themeObj) {
+      const t = { ...APP_STATE.theme, ...(themeObj || {}) };
       const root = document.documentElement;
-      root.style.setProperty('--theme-primary', themeObj.primary);
-      root.style.setProperty('--theme-primary-hover', themeObj.primary);
-      root.style.setProperty('--theme-secondary', themeObj.secondary);
-      root.style.setProperty('--theme-accent', themeObj.accent);
-      root.style.setProperty('--theme-bg', themeObj.bg);
-      root.style.setProperty('--theme-radius', themeObj.radius || '16px');
+      const pRgb = hexToRgb(t.primary);
+      const sRgb = hexToRgb(t.secondary);
+      const aRgb = hexToRgb(t.accent);
+      const luminance = (0.299 * pRgb.r + 0.587 * pRgb.g + 0.114 * pRgb.b) / 255;
+
+      root.style.setProperty('--theme-primary', t.primary);
+      root.style.setProperty('--theme-primary-hover', adjustHexBrightness(t.primary, 16));
+      root.style.setProperty('--theme-primary-soft', `rgba(${pRgb.r}, ${pRgb.g}, ${pRgb.b}, 0.10)`);
+      root.style.setProperty('--theme-primary-border', `rgba(${pRgb.r}, ${pRgb.g}, ${pRgb.b}, 0.28)`);
+      root.style.setProperty('--theme-secondary', t.secondary);
+      root.style.setProperty('--theme-secondary-soft', `rgba(${sRgb.r}, ${sRgb.g}, ${sRgb.b}, 0.10)`);
+      root.style.setProperty('--theme-accent', t.accent);
+      root.style.setProperty('--theme-accent-soft', `rgba(${aRgb.r}, ${aRgb.g}, ${aRgb.b}, 0.16)`);
+      root.style.setProperty('--theme-bg', t.bg);
+      root.style.setProperty('--theme-radius', t.radius || '16px');
+      root.style.setProperty('--theme-on-primary', luminance > 0.68 ? '#0f172a' : '#ffffff');
+
+      if (document.body) {
+        document.body.style.backgroundColor = t.bg;
+      }
+
       const taglineEl = document.getElementById('header-tagline');
-      if (taglineEl && themeObj.tagline) taglineEl.textContent = themeObj.tagline;
+      if (taglineEl && t.tagline) taglineEl.textContent = t.tagline;
     }
 
     function syncThemeInputsFromState() {
-      document.getElementById('theme-input-primary').value = APP_STATE.theme.primary;
-      document.getElementById('theme-input-secondary').value = APP_STATE.theme.secondary;
-      document.getElementById('theme-input-accent').value = APP_STATE.theme.accent;
-      document.getElementById('theme-input-bg').value = APP_STATE.theme.bg;
-      document.getElementById('theme-input-radius').value = APP_STATE.theme.radius || '16px';
-      document.getElementById('theme-input-tagline').value = APP_STATE.theme.tagline || '';
+      const p = document.getElementById('theme-input-primary');
+      const s = document.getElementById('theme-input-secondary');
+      const a = document.getElementById('theme-input-accent');
+      const b = document.getElementById('theme-input-bg');
+      const r = document.getElementById('theme-input-radius');
+      const t = document.getElementById('theme-input-tagline');
+      if (p) p.value = APP_STATE.theme.primary || '#0f4c3a';
+      if (s) s.value = APP_STATE.theme.secondary || '#0e7490';
+      if (a) a.value = APP_STATE.theme.accent || '#d4af37';
+      if (b) b.value = APP_STATE.theme.bg || '#f4f7f6';
+      if (r) r.value = APP_STATE.theme.radius || '16px';
+      if (t) t.value = APP_STATE.theme.tagline || '';
     }
 
     function applyPresetTheme(primary, secondary, accent, bg) {
@@ -5973,8 +6085,8 @@
       });
     }
 
-    function saveThemeSettings() {
-      APP_STATE.theme = {
+    async function saveThemeSettings() {
+      const nextTheme = {
         primary: document.getElementById('theme-input-primary').value,
         secondary: document.getElementById('theme-input-secondary').value,
         accent: document.getElementById('theme-input-accent').value,
@@ -5982,14 +6094,28 @@
         radius: document.getElementById('theme-input-radius').value,
         tagline: document.getElementById('theme-input-tagline').value.trim() || APP_STATE.theme.tagline
       };
-      applyThemeVariables(APP_STATE.theme);
-      saveStateToStorage();
-      logAudit('THEME_UPDATED', `บันทึกการปรับแต่งโทนสีระบบใหม่ (${APP_STATE.theme.primary})`);
+      APP_STATE.theme = nextTheme;
+      applyThemeVariables(nextTheme);
+      writeLocalCacheOnly();
+
+      if (chapFirebaseReady && chapRtdb) {
+        setSyncBadge('syncing', 'กำลังบันทึกธีมสี...');
+        try {
+          await chapRtdb.ref(`${RTDB_ROOT_PATH}/theme`).set(nextTheme);
+          setSyncBadge('online', 'ซิงค์เรียลไทม์แล้ว');
+        } catch (err) {
+          console.error('Save theme RTDB error:', err);
+          setSyncBadge('error', 'บันทึกธีมไม่สำเร็จ');
+          showToast('บันทึกธีมในเครื่องแล้ว แต่ส่งขึ้น Firebase ไม่สำเร็จ', 'warning');
+        }
+      }
+
+      logAudit('THEME_UPDATED', `บันทึกการปรับแต่งโทนสีระบบใหม่ (${nextTheme.primary})`);
       showToast('บันทึกโทนสีและธีมของระบบเรียบร้อยแล้ว', 'success');
     }
 
-    function resetDefaultTheme() {
-      APP_STATE.theme = {
+    async function resetDefaultTheme() {
+      const defaultTheme = {
         primary: '#0f4c3a',
         secondary: '#0e7490',
         accent: '#d4af37',
@@ -5997,9 +6123,17 @@
         radius: '16px',
         tagline: 'โรงพยาบาลกรุงเทพคริสเตียน • มาตรฐานคุ้มครองข้อมูลส่วนบุคคล PDPA พ.ศ. 2562'
       };
+      APP_STATE.theme = defaultTheme;
       syncThemeInputsFromState();
-      applyThemeVariables(APP_STATE.theme);
-      saveStateToStorage();
+      applyThemeVariables(defaultTheme);
+      writeLocalCacheOnly();
+
+      if (chapFirebaseReady && chapRtdb) {
+        try {
+          await chapRtdb.ref(`${RTDB_ROOT_PATH}/theme`).set(defaultTheme);
+        } catch (_) {}
+      }
+
       showToast('คืนค่าโทนสีเริ่มต้นเรียบร้อยแล้ว', 'info');
     }
 
@@ -6020,6 +6154,12 @@
       stopEditLiveCamera();
       if (chapFirebaseReady && chapRtdb) {
         try { chapRtdb.ref(RTDB_ROOT_PATH).off(); } catch (_) {}
+      }
+    });
+
+    window.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && chapFirebaseReady && chapRtdb) {
+        loadStateFromFirebase().catch(() => {});
       }
     });
 
