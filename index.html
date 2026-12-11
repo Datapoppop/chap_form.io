@@ -734,8 +734,12 @@
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">ค้นหาชื่อ / รหัสอ้างอิง / แผนก</label>
               <input type="text" id="filter-reg-search" oninput="renderAdminRegistrationsTable()"
-                placeholder="พิมพ์คำค้นหา..."
+                placeholder="ชื่อ / รหัส / แผนก / เบอร์โทร"
                 class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm theme-focus" />
+            </div>
+            <div class="sm:col-span-3 pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openPhoneHistory31()" class="px-4 py-2 rounded-xl theme-btn-primary text-xs font-bold"><i class="fa-solid fa-address-book mr-1"></i> ประวัติผู้ลงทะเบียนตามเบอร์โทร</button>
+              <span class="text-xs text-slate-500">ค้นหาประวัติเดิมและกรอกข้อมูลพื้นฐานในใบสมัครใหม่ (Admin)</span>
             </div>
             <div class="sm:col-span-3 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs text-slate-500">
@@ -1814,7 +1818,29 @@
     </div>
   </div>
 
-  <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+  <!-- V31.1 admin-only extensions -->
+  <div id="modal-admin-docs31" class="hidden fixed inset-0 z-[60] bg-slate-900/60 flex items-center justify-center p-4">
+    <section role="dialog" aria-modal="true" aria-labelledby="admin-doc-title31" class="bg-white rounded-2xl shadow-xl w-full max-w-xl max-h-[90vh] overflow-auto p-5 space-y-4">
+      <div class="flex items-start justify-between gap-3"><div><h3 id="admin-doc-title31" class="font-heading font-bold text-lg text-slate-900"><i class="fa-solid fa-paperclip theme-text-primary mr-1"></i> เพิ่มเอกสารโดย Admin</h3><p id="admin-doc-sub31" class="text-xs text-slate-500 mt-1"></p></div><button type="button" aria-label="ปิด" onclick="closeAdminDocs31()" class="p-2 text-slate-500"><i class="fa-solid fa-xmark"></i></button></div>
+      <p class="text-xs text-slate-600">เพิ่มรูปภาพหรือ PDF ไม่เกิน 4 MB ต่อไฟล์ โดยไม่ลบไฟล์เดิม ไม่เปลี่ยนสถานะอนุมัติ และไม่ต้องกรอกข้อมูลส่วนตัวใหม่</p>
+      <form id="admin-doc-form31" onsubmit="saveAdminDocs31(event)" class="space-y-3">
+        <label class="block p-5 rounded-xl border-2 border-dashed border-emerald-300 bg-emerald-50 text-center cursor-pointer text-sm font-semibold text-emerald-800"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> เลือกเอกสารเพิ่มเติม<input id="admin-doc-input31" type="file" accept="image/*,.pdf" multiple class="block w-full mt-3 text-xs" onchange="readAdminDocs31(event)"></label>
+        <div id="admin-doc-list31" class="space-y-2"></div>
+        <p id="admin-doc-progress31" class="hidden" role="status" aria-live="polite"></p>
+        <div class="flex justify-end gap-2"><button type="button" onclick="closeAdminDocs31()" class="px-4 py-2 rounded-xl border text-xs font-bold">ยกเลิก</button><button id="admin-doc-save31" type="submit" class="px-4 py-2 rounded-xl theme-btn-primary text-xs font-bold"><i class="fa-solid fa-floppy-disk mr-1"></i> บันทึกเอกสาร</button></div>
+      </form>
+    </section>
+  </div>
+  <div id="modal-phone-history31" class="hidden fixed inset-0 z-[60] bg-slate-900/60 flex items-center justify-center p-4">
+    <section role="dialog" aria-modal="true" aria-labelledby="history-title31" class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-auto p-5 space-y-4">
+      <div class="flex justify-between items-start gap-3"><div><h3 id="history-title31" class="font-heading font-bold text-lg"><i class="fa-solid fa-address-book theme-text-primary mr-1"></i> ประวัติผู้ลงทะเบียน</h3><p class="text-xs text-slate-500">ค้นหาเบอร์โทรที่ลงทะเบียนไว้จากกิจกรรมทั้งหมด ไม่รวมรายการที่ถูกลบหรือทำลายข้อมูล</p></div><button type="button" aria-label="ปิด" onclick="closePhoneHistory31()" class="p-2"><i class="fa-solid fa-xmark"></i></button></div>
+      <form onsubmit="searchPhoneHistory31(event)" class="flex gap-2"><input id="history-phone31" type="tel" autocomplete="off" placeholder="0812345678 หรือ +66..." class="min-w-0 flex-1 px-3 py-2 border rounded-xl theme-focus text-sm" required><button class="px-4 py-2 rounded-xl theme-btn-primary font-bold text-xs">ค้นหา</button></form>
+      <div id="history-results31" aria-live="polite" class="space-y-2"></div>
+      <p class="text-xs text-slate-500">เลือกประวัติให้ตรงบุคคล เพราะหลายคนอาจใช้เบอร์เดียวกัน การนำไปสมัครใหม่จะกรอกเฉพาะชื่อ แผนก เบอร์ และอีเมล ไม่คัดลอกเอกสารหรือความยินยอมเดิม</p>
+    </section>
+  </div>
+
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[70] space-y-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <div id="chap-connection-notice" role="status" aria-live="polite" class="hidden fixed bottom-20 left-3 right-3 z-40 mx-auto max-w-lg rounded-xl border border-amber-300 bg-amber-50 text-amber-900 shadow-md px-4 py-3 text-xs"></div>
 
@@ -1836,7 +1862,7 @@
     };
 
     const RTDB_ROOT_PATH = 'bcc_chaplain_registration_v3';
-    const DATA_VERSION = '2026-12-02-v30.1-deletion-queue';
+    const DATA_VERSION = '2026-12-11-v31.1-admin-doc-history';
 
     const GOOGLE_INTEGRATION = {
       SPREADSHEET_ID: '1-14X1ZNolOtB3UXvN2qTXsWD1d88FeVrP1j6igGNoOE',
@@ -2388,8 +2414,7 @@
         if (r.eventId !== evFilter) return false;
         if (stFilter !== 'ALL' && r.status !== stFilter) return false;
         if (searchQ) {
-          const hay = `${r.fullName} ${r.refCode} ${publicCode30(r)} ${r.department} ${r.positionName}`.toLowerCase();
-          if (!hay.includes(searchQ)) return false;
+          if (!adminSearchMatch31(r,searchQ)) return false;
         }
         return Boolean(getApplicantPhotoSource(r));
       });
@@ -2846,7 +2871,7 @@
     let listenerEpoch26=0,refreshTimer25=null,registrationDirty26=false,hiddenAt26=0,lastWake26=0,retryTimer26=null,retryDelay26=2000,connectionSeen26=false,awaitingReconnect26=false;
     let reasons26=new Set();
     function visible25(id){const el=document.getElementById(id);return !!el&&!el.classList.contains('hidden');}
-    function busy26(){return activeWrites||APP_STATE.isSubmittingRegistration||editBusy||busyForms25.size||pendingApprovals28.size;}
+    function busy26(){return adminDocBusy31||activeWrites||APP_STATE.isSubmittingRegistration||editBusy||busyForms25.size||pendingApprovals28.size;}
     function updateCloudBadge26(){
       cloudLoaded=requiredBranches25.every(n=>loadedBranches25.has(n)&&!failedBranches26.has(n));
       if(!chapFirebaseReady||!chapRtdb){setSyncBadge('error','โหลด Firebase ไม่สำเร็จ');return;}
@@ -3521,6 +3546,7 @@
 
     function resetRegistrationForm() {
       if (APP_STATE.isSubmittingRegistration) return;
+      reusedAdminProfile31=false;
       formGeneration++;
       clearUploadCache26();
       document.getElementById('reg-save-progress').className='hidden';
@@ -4117,11 +4143,14 @@
       });
 
       const { docFileNames } = buildApplicantDriveFileNames(fullName, r.refCode, APP_STATE.editUploadedDocs);
-      const updatedDocs = (APP_STATE.editUploadedDocs || []).map((d, idx) => ({
+      const updatedDocs = (APP_STATE.editUploadedDocs || []).map((d, idx) => {
+        const old=(editBaseline.documents||[]).find(x=>x.dataUrl===d.dataUrl&&x.name===d.name);
+        if(old)return cloneData(old);
+        return {
         name: docFileNames[idx] || String(d.name || 'document'),
         type: String(d.type || 'application/octet-stream'),
         dataUrl: String(d.dataUrl || '')
-      }));
+      };});
 
       const nowFormatted = new Date().toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -4130,7 +4159,7 @@
         positionDetails: pos.details || '', department: req.department === 'hidden' ? '-' : department || '-',
         phone: req.phone === 'hidden' ? '-' : phone || '-', email: req.email === 'hidden' ? '-' : email || '-',
         customValues: nextCustomValues, photoDataUrl: req.photo === 'hidden' ? '' : APP_STATE.editPhotoDataUrl || '',
-        documents: req.documents === 'hidden' && (!pos.docPolicy || pos.docPolicy === 'default') ? [] : updatedDocs};
+        documents: req.documents === 'hidden' && (!pos.docPolicy || pos.docPolicy === 'default') && !isAdminMode ? cloneData(editBaseline.documents || []) : updatedDocs};
       editBusy = true;
       const editBtn=document.getElementById('btn-save-edit-reg');editBtn.disabled=true;
       lockControls25('user-edit-reg-form',true,'btn-save-edit-reg');
@@ -4292,6 +4321,8 @@
 
     function handleAdminLogout(reason = 'manual') {
       APP_STATE.isAdminAuthenticated = false;
+      closePhoneHistory31();closeAdminDocs31(true);
+      if(reusedAdminProfile31&&!APP_STATE.isSubmittingRegistration)resetRegistrationForm();
       updateSyncBadgeVisibility();
       APP_STATE.pdpaMaskingEnabled = true;
       updateMaskingButtonUI();
@@ -4410,8 +4441,7 @@
         if (evFilter !== 'ALL' && r.eventId !== evFilter) return false;
         if (stFilter !== 'ALL' && r.status !== stFilter) return false;
         if (searchQ) {
-          const hay = `${r.fullName} ${r.refCode} ${publicCode30(r)} ${r.department} ${r.positionName}`.toLowerCase();
-          if (!hay.includes(searchQ)) return false;
+          if (!adminSearchMatch31(r,searchQ)) return false;
         }
         return true;
       });
@@ -4471,6 +4501,7 @@
                   <i class="fa-solid fa-download"></i>
                   <span>โหลดรูป</span>
                 </button>
+                ${!r.isAnonymized ? `<button type="button" data-reg-id="${escapeHtml(r.id)}" onclick="openAdminDocs31(this.dataset.regId)" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-bold" title="เพิ่มเอกสารโดยไม่แก้ข้อมูลอื่น"><i class="fa-solid fa-paperclip mr-1"></i> เพิ่มเอกสาร</button>` : ''}
                 <button type="button" onclick="openUserEditRegistrationModal('${escapeHtml(r.id)}', true)"
                   class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold" title="แก้ไขข้อมูล รูปภาพ และใบอนุญาต">
                   <i class="fa-solid fa-pen-to-square"></i>
@@ -4483,6 +4514,146 @@
             </td>
           </tr>`;
       }).join('');
+    }
+
+    // V31.1: derive history from the existing Firebase registrations; no duplicate PII store.
+    function validHistoryPhone31(value){
+      const raw=String(value||'').trim(), n=normalizePhone(raw);
+      return /^[+0-9()\s-]+$/.test(raw)&&/^\d{9,12}$/.test(n)?n:'';
+    }
+    function phoneRecords31(records,phone){
+      const n=validHistoryPhone31(phone);if(!n)return [];
+      return records.filter(r=>!r.isAnonymized&&validHistoryPhone31(r.phone)===n);
+    }
+    function adminSearchMatch31(r,q){
+      const query=String(q||'').trim().toLowerCase();
+      const hay=[r.fullName,r.refCode,publicCode30(r),r.department,r.positionName].join(' ').toLowerCase();
+      const phone=validHistoryPhone31(query);
+      return !query||hay.includes(query)||(!r.isAnonymized&&!!phone&&normalizePhone(r.phone)===phone);
+    }
+    function closePhoneHistory31(){
+      closeModal('modal-phone-history31');document.getElementById('history-phone31').value='';document.getElementById('history-results31').replaceChildren();
+    }
+    function openPhoneHistory31(phone=''){
+      try{requireCloud(true,['registrations','events']);}catch(e){reportCloudError(e);return;}
+      document.getElementById('history-phone31').value=phone;document.getElementById('history-results31').replaceChildren();document.getElementById('modal-phone-history31').classList.remove('hidden');
+      if(phone)searchPhoneHistory31();
+    }
+    function searchPhoneHistory31(event){
+      event?.preventDefault();const box=document.getElementById('history-results31');box.replaceChildren();
+      try{requireCloud(true,['registrations','events']);}catch(e){reportCloudError(e);return;}
+      const n=validHistoryPhone31(document.getElementById('history-phone31').value);
+      if(!n){box.textContent='กรุณากรอกเบอร์โทรศัพท์เต็มที่ถูกต้อง';return;}
+      const records=phoneRecords31(APP_STATE.registrations,n);
+      if(!records.length){box.textContent='ไม่พบประวัติที่ตรงกับเบอร์โทรนี้';return;}
+      const events=APP_STATE.events.filter(isEventRegistrationOpen);
+      const heading=document.createElement('p');heading.className='text-xs font-bold text-slate-600';heading.textContent='พบ '+records.length+' รายการ — กรุณาเลือกบุคคลและกิจกรรม';box.append(heading);
+      for(const r of records){
+        const card=document.createElement('div');card.className='rounded-xl border border-slate-200 p-3 space-y-2';
+        const name=document.createElement('p');name.className='font-bold text-sm text-slate-900';name.textContent=r.fullName||'-';
+        const detail=document.createElement('p');detail.className='text-xs text-slate-600';detail.textContent=[r.eventTitle||APP_STATE.events.find(e=>e.id===r.eventId)?.title||'กิจกรรมเดิม',r.positionName,publicCode30(r),r.submittedAt,r.department].filter(Boolean).join(' • ');
+        const status=document.createElement('p');status.className='text-xs text-slate-500';status.textContent='สถานะ: '+({approved:'อนุมัติแล้ว',rejected:'ไม่อนุมัติ',pending:'รอตรวจสอบ'}[r.status]||'-')+' · เอกสาร '+(r.documents||[]).length+' ไฟล์';
+        const controls=document.createElement('div');controls.className='flex flex-wrap items-center gap-2';
+        const view=document.createElement('button');view.type='button';view.className='px-3 py-2 rounded-lg border text-xs font-bold';view.textContent='เปิดรายการเดิม';view.onclick=()=>{if(!APP_STATE.isAdminAuthenticated)return;closePhoneHistory31();openReviewRegistrationModal(r.id);};
+        const select=document.createElement('select');select.className='min-w-0 max-w-full flex-1 border rounded-lg px-2 py-2 text-xs';const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='เลือกกิจกรรมใหม่';select.append(placeholder);
+        for(const ev of events){const o=document.createElement('option');o.value=ev.id;o.textContent=ev.title;select.append(o);}
+        const reuse=document.createElement('button');reuse.type='button';reuse.className='px-3 py-2 rounded-lg theme-btn-primary text-xs font-bold';reuse.textContent='ใช้ข้อมูลเดิม';reuse.disabled=!events.length;reuse.onclick=()=>reusePhoneRecord31(r.id,n,select.value);
+        controls.append(view,select,reuse);card.append(name,detail,status,controls);box.append(card);
+      }
+      logAudit('ADMIN_PHONE_HISTORY','เปิดประวัติผู้ลงทะเบียน '+records.length+' รายการ');
+    }
+    let reusedAdminProfile31=false;
+    function reusePhoneRecord31(id,phone,eventId){
+      try{requireCloud(true,['registrations','events']);}catch(e){reportCloudError(e);return;}
+      const r=phoneRecords31(APP_STATE.registrations,phone).find(x=>x.id===id);
+      const ev=APP_STATE.events.find(x=>x.id===eventId);
+      if(!r||!ev||!isEventRegistrationOpen(ev)||APP_STATE.isSubmittingRegistration){showToast('กรุณาเลือกรายการและกิจกรรมที่เปิดรับสมัคร','warning');return;}
+      if(!confirm('นำข้อมูลพื้นฐานของ '+r.fullName+' ไปกรอกใบสมัครใหม่? แบบฟอร์มที่กำลังกรอกจะถูกล้าง'))return;
+      closePhoneHistory31();resetRegistrationForm();switchView('register');selectEventForRegistration(eventId);
+      const req={...DEFAULT_FIELD_REQS,...ev.fieldReqs};
+      for(const [key,value] of Object.entries({fullname:r.fullName,department:r.department,phone:r.phone,email:r.email})){
+        if(key!=='fullname'&&req[key]==='hidden')continue;
+        const el=document.getElementById('reg-'+key);if(el)el.value=value==='-'?'':String(value||'');
+      }
+      document.getElementById('reg-pdpa-consent').checked=false;reusedAdminProfile31=true;
+      logAudit('ADMIN_REUSE_PROFILE','กรอกข้อมูลพื้นฐานจากรายการ '+publicCode30(r));
+      showToast('กรอกข้อมูลพื้นฐานแล้ว กรุณาเลือกตำแหน่ง ตรวจข้อมูล แนบเอกสาร และยืนยันความยินยอมใหม่','success');
+    }
+
+    let adminDocDraft31=null,adminDocBusy31=false,adminDocReading31=false;
+    function renderAdminDocs31(){
+      const box=document.getElementById('admin-doc-list31');box.replaceChildren();
+      if(!adminDocDraft31)return;
+      adminDocDraft31.files.forEach((f,i)=>{
+        const row=document.createElement('div');row.className='flex justify-between gap-2 items-center p-2 rounded-xl bg-slate-50 border text-xs';
+        const name=document.createElement('span');name.className='break-all';name.textContent=f.name;
+        const remove=document.createElement('button');remove.type='button';remove.className='text-rose-700 font-bold shrink-0';remove.textContent='ลบ';remove.disabled=adminDocBusy31||adminDocReading31;remove.onclick=()=>{if(!adminDocBusy31&&!adminDocReading31){adminDocDraft31.files.splice(i,1);renderAdminDocs31();}};
+        row.append(name,remove);box.append(row);
+      });
+      document.getElementById('admin-doc-save31').disabled=adminDocBusy31||adminDocReading31||!adminDocDraft31.files.length;
+    }
+    function openAdminDocs31(id){
+      if(adminDocBusy31||editBusy)return;try{requireCloud(true,['registrations']);}catch(e){reportCloudError(e);return;}
+      const r=APP_STATE.registrations.find(x=>x.id===id);
+      if(!r||r.isAnonymized){showToast('ไม่พบผู้สมัครหรือรายการถูกทำลายข้อมูลแล้ว','error');return;}
+      closeModal('modal-review-reg');
+      for(const key of uploaded26.keys())if(key.startsWith(r.id+'|'))uploaded26.delete(key);
+      adminDocDraft31={baseline:cloneData(r),files:[]};adminDocReading31=false;
+      document.getElementById('admin-doc-input31').disabled=false;document.getElementById('admin-doc-input31').value='';document.getElementById('admin-doc-sub31').textContent=r.fullName+' · '+publicCode30(r)+' · เอกสารเดิม '+r.documents.length+' ไฟล์';
+      document.getElementById('admin-doc-progress31').className='hidden';renderAdminDocs31();document.getElementById('modal-admin-docs31').classList.remove('hidden');
+    }
+    function closeAdminDocs31(force=false){
+      if(adminDocBusy31&&!force)return;
+      adminDocDraft31=null;adminDocReading31=false;document.getElementById('admin-doc-input31').value='';document.getElementById('admin-doc-list31').replaceChildren();document.getElementById('admin-doc-sub31').textContent='';closeModal('modal-admin-docs31');
+    }
+    async function readAdminDocs31(event){
+      const draft=adminDocDraft31,files=Array.from(event.target.files||[]);event.target.value='';
+      if(!draft||adminDocBusy31||adminDocReading31||!APP_STATE.isAdminAuthenticated)return;
+      adminDocReading31=true;event.target.disabled=true;renderAdminDocs31();
+      try{for(const f of files){
+        if(adminDocDraft31!==draft||!APP_STATE.isAdminAuthenticated)break;
+        if(!f.size||f.size>4*1024*1024){progress25('admin-doc-progress31','ไฟล์ไม่ถูกต้องหรือเกิน 4 MB: '+f.name,'error');continue;}
+        try{
+          let dataUrl,type;
+          if(f.type.startsWith('image/')){dataUrl=await readImageFile(f,800,0.65);type='image/jpeg';}
+          else if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){if(new TextDecoder().decode(await f.slice(0,5).arrayBuffer())!=='%PDF-')throw new Error('ไฟล์ PDF ไม่ถูกต้อง');dataUrl=await readFileData(new Blob([f],{type:'application/pdf'}));type='application/pdf';}
+          else throw new Error('รองรับเฉพาะรูปภาพและ PDF');
+          if(adminDocDraft31!==draft||!APP_STATE.isAdminAuthenticated)break;
+          if(draft.files.some(x=>x.dataUrl===dataUrl)||draft.baseline.documents.some(x=>x.dataUrl===dataUrl)){progress25('admin-doc-progress31','ข้ามไฟล์ซ้ำ: '+f.name,'info');continue;}
+          draft.files.push({name:f.name,type,dataUrl});
+        }catch(e){progress25('admin-doc-progress31',f.name+': '+e.message,'error');}
+      }}finally{if(adminDocDraft31===draft){adminDocReading31=false;event.target.disabled=false;renderAdminDocs31();}else event.target.disabled=false;}
+    }
+    function appendAdminDocs31(current,baseline,docs){
+      if(!current||current.isAnonymized||regVersion(current)!==regVersion(baseline)||!sameData(userFields25(current),userFields25(baseline)))return;
+      // Existing documents and approval state remain unchanged. Drive URLs are cleared just as in existing document edits, to request reconciliation.
+      return {...current,documents:docs,docDriveUrls:[],editCount:(Number(current.editCount)||0)+1};
+    }
+    async function saveAdminDocs31(event){
+      event.preventDefault();const draft=adminDocDraft31;
+      if(!draft||adminDocBusy31||adminDocReading31||!draft.files.length)return;
+      try{requireCloud(true,['registrations']);}catch(e){reportCloudError(e);return;}
+      const base=draft.baseline,btn=document.getElementById('admin-doc-save31');
+      adminDocBusy31=true;lockControls25('admin-doc-form31',true,'admin-doc-save31');btn.disabled=true;
+      try{
+        const docs=cloneData(base.documents||[]), names=new Set(docs.map(d=>String(d.name||'').toLowerCase()));
+        for(const f of draft.files){const ext=f.type==='application/pdf'?'pdf':'jpg';let name;
+          do{name=sanitizeDriveFileName(base.fullName)+'_เอกสารเพิ่มเติม_'+sanitizeDriveFileName(base.refCode)+'_'+secureHex25(6)+'.'+ext;}while(names.has(name.toLowerCase()));
+          names.add(name.toLowerCase());docs.push({name,type:f.type,dataUrl:f.dataUrl});}
+        progress25('admin-doc-progress31','กำลังเตรียมไฟล์...');
+        const staged=await uploadRegistrationAssetsInBackground({...base,photoDataUrl:'',documents:docs.slice(base.documents.length)},msg=>progress25('admin-doc-progress31',msg));
+        requireCloud(true,['registrations']);
+        // Only stage new files; preserve existing document metadata and data URLs.
+        const finalDocs=[...cloneData(base.documents||[]),...staged.documents];
+        if(staged.documents.some(d=>String(d.dataUrl||'').startsWith('data:')) && new Blob([JSON.stringify({...base,documents:finalDocs})]).size>1024*1024)throw new Error('Storage ไม่พร้อม และข้อมูลรวมเกิน 1 MB กรุณาลองใหม่เมื่อเชื่อมต่อได้');
+        const saved=await slowAck25(mutateRegistration(base.id,current=>appendAdminDocs31(current,base,finalDocs),true),msg=>progress25('admin-doc-progress31',msg));
+        const recordKey=actualRecordKey29(saved.id);regs26.set(recordKey,saved);registrationDirty26=true;flushRegs26();
+        syncAfterCommit(saved);logAudit('ADMIN_ADD_DOCUMENT','เพิ่มเอกสาร '+draft.files.length+' ไฟล์ รหัส '+publicCode30(saved));
+        for(const key of uploaded26.keys())if(key.startsWith(base.id+'|'))uploaded26.delete(key);
+        closeAdminDocs31(true);if(APP_STATE.isAdminAuthenticated){renderAdminRegistrationsTable();openReviewRegistrationModal(saved.id);}
+        showToast('Firebase ยืนยันเอกสารแล้ว — รอรอบ Apps Script ซิงค์ Drive / Sheet','success');
+      }catch(e){progress25('admin-doc-progress31',e.message||'บันทึกเอกสารไม่สำเร็จ','error');reportCloudError(e);}
+      finally{adminDocBusy31=false;lockControls25('admin-doc-form31',false,'admin-doc-save31');renderAdminDocs31();}
     }
 
     function openReviewRegistrationModal(regId) {
@@ -4568,6 +4739,7 @@
             class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold">
             <i class="fa-solid fa-trash-can mr-1"></i> ลบข้อมูล (PDPA)
           </button>
+          ${!r.isAnonymized ? `<button type="button" data-reg-id="${escapeHtml(r.id)}" onclick="openAdminDocs31(this.dataset.regId)" class="px-3.5 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-xs font-bold"><i class="fa-solid fa-paperclip mr-1"></i> เพิ่มเอกสาร (Admin)</button>` : ''}
           <button type="button" onclick="closeModal('modal-review-reg'); openUserEditRegistrationModal('${escapeHtml(r.id)}', true);"
             class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold">
             <i class="fa-solid fa-pen-to-square mr-1"></i> แก้ไขข้อมูล / รูป / เอกสาร
